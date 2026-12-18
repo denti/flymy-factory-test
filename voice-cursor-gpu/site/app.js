@@ -44,7 +44,7 @@
   /* ---------------- Compact Frame Encoder (<44 KB so page_call:server always passes 64 KB cap) ---------------- */
 
   function captureCompactJpeg() {
-    const outW = 448;
+    const outW = 640;
     const outH = Math.round((outW * H) / W);
     const tmp = document.createElement("canvas");
     tmp.width = outW;
@@ -491,12 +491,12 @@
   function buildPrompt(customPrompt) {
     if (state.mode === "grid") {
       return {
-        system: `You are SkyDive, an ultra-fast realtime screen agent. Output EXACTLY 3 plain lines, NO markdown or braces:
-TARGET: <exact button/cell label>
-XY: <x>,<y>
-SAY: <short 3-word callout>
-Where <x>,<y> are normalized integers 0..1000 relative to the 800x540 screenshot at the center of TARGET.`,
-        user: customPrompt || "Click the bright green CLICK ME cell.",
+        system: `Locate the bright green "CLICK ME" button on this 4x4 grid. Output EXACTLY 3 lines:
+TARGET: <cell label>
+BOX: [x1,y1,x2,y2]
+SAY: <3-word callout>
+Use normalized 0..1000 coordinates [x1,y1,x2,y2] for the green button's bounding box.`,
+        user: customPrompt || "Click the bright green CLICK ME button.",
         maxTokens: 48,
       };
     }
@@ -586,14 +586,22 @@ Where x,y are integers 0..1000 at the center of the main object.`,
     const say = sayM ? sayM[1].trim() : "";
 
     if (state.mode === "grid") {
+      const boxM = raw.match(/BOX:\s*\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]/i);
       const xyM = raw.match(/XY:\s*(-?\d+)\s*,\s*(-?\d+)/i);
       const tgtM = raw.match(/TARGET:\s*(\S+)/i);
       state.gridAttempts += 1;
       let hit = false;
       const activeCell = state.gridCells.find((c) => c.active);
-      if (xyM && activeCell) {
-        const nx = Number(xyM[1]);
-        const ny = Number(xyM[2]);
+      let nx = null;
+      let ny = null;
+      if (boxM) {
+        nx = Math.round((Number(boxM[1]) + Number(boxM[3])) / 2);
+        ny = Math.round((Number(boxM[2]) + Number(boxM[4])) / 2);
+      } else if (xyM) {
+        nx = Number(xyM[1]);
+        ny = Number(xyM[2]);
+      }
+      if (nx !== null && ny !== null && activeCell) {
         const px = (nx / 1000) * W;
         const py = (ny / 1000) * H;
         moveCursor(nx, ny, tgtM ? `CLICK ${tgtM[1]}` : "CLICK");
