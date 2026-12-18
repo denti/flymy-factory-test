@@ -491,12 +491,12 @@
   function buildPrompt(customPrompt) {
     if (state.mode === "grid") {
       return {
-        system: `You are SkyDive Open Voice Cursor on a live RTX 4090. Output EXACTLY 3 plain lines, NO markdown or braces:
-TARGET: <exact label of the bright green cell, e.g. C2>
+        system: `You are SkyDive, an ultra-fast realtime screen agent. Output EXACTLY 3 plain lines, NO markdown or braces:
+TARGET: <exact button/cell label>
 XY: <x>,<y>
 SAY: <short 3-word callout>
-Where <x>,<y> are normalized integers 0..1000 relative to the 800x540 screenshot at the exact center of the bright green cell (top-left is 0,0; bottom-right is 1000,1000). Never guess 500,500 unless the green cell is at the dead center.`,
-        user: customPrompt || "Click the bright green CLICK ME cell right now.",
+Where <x>,<y> are normalized integers 0..1000 relative to the 800x540 screenshot at the center of TARGET.`,
+        user: customPrompt || "Click the bright green CLICK ME cell.",
         maxTokens: 48,
       };
     }
