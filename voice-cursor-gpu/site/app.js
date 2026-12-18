@@ -491,13 +491,12 @@
   function buildPrompt(customPrompt) {
     if (state.mode === "grid") {
       return {
-        system: `You are Open Voice Cursor running on a live RTX 4090. Look at the 4x4 Speed Grid and locate the bright GREEN "CLICK ME" cell.
-Output EXACTLY 3 plain lines, no markdown:
-TARGET: <cell label e.g. C2>
+        system: `You are SkyDive Open Voice Cursor on a live RTX 4090. Output EXACTLY 3 plain lines, NO markdown or braces:
+TARGET: <exact label of the bright green cell, e.g. C2>
 XY: <x>,<y>
 SAY: <short 3-word callout>
-Where x,y are integers 0..1000 for the center of the green cell.`,
-        user: customPrompt || "Click the bright green target cell right now.",
+Where <x>,<y> are normalized integers 0..1000 relative to the 800x540 screenshot at the exact center of the bright green cell (top-left is 0,0; bottom-right is 1000,1000). Never guess 500,500 unless the green cell is at the dead center.`,
+        user: customPrompt || "Click the bright green CLICK ME cell right now.",
         maxTokens: 48,
       };
     }
