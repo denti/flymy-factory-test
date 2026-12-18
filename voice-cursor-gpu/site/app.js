@@ -39,6 +39,9 @@
     hasCamFrame: false,
     micHandle: null,
     micRunning: false,
+    sttInFlight: false,
+    ttsPromise: Promise.resolve(),
+    consecutiveErrors: 0,
   };
 
   /* ---------------- Compact Frame Encoder (<44 KB so page_call:server always passes 64 KB cap) ---------------- */
@@ -374,56 +377,179 @@
     $("camBtn").classList.remove("active");
   }
 
-  /* ---------------- Mic VAD + Barge-in (flymy.microphone only) ---------------- */
+  /* ---------------- Mic VAD + Real WAV STT via window.flymy.call("stt") ---------------- */
+
+  function encodePcm16WavDataUrl(chunks, sampleRate = 16000) {
+    let totalSamples = 0;
+    for (const c of chunks) totalSamples += c.length;
+    const dataBytes = totalSamples * 2;
+    const buf = new ArrayBuffer(44 + dataBytes);
+    const view = new DataView(buf);
+    const writeStr = (off, str) => {
+      for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+    };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + dataBytes, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true); // PCM chunk size
+    view.setUint16(20, 1, true); // PCM format
+    view.setUint16(22, 1, true); // mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true); // byte rate
+    view.setUint16(32, 2, true); // block align
+    view.setUint16(34, 16, true); // bits per sample
+    writeStr(36, "data");
+    view.setUint32(40, dataBytes, true);
+    let offset = 44;
+    for (const chunk of chunks) {
+      for (let i = 0; i < chunk.length; i++) {
+        view.setInt16(offset, chunk[i], true);
+        offset += 2;
+      }
+    }
+    const bytes = new Uint8Array(buf);
+    let binary = "";
+    const step = 0x8000;
+    for (let i = 0; i < bytes.length; i += step) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+    }
+    return `data:audio/wav;base64,${btoa(binary)}`;
+  }
+
+  async function transcribeAndDispatch(chunks, sampleRate) {
+    if (state.sttInFlight || !chunks.length) return;
+    state.sttInFlight = true;
+    const prevBtn = $("micBtn").textContent;
+    $("micBtn").textContent = "Transcribing...";
+    $("streamStateLabel").textContent = "Transcribing voice (Gemini STT)...";
+    try {
+      const audioDataUrl = encodePcm16WavDataUrl(chunks, sampleRate);
+      const t0 = performance.now();
+      const out = await window.flymy.call("stt", {
+        audio_data_url: audioDataUrl,
+        prompt: "Transcribe the spoken voice command accurately in Russian or English. Output ONLY the spoken words or [SILENCE].",
+      });
+      const sttMs = Math.round(performance.now() - t0);
+      const transcript = String(out?.text || "").trim();
+      if (!transcript || /^\[?silence\]?$/i.test(transcript)) {
+        appendLog("", `Voice (${sttMs} ms)`, "No clear speech detected");
+        return;
+      }
+      $("promptInput").value = transcript;
+      $("capTag").textContent = "VOICE";
+      $("capText").textContent = `«${transcript}»`;
+      $("streamCaption").hidden = false;
+      appendLog("hit", `Voice heard · ${sttMs} ms`, transcript);
+
+      if (state.gpuReady) {
+        // Wait briefly if a previous GPU turn is just finishing so the user's spoken command is never dropped
+        let waited = 0;
+        while (state.inFlight && waited < 4000) {
+          await new Promise((r) => setTimeout(r, 80));
+          waited += 80;
+        }
+        await runOneTurn(transcript);
+      }
+    } catch (err) {
+      appendLog("err", "Voice STT error", err?.message || String(err));
+    } finally {
+      state.sttInFlight = false;
+      if (state.micRunning) {
+        $("micBtn").textContent = "Mic Voice: ON";
+      } else {
+        $("micBtn").textContent = prevBtn === "Listening..." ? "Mic Voice" : prevBtn;
+      }
+    }
+  }
 
   async function toggleMic() {
     if (state.micRunning) {
       state.micRunning = false;
       if (state.micHandle) { try { state.micHandle.stop(); } catch {} state.micHandle = null; }
-      $("micBtn").textContent = "Mic VAD";
+      $("micBtn").textContent = "Mic Voice";
       $("micBtn").classList.remove("active");
       return;
     }
     try {
+      const sampleRate = 16000;
+      const maxSamples = sampleRate * 10; // cap utterance at 10s (~320 KB WAV)
+      const preRollMaxSamples = Math.round(sampleRate * 0.35);
+      let preRoll = [];
+      let preRollSamples = 0;
+      let utterance = [];
+      let utteranceSamples = 0;
       let speaking = false;
       let startMs = 0;
       let lastMs = 0;
+
+      const flushUtterance = (durMs) => {
+        const captured = utterance;
+        utterance = [];
+        utteranceSamples = 0;
+        speaking = false;
+        if (state.micRunning) $("micBtn").textContent = "Mic Voice: ON";
+        if (durMs >= 260 && captured.length) {
+          void transcribeAndDispatch(captured, sampleRate);
+        }
+      };
+
       const handle = await window.flymy.microphone.start({
-        sampleRate: 16000,
+        sampleRate,
         onChunk: (pcm16) => {
+          const copy = new Int16Array(pcm16);
           let sum = 0;
           let cnt = 0;
-          for (let i = 0; i < pcm16.length; i += 4) { sum += Math.abs(pcm16[i]); cnt++; }
+          for (let i = 0; i < copy.length; i += 4) { sum += Math.abs(copy[i]); cnt++; }
           const avg = sum / Math.max(1, cnt);
           const now = performance.now();
-          if (avg >= 900) {
+
+          if (!speaking) {
+            preRoll.push(copy);
+            preRollSamples += copy.length;
+            while (preRollSamples > preRollMaxSamples && preRoll.length > 1) {
+              preRollSamples -= preRoll.shift().length;
+            }
+          }
+
+          if (avg >= 750) {
             lastMs = now;
             if (!speaking) {
               speaking = true;
               startMs = now;
+              utterance = [...preRoll];
+              utteranceSamples = preRollSamples;
+              preRoll = [];
+              preRollSamples = 0;
               if (typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch {} }
               $("micBtn").textContent = "Listening...";
+            } else {
+              utterance.push(copy);
+              utteranceSamples += copy.length;
             }
-          } else if (speaking && now - lastMs > 700) {
-            const dur = lastMs - startMs;
-            speaking = false;
-            $("micBtn").textContent = "Mic VAD: ON";
-            if (dur >= 280 && state.gpuReady && !state.inFlight) {
-              void runOneTurn($("promptInput").value.trim());
+            if (utteranceSamples >= maxSamples) {
+              flushUtterance(now - startMs);
+            }
+          } else if (speaking) {
+            utterance.push(copy);
+            utteranceSamples += copy.length;
+            if (now - lastMs > 680 || utteranceSamples >= maxSamples) {
+              flushUtterance(lastMs - startMs);
             }
           }
         },
         onEnd: () => {
           state.micRunning = false;
           state.micHandle = null;
-          $("micBtn").textContent = "Mic VAD";
+          $("micBtn").textContent = "Mic Voice";
           $("micBtn").classList.remove("active");
         },
       });
       state.micHandle = handle;
       state.micRunning = true;
-      $("micBtn").textContent = "Mic VAD: ON";
+      $("micBtn").textContent = "Mic Voice: ON";
       $("micBtn").classList.add("active");
+      appendLog("", "Mic Voice active", "Говорите команду голосом (RU/EN) - распознаётся через Gemini STT и сразу идёт на RTX 4090");
     } catch (e) {
       appendLog("err", "Mic error", e.message || String(e));
     }
@@ -457,14 +583,33 @@
   }
 
   function speak(text) {
-    if (!state.ttsOn || !text || typeof window.speechSynthesis === "undefined") return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = /[А-Яа-яЁё]/.test(text) ? "ru-RU" : "en-US";
-      u.rate = 1.15;
-      window.speechSynthesis.speak(u);
-    } catch {}
+    if (!state.ttsOn || !text || typeof window.speechSynthesis === "undefined") {
+      state.ttsPromise = Promise.resolve();
+      return state.ttsPromise;
+    }
+    const p = new Promise((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(guard);
+        resolve();
+      };
+      const guard = setTimeout(finish, Math.min(12000, Math.max(2500, text.length * 95)));
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = /[А-Яа-яЁё]/.test(text) ? "ru-RU" : "en-US";
+        u.rate = 1.12;
+        u.onend = finish;
+        u.onerror = finish;
+        window.speechSynthesis.speak(u);
+      } catch {
+        finish();
+      }
+    });
+    state.ttsPromise = p;
+    return p;
   }
 
   function appendLog(kind, title, sub) {
@@ -491,35 +636,43 @@
   function buildPrompt(customPrompt) {
     if (state.mode === "grid") {
       return {
-        system: `Locate the bright green "CLICK ME" button on this 4x4 grid. Output EXACTLY 3 lines:
+        system: `You control a cursor on this 4x4 grid (columns A-D, rows 1-4).
+Follow the user's command if they name a specific cell or question; otherwise locate the bright green "CLICK ME" button.
+Output EXACTLY 3 lines:
 TARGET: <cell label>
 BOX: [x1,y1,x2,y2]
-SAY: <3-word callout>
-Use normalized 0..1000 coordinates [x1,y1,x2,y2] for the green button's bounding box.`,
+SAY: <short callout in user's language>
+Use normalized 0..1000 coordinates [x1,y1,x2,y2] for the chosen button's bounding box.`,
         user: customPrompt || "Click the bright green CLICK ME button.",
-        maxTokens: 48,
+        maxTokens: 56,
       };
     }
     if (state.mode === "game2048") {
       return {
-        system: `You are Open Voice Cursor playing 2048 at maximum speed. Pick the strongest legal move to merge tiles and grow score.
+        system: `You are Open Voice Cursor playing 2048 at maximum speed.
+If the user explicitly requests a direction (UP/DOWN/LEFT/RIGHT or вверх/вниз/влево/вправо), follow it; otherwise pick the strongest legal move to merge tiles and grow score.
 Output EXACTLY 2 plain lines, no markdown:
 MOVE: <UP|DOWN|LEFT|RIGHT>
-SAY: <short 4-word reason>`,
+SAY: <short 4-word reason in user's language>`,
         user: customPrompt || "Pick the best next 2048 move right now.",
-        maxTokens: 36,
+        maxTokens: 44,
       };
     }
     return {
       system: `You are SkyDive Realtime GPU Narrator looking through the user's live camera.
+Directly answer the user's exact question or voice command about what is visible in the frame.
 Output EXACTLY 3 plain lines, no markdown:
 OBJECT: <short 2-4 word object name>
 XY: <x>,<y>
-SAY: <vivid 1-sentence description in Russian if prompt is Russian else English>
-Where x,y are integers 0..1000 at the center of the main object.`,
+SAY: <direct, vivid 1-2 sentence answer in Russian if prompt is Russian else English>
+Where x,y are integers 0..1000 at the center of the object you are talking about.`,
       user: customPrompt || "Коротко и живо опиши главный объект в кадре по-русски и укажи его координаты XY.",
-      maxTokens: 96,
+      maxTokens: 112,
     };
+  }
+
+  function isTerminalServerError(msg) {
+    return /not running|server_unavailable|project_stopped|app_paused|payment_required|insufficient_balance/i.test(msg);
   }
 
   async function runOneTurn(customPrompt = "") {
@@ -571,11 +724,26 @@ Where x,y are integers 0..1000 at the center of the main object.`,
       $("tokenOutput").textContent = text;
       $("streamCaption").hidden = false;
 
+      state.consecutiveErrors = 0;
       applyAction(text, totalMs, outTokens);
     } catch (err) {
+      const msg = String(err?.message || err);
+      state.consecutiveErrors += 1;
       $("streamStateLabel").textContent = "GPU call error";
-      $("tokenOutput").textContent = String(err?.message || err);
-      appendLog("err", "GPU error", err?.message || String(err));
+      $("tokenOutput").textContent = msg;
+      appendLog("err", "GPU error", msg);
+      if (isTerminalServerError(msg) || state.consecutiveErrors >= 3) {
+        stopLoop();
+        if (isTerminalServerError(msg)) {
+          state.gpuReady = false;
+          setGpuStatus("err", "GPU stopped - restart project");
+          $("runLoopBtn").disabled = true;
+          $("stepOnceBtn").disabled = true;
+          $("sendPromptBtn").disabled = true;
+          $("streamStateLabel").textContent = "GPU server stopped (auto-loop paused)";
+          $("tokenOutput").textContent = `${msg}\n\nRealtime loop paused automatically to avoid error spam. Restart the project or click "Check GPU" once the server is running again.`;
+        }
+      }
     } finally {
       state.inFlight = false;
     }
@@ -670,7 +838,11 @@ Where x,y are integers 0..1000 at the center of the main object.`,
     while (state.loopRunning) {
       await runOneTurn($("promptInput").value.trim());
       if (!state.loopRunning) break;
-      await new Promise((r) => setTimeout(r, state.mode === "camera" ? 400 : 120));
+      if (state.ttsOn && state.mode === "camera") {
+        await state.ttsPromise;
+      }
+      if (!state.loopRunning) break;
+      await new Promise((r) => setTimeout(r, state.mode === "camera" ? 450 : 140));
     }
   }
 

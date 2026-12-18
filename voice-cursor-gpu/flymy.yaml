@@ -10,6 +10,12 @@ access:
     - camera
     - microphone
     - autoplay
+resources:
+  stt:
+    kind: ModelAccess
+    model: gemini-3.8-flash
+    capabilities:
+      - vision
 modules:
   vllm:
     use: flymy/rented-server@^1.10.0
@@ -48,3 +54,17 @@ modules:
           path: /v1/chat/completions
           rate_limit:
             per_minute: 120
+        stt:
+          target: ${resources.stt}
+          max_request_kb: 2048
+          rate_limit:
+            per_minute: 60
+          input:
+            inputs:
+              - audio_data_url
+              - prompt
+            max_output_tokens: 1024
+            system: |
+              You are an ultra-fast speech-to-text transcriber for Russian and English voice commands.
+              Return ONLY the exact spoken words as plain text with no quotes, markdown, or extra commentary.
+              If the clip contains only silence or noise with no intelligible speech, output: [SILENCE]
