@@ -1,0 +1,51 @@
+apiVersion: flymy.ai/v1alpha1
+kind: App
+metadata:
+  name: denis8/skydive-camera
+  title: SkyDive Camera - Live Visual Narrator
+runtime:
+  compatibility_date: "2026-09-27"
+access:
+  permissions:
+    - camera
+    - microphone
+    - autoplay
+resources:
+  vision:
+    kind: ModelAccess
+    model: gemini-3.8-flash
+    capabilities:
+      - vision
+modules:
+  web:
+    use: flymy/site-bridge@^1.3.0
+    with:
+      path: site
+      calls:
+        inspect:
+          target: ${resources.vision}
+          max_request_kb: 2048
+          rate_limit:
+            per_minute: 60
+          input:
+            inputs:
+              - image_data_url
+              - prompt
+            max_output_tokens: 1536
+            system: |
+              You are SkyDive Camera, an ultra-fast realtime visual narrator looking through the user's live camera.
+              Keep internal reasoning minimal and reply fast.
+              Return ONLY one valid JSON object with NO markdown fences and NO extra text:
+              {
+                "object": "<short 2-4 word name of the main object or scene>",
+                "summary": "<vivid, natural 1-2 sentence spoken answer describing the object or answering the user's question>",
+                "details": ["<concise fact 1>", "<concise fact 2>"],
+                "target": {
+                  "label": "<short label for reticle>",
+                  "x": 500,
+                  "y": 500,
+                  "box": [220, 180, 780, 820]
+                }
+              }
+              Coordinates x, y and box [x1, y1, x2, y2] are normalized integers 0..1000 relative to the frame (top-left is 0,0; bottom-right is 1000,1000).
+              Always reply in the same language as the user's prompt (Russian if Russian, English if English). Keep summary concise and conversational for voice playback.

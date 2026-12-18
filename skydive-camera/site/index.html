@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SkyDive Camera - Live Visual Narrator</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="/api/v1/agents/sites/sdk/flymy-site.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" id="liveDot"></span>
+        <div>
+          <h1>SkyDive Camera</h1>
+          <p class="subtitle">Live camera visual narrator on FlyMy.AI</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="pill active" data-lang="ru">RU</button>
+          <button type="button" class="pill" data-lang="en">EN</button>
+        </div>
+        <button type="button" class="icon-btn" id="ttsToggle" aria-pressed="true" title="Toggle voice narration">
+          <span id="ttsLabel">Voice: ON</span>
+        </button>
+        <button type="button" class="icon-btn" id="settingsToggle" title="Relay / GPU settings">
+          <span>Engine</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-card">
+        <div class="viewport-wrap" id="viewportWrap">
+          <canvas id="camCanvas" width="640" height="480"></canvas>
+          <canvas id="overlayCanvas" width="640" height="480"></canvas>
+
+          <div class="hud-top">
+            <span class="hud-badge" id="camStateBadge">Camera idle</span>
+            <div class="hud-metrics">
+              <span class="hud-badge mono" id="resBadge">640x480</span>
+              <span class="hud-badge mono" id="fpsBadge">0 fps</span>
+              <span class="hud-badge mono" id="latencyBadge">-- ms</span>
+            </div>
+          </div>
+
+          <div class="empty-overlay" id="emptyOverlay">
+            <div class="empty-card">
+              <div class="empty-ring"></div>
+              <h2 id="emptyTitle">Наведи камеру на любой объект</h2>
+              <p id="emptyDesc">SkyDive Camera увидит предмет в кадре, подсветит его рамкой и расскажет о нём голосом в реальном времени.</p>
+              <div class="empty-actions">
+                <button type="button" class="btn-primary" id="heroStartCam">Включить камеру</button>
+                <label class="btn-secondary" for="fileInput" id="heroUploadLabel">Загрузить фото</label>
+                <button type="button" class="btn-ghost" id="heroSampleBtn">Тестовый кадр</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-bottom">
+            <div class="mic-meter" id="micMeter" hidden>
+              <span class="mic-dot"></span>
+              <div class="mic-bars" id="micBars">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <span id="micStatusText">Mic live</span>
+            </div>
+            <div class="caption-bar" id="captionBar" hidden>
+              <span class="caption-object" id="captionObject"></span>
+              <span class="caption-text" id="captionText"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="controls-left">
+            <button type="button" class="btn-primary" id="camToggleBtn">Включить камеру</button>
+            <button type="button" class="btn-secondary" id="liveNarratorBtn" disabled>Авто-рассказ: ВЫКЛ</button>
+            <button type="button" class="btn-secondary" id="micToggleBtn">Микрофон</button>
+            <label class="btn-ghost" for="fileInput" id="uploadLabel">Фото</label>
+            <input type="file" id="fileInput" accept="image/*" capture="environment" hidden />
+            <button type="button" class="btn-ghost" id="sampleBtn">Тест-кадр</button>
+          </div>
+          <div class="controls-right">
+            <button type="button" class="btn-accent" id="inspectNowBtn">Рассказать о кадре</button>
+          </div>
+        </div>
+
+        <form class="ask-bar" id="askForm">
+          <input
+            type="text"
+            id="promptInput"
+            placeholder="Спроси о том, что в кадре (например: что это за предмет и сколько он может стоить?)"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-accent" id="askSendBtn">Спросить</button>
+        </form>
+
+        <div class="chips" id="quickChips"></div>
+      </section>
+
+      <aside class="feed-card">
+        <div class="feed-header">
+          <h2 id="feedTitle">Лента наблюдений</h2>
+          <div class="feed-actions">
+            <span class="engine-pill" id="enginePill">Cloud Vision - gemini-3.8-flash</span>
+            <button type="button" class="btn-link" id="clearFeedBtn">Очистить</button>
+          </div>
+        </div>
+
+        <div class="active-result" id="activeResult">
+          <div class="result-placeholder" id="resultPlaceholder">
+            Включи камеру или загрузи фото и нажми «Рассказать о кадре».
+          </div>
+        </div>
+
+        <div class="history-list" id="historyList"></div>
+      </aside>
+    </main>
+
+    <div class="modal-backdrop" id="settingsModal" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Vision Engine</h3>
+          <button type="button" class="btn-link" id="settingsClose">Закрыть</button>
+        </div>
+        <p class="modal-note">
+          По умолчанию используется встроенный <code>flymy.call("inspect")</code> (<code>gemini-3.8-flash</code>, $0 в простое, работает 24/7). При желании можно переключить на свой GPU Workload (<code>flymy/stack-vllm@1</code>) через Compute Relay SSE.
+        </p>
+        <div class="field-group">
+          <label>Режим</label>
+          <select id="engineMode">
+            <option value="cloud">FlyMy Cloud Vision (gemini-3.8-flash, $0 idle)</option>
+            <option value="relay">Custom GPU Compute Relay (OpenAI SSE /v1/chat/completions)</option>
+          </select>
+        </div>
+        <div id="relayFields" hidden>
+          <div class="field-group">
+            <label>Compute Relay Chat URL</label>
+            <input type="url" id="relayUrl" placeholder="https://backend.flymy.ai/api/v1/deploy/.../v1/chat/completions" />
+          </div>
+          <div class="field-group">
+            <label>Model ID</label>
+            <input type="text" id="relayModel" value="Qwen/Qwen3-VL-4B-Instruct" />
+          </div>
+          <div class="field-group">
+            <label>Access Key (Bearer)</label>
+            <input type="password" id="relayKey" placeholder="optional access_key" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Интервал авто-рассказа (сек)</label>
+          <input type="number" id="intervalSec" min="2" max="30" step="0.5" value="4" />
+        </div>
+        <div class="field-group checkbox-row">
+          <input type="checkbox" id="skipStaticCheck" checked />
+          <label for="skipStaticCheck">Пропускать кадр, если сцена не изменилась (экономит вызовы)</label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary" id="settingsSave">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

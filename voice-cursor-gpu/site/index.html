@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Open Voice Cursor GPU - Realtime Stream on FlyMy.AI</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="/api/v1/agents/sites/sdk/flymy-site.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse-dot" id="gpuDot"></span>
+        <div>
+          <h1>Open Voice Cursor <span class="gpu-chip">RTX 4090 GPU</span></h1>
+          <p class="sub">Qwen/Qwen3-VL-4B-Instruct on FlyMy.AI GPU Broker · Inspired by voice-cursor/open-voice-cursor</p>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <span class="status-pill" id="gpuStatusPill">Probing GPU vLLM...</span>
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="tab active" data-mode="grid">Speed Grid</button>
+          <button type="button" class="tab" data-mode="game2048">2048 Arena</button>
+          <button type="button" class="tab" data-mode="camera">Live Camera</button>
+        </div>
+        <button type="button" class="btn-outline" id="ttsBtn">Voice: ON</button>
+      </div>
+    </header>
+
+    <section class="metrics-strip">
+      <div class="metric">
+        <span class="m-label">Last Turn</span>
+        <strong class="m-val mono" id="mTotal">-- ms</strong>
+      </div>
+      <div class="metric">
+        <span class="m-label">Median Turn</span>
+        <strong class="m-val mono" id="mMedian">-- ms</strong>
+      </div>
+      <div class="metric">
+        <span class="m-label">Frame Payload</span>
+        <strong class="m-val mono" id="mPayload">-- KB</strong>
+      </div>
+      <div class="metric">
+        <span class="m-label">Throughput</span>
+        <strong class="m-val mono" id="mTps">-- tok/s</strong>
+      </div>
+      <div class="metric">
+        <span class="m-label" id="mScoreLabel">Grid Hits</span>
+        <strong class="m-val mono" id="mScore">0 / 0</strong>
+      </div>
+      <div class="metric">
+        <span class="m-label">GPU Model</span>
+        <strong class="m-val mono" id="mModel">Qwen3-VL-4B</strong>
+      </div>
+    </section>
+
+    <main class="grid-main">
+      <section class="stage-panel">
+        <div class="canvas-box">
+          <canvas id="stageCanvas" width="800" height="540"></canvas>
+          <canvas id="hudCanvas" width="800" height="540"></canvas>
+
+          <div class="cursor-ghost" id="cursorGhost" hidden>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M4 3L19 11L12.5 13L10 19.5L4 3Z" fill="#7c3aed" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <span class="cursor-tag" id="cursorTag">CLICK</span>
+          </div>
+
+          <div class="stream-caption" id="streamCaption" hidden>
+            <span class="cap-tag" id="capTag">GPU LIVE</span>
+            <span class="cap-text" id="capText"></span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <button type="button" class="btn-primary" id="runLoopBtn" disabled>Start Realtime Loop</button>
+            <button type="button" class="btn-secondary" id="stepOnceBtn" disabled>Step 1x</button>
+            <button type="button" class="btn-secondary" id="camBtn" hidden>Start Camera</button>
+            <button type="button" class="btn-secondary" id="micBtn">Mic VAD</button>
+            <button type="button" class="btn-ghost" id="resetBtn">Reset</button>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" class="btn-ghost" id="reconnectBtn">Check GPU</button>
+          </div>
+        </div>
+
+        <form class="prompt-row" id="promptForm">
+          <input
+            type="text"
+            id="promptInput"
+            placeholder="Команда агенту (напр.: кликни зеленую кнопку / что я держу в руке? / сделай ход в 2048)"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-primary" id="sendPromptBtn" disabled>Run on GPU</button>
+        </form>
+      </section>
+
+      <aside class="console-panel">
+        <div class="console-head">
+          <h2>Live GPU Output</h2>
+          <span class="proto-badge mono" id="transportBadge">flymy.call("vision")</span>
+        </div>
+
+        <div class="live-stream-box">
+          <div class="stream-meta">
+            <span id="streamStateLabel">Waiting for RTX 4090 vLLM...</span>
+            <span class="mono" id="streamTokLive">0 tokens</span>
+          </div>
+          <pre class="token-output mono" id="tokenOutput">Probing live GPU Workload (flymy/stack-vllm@1, Qwen/Qwen3-VL-4B-Instruct)...</pre>
+        </div>
+
+        <div class="log-head">
+          <h3>Realtime Action Log</h3>
+          <button type="button" class="btn-link" id="clearLogBtn">Clear</button>
+        </div>
+        <div class="action-log" id="actionLog"></div>
+      </aside>
+    </main>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
