@@ -41,8 +41,8 @@ modules:
       port: 8000
       access: private
       max_usd_per_hour: "2.20"
-      ttl: 30m
-      idle_stop: 10m
+      ttl: 45m
+      idle_stop: 15m
       budget: {}
   web:
     use: flymy/site-bridge@^1.3.0
@@ -63,7 +63,8 @@ modules:
             inputs:
               - audio_data_url
               - prompt
-            max_output_tokens: 256
+            thinking_level: low
+            max_output_tokens: 128
             system: |
               You are an ultra-fast English speech-to-text transcriber for macOS voice commands.
               Return ONLY the exact spoken English words as plain text with no quotes or markdown.

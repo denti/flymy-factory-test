@@ -16,6 +16,24 @@ interface TurnTimings {
   gpuMs: number;
   totalMs: number;
   mode: string;
+  sttTraceId?: string | null;
+  gpuTraceId?: string | null;
+}
+
+async function callFlyMy(
+  fm: any,
+  name: string,
+  input: Record<string, any>
+): Promise<{ output: any; traceId: string | null }> {
+  if (typeof fm?.callWithMeta === "function") {
+    const res = await fm.callWithMeta(name, input);
+    return {
+      output: res?.output,
+      traceId: typeof res?.traceId === "string" && res.traceId ? res.traceId : null
+    };
+  }
+  const output = await fm.call(name, input);
+  return { output, traceId: null };
 }
 
 const MODEL_ID = "Qwen/Qwen3-VL-4B-Instruct";
@@ -44,7 +62,7 @@ SAY: crisp 2-5 word status
 
 Rules:
 - ALWAYS use the exact (x,y) coordinates from the visible elements list whenever a matching element is listed.
-- To open an app (Notes, Calculator, Terminal, Safari, FaceTime, Launchpad), CLICK its Dock icon. If that app is ALREADY in Open windows and its controls are listed in Visible elements, do NOT click the Dock icon again — use its controls directly!
+- To open an app (Notes, Calculator, Terminal, Safari, FaceTime, Launchpad), CLICK its Dock icon. If that app is ALREADY in Open windows and its controls are listed in Visible elements, do NOT click the Dock icon again - use its controls directly!
 - To open Spotlight, CLICK "Spotlight Search" in the top-right menu bar.
 - To close the front window, CLICK its "Close <App>" red traffic-light button.
 - Once Notes is open and the user asked to type text, emit ONE line: ACTION: TYPE x,y | <exact text> at the "Notes editor" coordinates, and set CONTINUE: no.
@@ -168,6 +186,7 @@ export default function VoiceCursorOverlay() {
   const [listening, setListening] = useState<boolean>(false);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [timings, setTimings] = useState<TurnTimings | null>(null);
+  const [lastTraceId, setLastTraceId] = useState<string | null>(null);
   const [logs, setLogs] = useState<LogEntry[]>([]);
 
   const [cursor, setCursor] = useState<{ x: number; y: number; visible: boolean; tag: string }>({
@@ -301,7 +320,7 @@ export default function VoiceCursorOverlay() {
       try {
         setStatusText(attempt === 1 ? "Probing RTX 4090 GPU..." : `RTX 4090 warming up (${attempt * 4}s)...`);
         const t0 = performance.now();
-        const out = await fm.call("vision", {
+        const { output: out, traceId: probeTraceId } = await callFlyMy(fm, "vision", {
           model: MODEL_ID,
           stream: false,
           max_tokens: 4,
@@ -310,9 +329,14 @@ export default function VoiceCursorOverlay() {
         });
         const ms = Math.round(performance.now() - t0);
         if (out?.choices?.[0]?.message?.content !== undefined) {
+          if (probeTraceId) setLastTraceId(probeTraceId);
           setConnState("direct_live");
           setStatusText(`RTX 4090 LIVE · ${ms}ms`);
-          addLog("hit", `RTX 4090 LIVE (${ms} ms)`, `${MODEL_ID} · server STT ready`);
+          addLog(
+            "hit",
+            `RTX 4090 LIVE (${ms} ms)`,
+            `${MODEL_ID} · server STT (thinking_level: low)${probeTraceId ? ` · trace ${probeTraceId.slice(0, 10)}` : ""}`
+          );
           return;
         }
       } catch (e: any) {
@@ -391,13 +415,17 @@ export default function VoiceCursorOverlay() {
 
     let cmd = String(payload.text || "").trim();
     let sttMs = 0;
+    let sttTraceId: string | null = null;
     if (payload.type === "voice_turn" && payload.audio_base64) {
       const tStt = performance.now();
-      const sttOut = await fm.call("stt", {
+      const sttCall = await callFlyMy(fm, "stt", {
         audio_data_url: `data:audio/wav;base64,${payload.audio_base64}`,
         prompt: "Transcribe this English macOS voice command verbatim. Output ONLY the spoken words or [SILENCE]."
       });
       sttMs = Math.round(performance.now() - tStt);
+      sttTraceId = sttCall.traceId;
+      if (sttTraceId) setLastTraceId(sttTraceId);
+      const sttOut = sttCall.output;
       cmd = String(sttOut?.text || "").replace(/^["']|["']$/g, "").trim();
       setLastTranscript(cmd);
       setCommandInput(cmd);
@@ -408,6 +436,8 @@ export default function VoiceCursorOverlay() {
           sttMs,
           uploadMs: 0,
           gpuMs: 0,
+          sttTraceId,
+          gpuTraceId: null,
           actions: [],
           shouldContinue: false,
           say: "No speech detected",
@@ -448,12 +478,17 @@ export default function VoiceCursorOverlay() {
 
     const tGpu = performance.now();
     let out: any = null;
+    let gpuTraceId: string | null = null;
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        out = await fm.call("vision", vllmReq);
+        const visionCall = await callFlyMy(fm, "vision", vllmReq);
+        out = visionCall.output;
+        gpuTraceId = visionCall.traceId;
+        if (gpuTraceId) setLastTraceId(gpuTraceId);
         break;
       } catch (err: any) {
         const msg = String(err?.message || err);
+        if (err?.traceId) setLastTraceId(String(err.traceId));
         if (attempt < 2 && !isTerminalGpuError(msg) && /502|503|504|unavailable|timeout/i.test(msg)) {
           await new Promise((r) => setTimeout(r, attempt === 0 ? 600 : 1400));
           continue;
@@ -470,6 +505,8 @@ export default function VoiceCursorOverlay() {
       sttMs,
       uploadMs: 0,
       gpuMs,
+      sttTraceId,
+      gpuTraceId,
       actions: parsed.actions,
       shouldContinue: parsed.shouldContinue,
       say: parsed.say,
@@ -493,6 +530,9 @@ export default function VoiceCursorOverlay() {
       let totalUploadMs = 0;
       let totalGpuMs = 0;
       let firstActionMs = 0;
+      let sttTraceId: string | null = null;
+      let gpuTraceId: string | null = null;
+      const gpuTraceIds: string[] = [];
       let modeUsed = "direct-gpu";
       let finalSay = "";
       const history: string[] = [];
@@ -525,16 +565,25 @@ export default function VoiceCursorOverlay() {
             resolvedCommand = res.transcript || "";
             totalSttMs = res.sttMs || 0;
             totalUploadMs = res.uploadMs || 0;
+            sttTraceId = res.sttTraceId || null;
             if (!resolvedCommand) {
               setStatusText("No speech detected");
               break;
             }
             setLastTranscript(resolvedCommand);
             setCommandInput(resolvedCommand);
-            addLog("hit", `Server STT · ${totalSttMs + totalUploadMs}ms`, `"${resolvedCommand}"`);
+            addLog(
+              "hit",
+              `Server STT · ${totalSttMs + totalUploadMs}ms`,
+              `"${resolvedCommand}"${sttTraceId ? ` · trace ${sttTraceId.slice(0, 10)}` : ""}`
+            );
           }
 
           totalGpuMs += res.gpuMs || 0;
+          if (res.gpuTraceId) {
+            gpuTraceId = res.gpuTraceId;
+            gpuTraceIds.push(res.gpuTraceId);
+          }
           if (res.say) {
             finalSay = res.say;
             setLastSay(res.say);
@@ -543,8 +592,8 @@ export default function VoiceCursorOverlay() {
           const actions: OsAction[] = res.actions || [];
           addLog(
             "hit",
-            `Step ${step} · GPU ${res.gpuMs}ms (${actions.length} act)`,
-            `${res.say || resolvedCommand} [${modeUsed}]`
+            `Step ${step} · RTX 4090 ${res.gpuMs}ms (${actions.length} act)`,
+            `${res.say || resolvedCommand} [${modeUsed}]${res.gpuTraceId ? ` · trace ${res.gpuTraceId.slice(0, 10)}` : ""}`
           );
 
           if (!actions.length) break;
@@ -578,6 +627,9 @@ export default function VoiceCursorOverlay() {
           gpuMs: totalGpuMs,
           ttfaMs: firstActionMs || totalMs,
           totalMs,
+          sttTraceId,
+          gpuTraceId,
+          gpuTraceIds,
           mode: modeUsed,
           say: finalSay,
           executed: executedDetails,
@@ -588,7 +640,9 @@ export default function VoiceCursorOverlay() {
           uploadMs: totalUploadMs,
           gpuMs: totalGpuMs,
           totalMs,
-          mode: modeUsed
+          mode: modeUsed,
+          sttTraceId,
+          gpuTraceId
         });
         setStatusText(
           `${finalSay || "Done"} · ${totalSttMs ? `STT ${totalSttMs + totalUploadMs}ms · ` : ""}GPU ${totalGpuMs}ms`
@@ -805,6 +859,7 @@ export default function VoiceCursorOverlay() {
           lastTranscript,
           lastSay,
           timings,
+          lastTraceId,
           lastResult: lastStateRef.current,
           openWindows,
           notesValue: notesEl?.value ?? null,
@@ -814,7 +869,7 @@ export default function VoiceCursorOverlay() {
         };
       }
     };
-  }, [busy, connState, connectBackend, executeCommandPipeline, lastSay, lastTranscript, timings]);
+  }, [busy, connState, connectBackend, executeCommandPipeline, lastSay, lastTraceId, lastTranscript, timings]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -895,12 +950,37 @@ export default function VoiceCursorOverlay() {
         className="fixed top-9 left-1/2 -translate-x-1/2 pointer-events-none flex flex-col items-center max-w-[95vw]"
         style={{ zIndex: 99990 }}
       >
-        <div className="pointer-events-auto rounded-2xl bg-[#0b1020]/88 backdrop-blur-xl border border-white/15 shadow-2xl px-3 py-2 text-white w-[700px] max-w-[94vw]">
+        <div className="pointer-events-auto rounded-2xl bg-[#0b1020]/90 backdrop-blur-xl border border-white/15 shadow-2xl px-3 py-2 text-white w-[740px] max-w-[94vw]">
+          <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-white/10 flex-wrap">
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`}
+                style={{ boxShadow: dotGlow }}
+              />
+              <span className="text-[11px] font-semibold tracking-tight text-white/95 truncate">
+                FlyMy.AI GPU · Qwen3-VL-4B-Instruct (open-voice-cursor)
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 flex-wrap text-[10px] font-mono">
+              <span className="px-1.5 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/25 text-sky-200">
+                STT {timings?.sttMs ? `${timings.sttMs}ms` : "low"}
+              </span>
+              <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/25 text-emerald-200">
+                RTX 4090 {timings ? `${timings.gpuMs}ms` : connState === "direct_live" || connState === "ws_live" ? "LIVE" : "..."}
+              </span>
+              {(timings?.gpuTraceId || timings?.sttTraceId || lastTraceId) && (
+                <span
+                  title={`Trace ID: ${timings?.gpuTraceId || timings?.sttTraceId || lastTraceId}`}
+                  className="px-1.5 py-0.5 rounded-md bg-violet-500/20 border border-violet-400/30 text-violet-200"
+                >
+                  Trace {(timings?.gpuTraceId || timings?.sttTraceId || lastTraceId || "").slice(0, 10)}
+                </span>
+              )}
+            </div>
+          </div>
+
           <div className="flex items-center gap-2">
-            <span
-              className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`}
-              style={{ boxShadow: dotGlow }}
-            />
             <button
               type="button"
               onClick={toggleMic}
@@ -961,7 +1041,7 @@ export default function VoiceCursorOverlay() {
               ))}
             </div>
 
-            <div className="text-[11px] font-mono text-emerald-300/95 truncate max-w-[270px]">
+            <div className="text-[11px] font-mono text-emerald-300/95 truncate max-w-[290px]">
               {timings
                 ? `${timings.sttMs ? `STT ${timings.sttMs}ms · ` : ""}GPU ${timings.gpuMs}ms · Total ${timings.totalMs}ms`
                 : statusText}
