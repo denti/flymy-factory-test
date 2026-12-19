@@ -64,7 +64,7 @@ modules:
               - audio_data_url
               - prompt
             thinking_level: low
-            max_output_tokens: 128
+            max_output_tokens: 256
             system: |
               You are an ultra-fast English speech-to-text transcriber for macOS voice commands.
               Return ONLY the exact spoken English words as plain text with no quotes or markdown.
