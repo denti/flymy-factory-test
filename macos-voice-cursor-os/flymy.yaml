@@ -11,16 +11,7 @@ access:
     - microphone
     - autoplay
 resources:
-  voice_audio:
-    kind: Storage
-    type: files
-    retention: 1h
-  voice_stt:
-    kind: ToolAccess
-    mcp: whisper
-    actions:
-      - transcribe_audio
-  stt_fallback:
+  stt:
     kind: ModelAccess
     model: gemini-3.8-flash
     capabilities:
@@ -53,69 +44,18 @@ modules:
       ttl: 30m
       idle_stop: 10m
       budget: {}
-  hub:
-    use: flymy/rented-server@^1.11.0
-    with:
-      type: service
-      stack: flymy/stack-node@1
-      files:
-        - path: /app/server.mjs
-          from: ./hub/server.mjs
-      command:
-        - node
-        - /app/server.mjs
-      port: 8080
-      access: public
-      ttl: 2h
-      idle_stop: 20m
-      max_usd_per_hour: "0.20"
-      budget: {}
-      calls:
-        audio:
-          target: "${resources.voice_audio}"
-          mode: read_write
-          rate_limit:
-            per_minute: 120
-        stt:
-          target: "${resources.voice_stt}"
-          actions:
-            - transcribe_audio
-          rate_limit:
-            per_minute: 60
-        vllm:
-          target: "${modules.vllm.outputs.server}"
-          path: /v1/chat/completions
-          rate_limit:
-            per_minute: 120
-          max_request_kb: 64
   web:
     use: flymy/site-bridge@^1.3.0
     with:
       path: site
       calls:
-        hub:
-          target: "${modules.hub.outputs.server}"
-          path: /ws
-          stream: websocket
-          relay:
-            version: 1
-            http:
-              - path: /health
-                methods: [GET]
-              - path: /turn
-                methods: [POST]
-            websocket:
-              - path: /ws
-                subprotocols: []
-          rate_limit:
-            per_minute: 60
         vision:
           target: "${modules.vllm.outputs.server}"
           path: /v1/chat/completions
           rate_limit:
             per_minute: 120
         stt:
-          target: "${resources.stt_fallback}"
+          target: "${resources.stt}"
           max_request_kb: 2048
           rate_limit:
             per_minute: 60

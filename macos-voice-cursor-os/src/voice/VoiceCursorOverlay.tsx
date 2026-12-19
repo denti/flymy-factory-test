@@ -18,6 +18,8 @@ interface TurnTimings {
   mode: string;
 }
 
+const MODEL_ID = "Qwen/Qwen3-VL-4B-Instruct";
+
 const DEMO_CHIPS = [
   { label: "Notes + Type", cmd: "Open Notes and type hello from FlyMy GPU" },
   { label: "Calc 7 × 8", cmd: "Open Calculator and compute 7 times 8" },
@@ -26,6 +28,29 @@ const DEMO_CHIPS = [
   { label: "Spotlight", cmd: "Open Spotlight" },
   { label: "Close Window", cmd: "Close the current window" }
 ];
+
+const SYSTEM_PROMPT = `You are macOS Voice Cursor running live on an RTX 4090 GPU.
+You see the live macOS desktop screenshot (normalized 0..1000 coordinates, origin top-left) AND a list of visible interactive elements with exact center coordinates (x,y).
+Execute the user's English command accurately and fast.
+You may emit 1 to 6 sequential ACTION lines in ONE response when all targets are already visible (for example clicking multiple Calculator keys 7, x, 8, = in one shot, or typing into an open Notes or Terminal window).
+If an app must be opened first before its controls are visible, emit the CLICK to open it and set CONTINUE: yes so you receive a fresh screenshot right after it opens.
+Output ONLY plain lines in this exact format (no markdown, no code fences, no extra prose):
+ACTION: CLICK x,y | short label
+ACTION: TYPE x,y | exact text to type
+ACTION: KEY Enter
+ACTION: DONE
+CONTINUE: yes|no
+SAY: crisp 2-5 word status
+
+Rules:
+- ALWAYS use the exact (x,y) coordinates from the visible elements list whenever a matching element is listed.
+- To open an app (Notes, Calculator, Terminal, Safari, FaceTime, Launchpad), CLICK its Dock icon. If that app is ALREADY in Open windows and its controls are listed in Visible elements, do NOT click the Dock icon again — use its controls directly!
+- To open Spotlight, CLICK "Spotlight Search" in the top-right menu bar.
+- To close the front window, CLICK its "Close <App>" red traffic-light button.
+- Once Notes is open and the user asked to type text, emit ONE line: ACTION: TYPE x,y | <exact text> at the "Notes editor" coordinates, and set CONTINUE: no.
+- Once Calculator is open and the user asked to compute math (e.g. "7 times 8", "12 plus 5"), emit ALL needed key clicks in ONE response using the exact Calculator button coordinates (e.g. Calc AC, Calc 7, Calc x, Calc 8, Calc =) and set CONTINUE: no.
+- Once Terminal is open and the user asked to run a command (e.g. "ls", "help", "whoami"), emit ACTION: TYPE x,y | <command> at "Terminal command input" followed by ACTION: KEY Enter, and set CONTINUE: no.
+- Never repeat an action already done in Prior steps. Once the full user request is satisfied, set CONTINUE: no.`;
 
 function encodePcm16WavBase64(chunks: Int16Array[], sampleRate = 16000): string {
   let totalSamples = 0;
@@ -65,16 +90,7 @@ function encodePcm16WavBase64(chunks: Int16Array[], sampleRate = 16000): string 
   return btoa(binary);
 }
 
-const FALLBACK_SYSTEM_PROMPT = `You are macOS Voice Cursor on an RTX 4090 GPU.
-Output ONLY plain lines:
-ACTION: CLICK x,y | label
-ACTION: TYPE x,y | exact text
-ACTION: KEY Enter
-CONTINUE: yes|no
-SAY: crisp 2-5 word status
-Use exact (x,y) coordinates from the Visible elements list (0..1000). Emit up to 6 actions in one turn when controls are visible.`;
-
-function parseFallbackActions(rawText: string): {
+function parseActionPlan(rawText: string): {
   actions: OsAction[];
   shouldContinue: boolean;
   say: string;
@@ -91,8 +107,8 @@ function parseFallbackActions(rawText: string): {
       if (clickM) {
         actions.push({
           kind: clickM[1].toUpperCase() as "CLICK" | "DOUBLE_CLICK",
-          x: Number(clickM[2]),
-          y: Number(clickM[3]),
+          x: Math.max(0, Math.min(1000, Number(clickM[2]))),
+          y: Math.max(0, Math.min(1000, Number(clickM[3]))),
           label: (clickM[4] || "").trim()
         });
         continue;
@@ -101,9 +117,19 @@ function parseFallbackActions(rawText: string): {
       if (typeM) {
         actions.push({
           kind: "TYPE",
-          x: Number(typeM[1]),
-          y: Number(typeM[2]),
+          x: Math.max(0, Math.min(1000, Number(typeM[1]))),
+          y: Math.max(0, Math.min(1000, Number(typeM[2]))),
           text: typeM[3]
+        });
+        continue;
+      }
+      const typeShortM = body.match(/^TYPE\s+(.+)$/i);
+      if (typeShortM) {
+        actions.push({
+          kind: "TYPE",
+          x: null,
+          y: null,
+          text: typeShortM[1].replace(/^\|\s*/, "")
         });
         continue;
       }
@@ -125,11 +151,15 @@ function parseFallbackActions(rawText: string): {
   return { actions: actions.slice(0, 6), shouldContinue, say };
 }
 
+function isTerminalGpuError(msg: string): boolean {
+  return /not running|project_stopped|app_paused|payment_required|insufficient_balance/i.test(msg);
+}
+
 export default function VoiceCursorOverlay() {
   const [connState, setConnState] = useState<"connecting" | "ws_live" | "direct_live" | "offline">(
     "connecting"
   );
-  const [statusText, setStatusText] = useState<string>("Connecting Hub WS + RTX 4090...");
+  const [statusText, setStatusText] = useState<string>("Probing RTX 4090 GPU...");
   const [commandInput, setCommandInput] = useState<string>("");
   const [lastTranscript, setLastTranscript] = useState<string>("");
   const [lastSay, setLastSay] = useState<string>("");
@@ -149,7 +179,6 @@ export default function VoiceCursorOverlay() {
   const [ripple, setRipple] = useState<{ x: number; y: number; key: number } | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
-  const httpBaseRef = useRef<string>("");
   const micHandleRef = useRef<any>(null);
   const inFlightRef = useRef<boolean>(false);
   const pendingResolveRef = useRef<((ev: any) => void) | null>(null);
@@ -157,6 +186,7 @@ export default function VoiceCursorOverlay() {
   const pendingEventsRef = useRef<any[]>([]);
   const logIdRef = useRef<number>(1);
   const lastStateRef = useRef<any>({});
+  const unmountedRef = useRef<boolean>(false);
 
   const addLog = useCallback((kind: "info" | "hit" | "err", title: string, detail: string) => {
     const entry: LogEntry = {
@@ -177,21 +207,20 @@ export default function VoiceCursorOverlay() {
     setRipple({ x: nx, y: ny, key: Date.now() + Math.random() });
   }, []);
 
-  // Connect to persistent WebSocket Hub via window.flymy.connect("hub")
-  const connectHub = useCallback(async () => {
+  // Connect to persistent WebSocket Hub if declared & healthy, else direct RTX 4090 route
+  const connectBackend = useCallback(async () => {
     const fm = (window as any).flymy;
     if (!fm?.available) {
       setConnState("offline");
-      setStatusText("Local preview mode (open on FlyMy.AI for live GPU)");
+      setStatusText("Local preview (open on FlyMy.AI for live GPU)");
       return;
     }
 
     setConnState("connecting");
-    setStatusText("Opening Hub WebSocket...");
-    try {
-      if (typeof fm.connect === "function") {
+    // 1. Attempt persistent WebSocket Hub first (zero-lag open-voice-cursor architecture)
+    if (typeof fm.connect === "function") {
+      try {
         const session = await fm.connect("hub");
-        httpBaseRef.current = String(session?.url || "").replace(/\/+$/, "");
         const wsBase = String(session?.ws_url || "").replace(/\/+$/, "");
         if (wsBase) {
           const wsUrl = wsBase.endsWith("/ws") ? wsBase : `${wsBase}/ws`;
@@ -200,7 +229,7 @@ export default function VoiceCursorOverlay() {
             const timer = setTimeout(() => {
               ws.close();
               reject(new Error("WebSocket connect timeout"));
-            }, 8000);
+            }, 6000);
 
             ws.onopen = () => {
               clearTimeout(timer);
@@ -217,12 +246,7 @@ export default function VoiceCursorOverlay() {
                 const msg = JSON.parse(String(ev.data || "{}"));
                 if (msg.type === "probe_ok") {
                   setStatusText(`WS Hub + RTX 4090 LIVE · ${msg.ms}ms`);
-                  addLog("hit", `RTX 4090 warm (${msg.ms} ms)`, msg.model || "Qwen3-VL-4B");
-                  return;
-                }
-                if (msg.type === "probe_err") {
-                  addLog("err", "GPU probe warning", msg.message || "warming up");
-                  setStatusText("WS Hub live · GPU warming up...");
+                  addLog("hit", `RTX 4090 warm (${msg.ms} ms)`, msg.model || MODEL_ID);
                   return;
                 }
                 if (msg.type === "transcript") {
@@ -235,9 +259,7 @@ export default function VoiceCursorOverlay() {
                     `upload ${msg.uploadMs}ms + whisper ${msg.sttMs}ms -> "${msg.text}"`
                   );
                 }
-                if (msg.type === "status" && msg.detail) {
-                  setStatusText(msg.detail);
-                }
+                if (msg.type === "status" && msg.detail) setStatusText(msg.detail);
                 if (pendingResolveRef.current) {
                   pendingEventsRef.current.push(msg);
                   if (msg.type === "done" || msg.type === "error") {
@@ -254,9 +276,8 @@ export default function VoiceCursorOverlay() {
 
             ws.onerror = () => {
               clearTimeout(timer);
-              reject(new Error("WebSocket connection failed"));
+              reject(new Error("WS failed"));
             };
-
             ws.onclose = () => {
               if (wsRef.current === ws) wsRef.current = null;
               if (pendingRejectRef.current) {
@@ -270,35 +291,50 @@ export default function VoiceCursorOverlay() {
           });
           return;
         }
+      } catch {
+        // Hub route not declared or offline -> proceed smoothly to direct RTX 4090 route
       }
-    } catch (err: any) {
-      addLog("info", "Hub WS fallback", `${err?.message || err} - using direct GPU route`);
     }
 
-    // Direct fallback probe via window.flymy.call("vision")
-    try {
-      const t0 = performance.now();
-      await fm.call("vision", {
-        model: "Qwen/Qwen3-VL-4B-Instruct",
-        stream: false,
-        max_tokens: 4,
-        temperature: 0,
-        messages: [{ role: "user", content: "OK" }]
-      });
-      const ms = Math.round(performance.now() - t0);
-      setConnState("direct_live");
-      setStatusText(`RTX 4090 Direct LIVE · ${ms}ms`);
-      addLog("hit", `RTX 4090 direct ready (${ms} ms)`, "Using direct vision + stt routes");
-    } catch (e: any) {
-      setConnState("offline");
-      setStatusText(`GPU unavailable: ${e?.message || e}`);
-      addLog("err", "GPU unavailable", String(e?.message || e));
+    // 2. Direct RTX 4090 readiness probe (retries smoothly during warmup, stops on terminal error)
+    for (let attempt = 1; attempt <= 25 && !unmountedRef.current; attempt++) {
+      try {
+        setStatusText(attempt === 1 ? "Probing RTX 4090 GPU..." : `RTX 4090 warming up (${attempt * 4}s)...`);
+        const t0 = performance.now();
+        const out = await fm.call("vision", {
+          model: MODEL_ID,
+          stream: false,
+          max_tokens: 4,
+          temperature: 0,
+          messages: [{ role: "user", content: "Reply OK" }]
+        });
+        const ms = Math.round(performance.now() - t0);
+        if (out?.choices?.[0]?.message?.content !== undefined) {
+          setConnState("direct_live");
+          setStatusText(`RTX 4090 LIVE · ${ms}ms`);
+          addLog("hit", `RTX 4090 LIVE (${ms} ms)`, `${MODEL_ID} · server STT ready`);
+          return;
+        }
+      } catch (e: any) {
+        const msg = String(e?.message || e);
+        if (isTerminalGpuError(msg)) {
+          setConnState("offline");
+          setStatusText("GPU stopped - restart project");
+          addLog("err", "GPU stopped", msg);
+          return;
+        }
+      }
+      await new Promise((r) => setTimeout(r, 4000));
     }
+    setConnState("offline");
+    setStatusText("GPU startup timeout");
   }, [addLog]);
 
   useEffect(() => {
-    void connectHub();
+    unmountedRef.current = false;
+    void connectBackend();
     return () => {
+      unmountedRef.current = true;
       try {
         wsRef.current?.close();
       } catch {}
@@ -306,128 +342,141 @@ export default function VoiceCursorOverlay() {
         micHandleRef.current?.stop();
       } catch {}
     };
-  }, [connectHub]);
+  }, [connectBackend]);
 
-  // Send one turn step over WS (or HTTP/direct fallback)
-  const sendHubStep = useCallback(
-    async (payload: Record<string, any>): Promise<any> => {
-      const ws = wsRef.current;
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        const events = await new Promise<any[]>((resolve, reject) => {
-          pendingEventsRef.current = [];
-          pendingResolveRef.current = resolve;
-          pendingRejectRef.current = reject;
-          const timeout = setTimeout(() => {
-            if (pendingRejectRef.current) {
-              pendingResolveRef.current = null;
-              pendingRejectRef.current = null;
-              pendingEventsRef.current = [];
-              reject(new Error("Hub WS turn timeout (30s)"));
-            }
-          }, 30_000);
-          const origResolve = pendingResolveRef.current;
-          pendingResolveRef.current = (evs) => {
-            clearTimeout(timeout);
-            origResolve(evs);
-          };
-          ws.send(JSON.stringify(payload));
-        });
+  const sendStep = useCallback(async (payload: Record<string, any>): Promise<any> => {
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      const events = await new Promise<any[]>((resolve, reject) => {
+        pendingEventsRef.current = [];
+        pendingResolveRef.current = resolve;
+        pendingRejectRef.current = reject;
+        const timeout = setTimeout(() => {
+          if (pendingRejectRef.current) {
+            pendingResolveRef.current = null;
+            pendingRejectRef.current = null;
+            pendingEventsRef.current = [];
+            reject(new Error("Hub WS turn timeout (30s)"));
+          }
+        }, 30_000);
+        const origResolve = pendingResolveRef.current;
+        pendingResolveRef.current = (evs) => {
+          clearTimeout(timeout);
+          origResolve(evs);
+        };
+        ws.send(JSON.stringify(payload));
+      });
+      const errEv = events.find((e) => e.type === "error");
+      if (errEv) throw new Error(errEv.message || "Hub error");
+      const planEv = events.find((e) => e.type === "plan");
+      const trEv = events.find((e) => e.type === "transcript");
+      const doneEv = events.find((e) => e.type === "done");
+      return {
+        mode: "ws-hub",
+        transcript: trEv?.text || planEv?.command || payload.text || "",
+        sttMs: trEv?.sttMs ?? planEv?.sttMs ?? 0,
+        uploadMs: trEv?.uploadMs ?? planEv?.uploadMs ?? 0,
+        gpuMs: planEv?.gpuMs ?? doneEv?.gpuMs ?? 0,
+        actions: planEv?.actions || [],
+        shouldContinue: Boolean(planEv?.continue ?? doneEv?.continue),
+        say: planEv?.say || doneEv?.say || "",
+        raw: planEv?.raw || ""
+      };
+    }
 
-        const errEv = events.find((e) => e.type === "error");
-        if (errEv) throw new Error(errEv.message || "Hub error");
-        const planEv = events.find((e) => e.type === "plan");
-        const trEv = events.find((e) => e.type === "transcript");
-        const doneEv = events.find((e) => e.type === "done");
+    const fm = (window as any).flymy;
+    if (!fm?.available) {
+      throw new Error("FlyMy bridge unavailable in offline mode");
+    }
+
+    let cmd = String(payload.text || "").trim();
+    let sttMs = 0;
+    if (payload.type === "voice_turn" && payload.audio_base64) {
+      const tStt = performance.now();
+      const sttOut = await fm.call("stt", {
+        audio_data_url: `data:audio/wav;base64,${payload.audio_base64}`,
+        prompt: "Transcribe this English macOS voice command verbatim. Output ONLY the spoken words or [SILENCE]."
+      });
+      sttMs = Math.round(performance.now() - tStt);
+      cmd = String(sttOut?.text || "").replace(/^["']|["']$/g, "").trim();
+      setLastTranscript(cmd);
+      setCommandInput(cmd);
+      if (!cmd || /^\[?silence\]?$/i.test(cmd)) {
         return {
-          mode: "ws-hub",
-          transcript: trEv?.text || planEv?.command || payload.text || "",
-          sttMs: trEv?.sttMs ?? planEv?.sttMs ?? 0,
-          uploadMs: trEv?.uploadMs ?? planEv?.uploadMs ?? 0,
-          gpuMs: planEv?.gpuMs ?? doneEv?.gpuMs ?? 0,
-          actions: planEv?.actions || [],
-          shouldContinue: Boolean(planEv?.continue ?? doneEv?.continue),
-          say: planEv?.say || doneEv?.say || "",
-          raw: planEv?.raw || ""
+          mode: "direct-gpu",
+          transcript: "",
+          sttMs,
+          uploadMs: 0,
+          gpuMs: 0,
+          actions: [],
+          shouldContinue: false,
+          say: "No speech detected",
+          raw: ""
         };
       }
+    }
 
-      // Direct fallback via window.flymy.call
-      const fm = (window as any).flymy;
-      if (!fm?.available) {
-        throw new Error("FlyMy bridge unavailable in offline mode");
-      }
+    const elemText = (payload.elements || [])
+      .slice(0, 42)
+      .map((e: any) => `- ${e.label} @ ${e.x},${e.y}`)
+      .join("\n");
+    const userText = [
+      `Command: "${cmd}"`,
+      `Step: ${payload.step || 1}/5`,
+      `Open windows: ${(payload.open_apps || []).join(", ") || "none"}`,
+      `Prior steps: ${(payload.history || []).slice(-6).join(" -> ") || "none"}`,
+      `Visible elements (label @ x,y):`,
+      elemText || "(none)"
+    ].join("\n");
 
-      let cmd = String(payload.text || "").trim();
-      let sttMs = 0;
-      if (payload.type === "voice_turn" && payload.audio_base64) {
-        const tStt = performance.now();
-        const sttOut = await fm.call("stt", {
-          audio_data_url: `data:audio/wav;base64,${payload.audio_base64}`,
-          prompt: "Transcribe spoken English macOS command. Output ONLY spoken words or [SILENCE]."
-        });
-        sttMs = Math.round(performance.now() - tStt);
-        cmd = String(sttOut?.text || "").trim();
-        setLastTranscript(cmd);
-        setCommandInput(cmd);
-        if (!cmd || /^\[?silence\]?$/i.test(cmd)) {
-          return {
-            mode: "direct-fallback",
-            transcript: "",
-            sttMs,
-            uploadMs: 0,
-            gpuMs: 0,
-            actions: [],
-            shouldContinue: false,
-            say: "No speech detected",
-            raw: ""
-          };
+    const vllmReq = {
+      model: MODEL_ID,
+      stream: false,
+      max_tokens: 112,
+      temperature: 0,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        {
+          role: "user",
+          content: [
+            { type: "text", text: userText },
+            { type: "image_url", image_url: { url: payload.image_data_url } }
+          ]
         }
+      ]
+    };
+
+    const tGpu = performance.now();
+    let out: any = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        out = await fm.call("vision", vllmReq);
+        break;
+      } catch (err: any) {
+        const msg = String(err?.message || err);
+        if (attempt === 0 && !isTerminalGpuError(msg) && /503|unavailable|timeout/i.test(msg)) {
+          await new Promise((r) => setTimeout(r, 500));
+          continue;
+        }
+        throw err;
       }
+    }
+    const gpuMs = Math.round(performance.now() - tGpu);
+    const raw = out?.choices?.[0]?.message?.content || "";
+    const parsed = parseActionPlan(raw);
+    return {
+      mode: "direct-gpu",
+      transcript: cmd,
+      sttMs,
+      uploadMs: 0,
+      gpuMs,
+      actions: parsed.actions,
+      shouldContinue: parsed.shouldContinue,
+      say: parsed.say,
+      raw
+    };
+  }, []);
 
-      const elemText = (payload.elements || [])
-        .slice(0, 40)
-        .map((e: any) => `- ${e.label} @ ${e.x},${e.y}`)
-        .join("\n");
-      const userText = `Command: "${cmd}"\nStep: ${payload.step || 1}/5\nOpen windows: ${
-        (payload.open_apps || []).join(", ") || "none"
-      }\nPrior steps: ${(payload.history || []).join(" -> ") || "none"}\nVisible elements:\n${elemText}`;
-
-      const tGpu = performance.now();
-      const out = await fm.call("vision", {
-        model: "Qwen/Qwen3-VL-4B-Instruct",
-        stream: false,
-        max_tokens: 112,
-        temperature: 0,
-        messages: [
-          { role: "system", content: FALLBACK_SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: userText },
-              { type: "image_url", image_url: { url: payload.image_data_url } }
-            ]
-          }
-        ]
-      });
-      const gpuMs = Math.round(performance.now() - tGpu);
-      const raw = out?.choices?.[0]?.message?.content || "";
-      const parsed = parseFallbackActions(raw);
-      return {
-        mode: "direct-fallback",
-        transcript: cmd,
-        sttMs,
-        uploadMs: 0,
-        gpuMs,
-        actions: parsed.actions,
-        shouldContinue: parsed.shouldContinue,
-        say: parsed.say,
-        raw
-      };
-    },
-    []
-  );
-
-  // Full multi-step voice or text command orchestrator (up to 5 visual steps, up to 6 actions/step)
   const executeCommandPipeline = useCallback(
     async ({ text, audioBase64 }: { text?: string; audioBase64?: string }) => {
       if (inFlightRef.current) return null;
@@ -440,21 +489,21 @@ export default function VoiceCursorOverlay() {
       let totalUploadMs = 0;
       let totalGpuMs = 0;
       let firstActionMs = 0;
-      let modeUsed = "ws-hub";
+      let modeUsed = "direct-gpu";
+      let finalSay = "";
       const history: string[] = [];
       const executedDetails: string[] = [];
+      const rawSteps: string[] = [];
 
       try {
         for (let step = 1; step <= 5; step++) {
           const snap = captureMacDesktopJpeg();
           const isVoiceFirstStep = step === 1 && Boolean(audioBase64);
           setStatusText(
-            isVoiceFirstStep
-              ? "Transcribing voice (server Whisper)..."
-              : `RTX 4090 step ${step}...`
+            isVoiceFirstStep ? "Transcribing voice (server STT)..." : `RTX 4090 step ${step}...`
           );
 
-          const res = await sendHubStep({
+          const res = await sendStep({
             type: isVoiceFirstStep ? "voice_turn" : "text_turn",
             turnId: `t-${Date.now()}-${step}`,
             step,
@@ -467,6 +516,7 @@ export default function VoiceCursorOverlay() {
           });
 
           modeUsed = res.mode;
+          if (res.raw) rawSteps.push(res.raw);
           if (isVoiceFirstStep) {
             resolvedCommand = res.transcript || "";
             totalSttMs = res.sttMs || 0;
@@ -477,10 +527,14 @@ export default function VoiceCursorOverlay() {
             }
             setLastTranscript(resolvedCommand);
             setCommandInput(resolvedCommand);
+            addLog("hit", `Server STT · ${totalSttMs + totalUploadMs}ms`, `"${resolvedCommand}"`);
           }
 
           totalGpuMs += res.gpuMs || 0;
-          if (res.say) setLastSay(res.say);
+          if (res.say) {
+            finalSay = res.say;
+            setLastSay(res.say);
+          }
 
           const actions: OsAction[] = res.actions || [];
           addLog(
@@ -509,8 +563,7 @@ export default function VoiceCursorOverlay() {
           }
 
           if (sawDone || !res.shouldContinue) break;
-          // Allow React window render/animation before next visual capture
-          await new Promise((r) => setTimeout(r, 220));
+          await new Promise((r) => setTimeout(r, 240));
         }
 
         const totalMs = Math.round(performance.now() - tStart);
@@ -522,7 +575,9 @@ export default function VoiceCursorOverlay() {
           ttfaMs: firstActionMs || totalMs,
           totalMs,
           mode: modeUsed,
-          executed: executedDetails
+          say: finalSay,
+          executed: executedDetails,
+          rawSteps
         };
         setTimings({
           sttMs: totalSttMs + totalUploadMs,
@@ -532,7 +587,7 @@ export default function VoiceCursorOverlay() {
           mode: modeUsed
         });
         setStatusText(
-          `${lastSay || "Done"} · ${totalSttMs ? `STT ${totalSttMs + totalUploadMs}ms · ` : ""}GPU ${totalGpuMs}ms`
+          `${finalSay || "Done"} · ${totalSttMs ? `STT ${totalSttMs + totalUploadMs}ms · ` : ""}GPU ${totalGpuMs}ms`
         );
         lastStateRef.current = summary;
         return summary;
@@ -540,6 +595,7 @@ export default function VoiceCursorOverlay() {
         const msg = String(err?.message || err);
         setStatusText(`Error: ${msg.slice(0, 64)}`);
         addLog("err", "Execution error", msg);
+        if (isTerminalGpuError(msg)) setConnState("offline");
         lastStateRef.current = { error: msg };
         return { error: msg };
       } finally {
@@ -547,7 +603,7 @@ export default function VoiceCursorOverlay() {
         setBusy(false);
       }
     },
-    [addLog, lastSay, moveCursor, sendHubStep, triggerRipple]
+    [addLog, moveCursor, sendStep, triggerRipple]
   );
 
   // Hands-free Microphone via window.flymy.microphone.start (snappy 350ms VAD)
@@ -650,7 +706,7 @@ export default function VoiceCursorOverlay() {
       micHandleRef.current = handle;
       setMicActive(true);
       setStatusText("Mic ON - speak any English macOS command");
-      addLog("hit", "Mic active (350ms VAD)", "Audio streams to FlyMy Hub -> Whisper STT -> RTX 4090");
+      addLog("hit", "Mic active (350ms VAD)", "Server STT -> RTX 4090 Qwen3-VL");
     } catch (e: any) {
       addLog("err", "Mic error", String(e?.message || e));
     }
@@ -660,7 +716,6 @@ export default function VoiceCursorOverlay() {
   const pttChunksRef = useRef<Int16Array[]>([]);
   const pttHandleRef = useRef<any>(null);
 
-  // Hold Space (Push-to-Talk) when no text input/textarea is focused
   useEffect(() => {
     const isTypingTarget = (t: EventTarget | null) => {
       if (!(t instanceof HTMLElement)) return false;
@@ -669,7 +724,8 @@ export default function VoiceCursorOverlay() {
     };
 
     const onKeyDown = async (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat || pttActiveRef.current || micActive || inFlightRef.current) return;
+      if (e.code !== "Space" || e.repeat || pttActiveRef.current || micActive || inFlightRef.current)
+        return;
       if (isTypingTarget(e.target)) return;
       const fm = (window as any).flymy;
       if (!fm?.microphone?.start) return;
@@ -725,12 +781,11 @@ export default function VoiceCursorOverlay() {
     };
   }, [addLog, executeCommandPipeline, micActive]);
 
-  // Expose deterministic test/simulation handle on window.__voiceCursor (zero getUserMedia)
   useEffect(() => {
     (window as any).__voiceCursor = {
       feedWavBase64: (audioBase64: string) => executeCommandPipeline({ audioBase64 }),
       runTextCommand: (text: string) => executeCommandPipeline({ text }),
-      reconnectHub: () => connectHub(),
+      reconnectHub: () => connectBackend(),
       captureSnapshot: () => captureMacDesktopJpeg(),
       getStatus: () => {
         const notesEl = document.getElementById("macos-notes-editor") as HTMLTextAreaElement | null;
@@ -755,7 +810,7 @@ export default function VoiceCursorOverlay() {
         };
       }
     };
-  }, [busy, connState, connectHub, executeCommandPipeline, lastSay, lastTranscript, timings]);
+  }, [busy, connState, connectBackend, executeCommandPipeline, lastSay, lastTranscript, timings]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -769,20 +824,15 @@ export default function VoiceCursorOverlay() {
     connState === "ws_live"
       ? "bg-emerald-400"
       : connState === "direct_live"
-        ? "bg-sky-400"
+        ? "bg-emerald-400"
         : connState === "connecting"
           ? "bg-amber-400 animate-pulse"
           : "bg-rose-500";
   const dotGlow =
-    connState === "ws_live"
-      ? "0 0 8px #34d399"
-      : connState === "direct_live"
-        ? "0 0 8px #38bdf8"
-        : "none";
+    connState === "ws_live" || connState === "direct_live" ? "0 0 8px #34d399" : "none";
 
   return (
     <>
-      {/* Animated SkyDive Cursor + Click Ripple Layer (pointer-events: none ALWAYS!) */}
       <div
         id="vc-cursor-layer"
         className="fixed inset-0 pointer-events-none"
@@ -797,7 +847,13 @@ export default function VoiceCursorOverlay() {
               transform: "translate(-3px, -3px)"
             }}
           >
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" style={{ filter: "drop-shadow(0 0 8px rgba(124,58,237,0.9))" }}>
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              style={{ filter: "drop-shadow(0 0 8px rgba(124,58,237,0.9))" }}
+            >
               <path
                 d="M4 3L19 11L12.5 13L10 19.5L4 3Z"
                 fill="#7c3aed"
@@ -826,16 +882,17 @@ export default function VoiceCursorOverlay() {
         )}
       </div>
 
-      {/* Floating SkyDive Voice Cursor HUD Pill (top-center below macOS Menu Bar) */}
       <div
         id="vc-hud-root"
         className="fixed top-9 left-1/2 -translate-x-1/2 pointer-events-none flex flex-col items-center max-w-[95vw]"
         style={{ zIndex: 99990 }}
       >
-        <div className="pointer-events-auto rounded-2xl bg-[#0b1020]/88 backdrop-blur-xl border border-white/15 shadow-2xl px-3 py-2 text-white w-[680px] max-w-[94vw]">
-          {/* Top row: status + mic + command input */}
+        <div className="pointer-events-auto rounded-2xl bg-[#0b1020]/88 backdrop-blur-xl border border-white/15 shadow-2xl px-3 py-2 text-white w-[700px] max-w-[94vw]">
           <div className="flex items-center gap-2">
-            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`} style={{ boxShadow: dotGlow }} />
+            <span
+              className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`}
+              style={{ boxShadow: dotGlow }}
+            />
             <button
               type="button"
               onClick={toggleMic}
@@ -877,7 +934,6 @@ export default function VoiceCursorOverlay() {
             </button>
           </div>
 
-          {/* Second row: 1-click demo chips + live telemetry */}
           <div className="mt-1.5 flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-1 flex-wrap">
               {DEMO_CHIPS.map((chip) => (
@@ -897,14 +953,13 @@ export default function VoiceCursorOverlay() {
               ))}
             </div>
 
-            <div className="text-[11px] font-mono text-emerald-300/95 truncate max-w-[260px]">
+            <div className="text-[11px] font-mono text-emerald-300/95 truncate max-w-[270px]">
               {timings
                 ? `${timings.sttMs ? `STT ${timings.sttMs}ms · ` : ""}GPU ${timings.gpuMs}ms · Total ${timings.totalMs}ms`
                 : statusText}
             </div>
           </div>
 
-          {/* Collapsible Action Log Drawer */}
           {drawerOpen && (
             <div className="mt-2 pt-2 border-t border-white/10 max-h-40 overflow-y-auto space-y-1 text-[11px] font-mono">
               <div className="flex items-center justify-between text-white/50 pb-1">
@@ -913,7 +968,7 @@ export default function VoiceCursorOverlay() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => connectHub()}
+                  onClick={() => connectBackend()}
                   className="underline hover:text-white cursor-pointer"
                 >
                   Reconnect
