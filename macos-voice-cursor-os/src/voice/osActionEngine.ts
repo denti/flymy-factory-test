@@ -13,6 +13,7 @@ export interface ActionCallbacks {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+let lastTypedTarget: HTMLElement | null = null;
 
 function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement, value: string) {
   const proto =
@@ -66,14 +67,25 @@ function findEditableTarget(hit: Element | null): HTMLElement | null {
       if (inputs.length) return inputs[inputs.length - 1];
     }
   }
-  // Fallback to currently active editable element or frontmost Notes/Terminal editor
+  // Fallback to currently active editable element or highest-z-index open window's input
   const active = document.activeElement;
   if (
     active instanceof HTMLInputElement ||
     active instanceof HTMLTextAreaElement ||
     (active instanceof HTMLElement && active.isContentEditable)
   ) {
-    return active;
+    if (!(active as HTMLInputElement).readOnly && !active.closest("#vc-hud-root")) {
+      return active;
+    }
+  }
+  const openWins = Array.from(document.querySelectorAll<HTMLElement>("[data-vc-window]")).sort(
+    (a, b) => (Number(b.style.zIndex) || 0) - (Number(a.style.zIndex) || 0)
+  );
+  for (const w of openWins) {
+    const inputs = Array.from(
+      w.querySelectorAll<HTMLElement>("input:not([readonly]), textarea:not([readonly]), [contenteditable='true']")
+    );
+    if (inputs.length) return inputs[inputs.length - 1];
   }
   const notesEd = document.getElementById("macos-notes-editor");
   if (notesEd) return notesEd;
@@ -144,9 +156,16 @@ export async function executeOsAction(
     if (!target) {
       return { ok: false, detail: `No editable input found for TYPE "${text}"` };
     }
+    // Move cursor nicely onto the actual resolved editor box
+    const tr = target.getBoundingClientRect();
+    if (tr.width > 10 && tr.height > 10) {
+      const tnx = Math.round(((tr.left + Math.min(tr.width * 0.4, 140)) / vw) * 1000);
+      const tny = Math.round(((tr.top + Math.min(tr.height * 0.35, 60)) / vh) * 1000);
+      cb.onMoveCursor(tnx, tny, `TYPE "${text.slice(0, 18)}"`);
+    }
     target.focus();
+    lastTypedTarget = target;
     if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
-      // For Notes textarea, append cleanly on new line if already non-empty, or set if empty
       const isNotes = target.id === "macos-notes-editor";
       const nextVal = isNotes && target.value.trim() ? `${target.value}\n${text}` : text;
       setNativeValue(target, nextVal);
@@ -160,6 +179,9 @@ export async function executeOsAction(
   if (action.kind === "KEY") {
     const key = String(action.key || "Enter");
     const target =
+      (lastTypedTarget && lastTypedTarget.isConnected && !(lastTypedTarget as HTMLInputElement).readOnly
+        ? lastTypedTarget
+        : null) ||
       findEditableTarget(null) ||
       (document.activeElement as HTMLElement) ||
       document.body;
@@ -176,7 +198,7 @@ export async function executeOsAction(
     target.dispatchEvent(new KeyboardEvent("keydown", evOpts));
     target.dispatchEvent(new KeyboardEvent("keypress", evOpts));
     target.dispatchEvent(new KeyboardEvent("keyup", evOpts));
-    return { ok: true, detail: `KEY ${key}` };
+    return { ok: true, detail: `KEY ${key} on #${target.id || target.tagName}` };
   }
 
   return { ok: false, detail: `Unknown action kind` };

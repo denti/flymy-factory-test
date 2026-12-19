@@ -48,7 +48,7 @@ Rules:
 - To open Spotlight, CLICK "Spotlight Search" in the top-right menu bar.
 - To close the front window, CLICK its "Close <App>" red traffic-light button.
 - Once Notes is open and the user asked to type text, emit ONE line: ACTION: TYPE x,y | <exact text> at the "Notes editor" coordinates, and set CONTINUE: no.
-- Once Calculator is open and the user asked to compute math (e.g. "7 times 8", "12 plus 5"), emit ALL needed key clicks in ONE response using the exact Calculator button coordinates (e.g. Calc AC, Calc 7, Calc x, Calc 8, Calc =) and set CONTINUE: no.
+- Once Calculator is open and the user asked to compute math (e.g. "7 times 8", "12 plus 5"), click keys in STRICT INFIX MATH ORDER: FIRST number digits, THEN the operator (Calc x for times/multiply, Calc plus for +, Calc minus for -, Calc divide for /), THEN second number digits, THEN Calc =. Example for "7 times 8": ACTION: CLICK <Calc 7>, THEN ACTION: CLICK <Calc x>, THEN ACTION: CLICK <Calc 8>, THEN ACTION: CLICK <Calc =>, and set CONTINUE: no. NEVER put both numbers before the operator!
 - Once Terminal is open and the user asked to run a command (e.g. "ls", "help", "whoami"), emit ACTION: TYPE x,y | <command> at "Terminal command input" followed by ACTION: KEY Enter, and set CONTINUE: no.
 - Never repeat an action already done in Prior steps. Once the full user request is satisfied, set CONTINUE: no.`;
 
@@ -448,14 +448,14 @@ export default function VoiceCursorOverlay() {
 
     const tGpu = performance.now();
     let out: any = null;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       try {
         out = await fm.call("vision", vllmReq);
         break;
       } catch (err: any) {
         const msg = String(err?.message || err);
-        if (attempt === 0 && !isTerminalGpuError(msg) && /503|unavailable|timeout/i.test(msg)) {
-          await new Promise((r) => setTimeout(r, 500));
+        if (attempt < 2 && !isTerminalGpuError(msg) && /502|503|504|unavailable|timeout/i.test(msg)) {
+          await new Promise((r) => setTimeout(r, attempt === 0 ? 600 : 1400));
           continue;
         }
         throw err;
@@ -485,6 +485,10 @@ export default function VoiceCursorOverlay() {
 
       const tStart = performance.now();
       let resolvedCommand = String(text || "").trim();
+      if (resolvedCommand) {
+        setCommandInput(resolvedCommand);
+        setLastTranscript(resolvedCommand);
+      }
       let totalSttMs = 0;
       let totalUploadMs = 0;
       let totalGpuMs = 0;
@@ -863,7 +867,11 @@ export default function VoiceCursorOverlay() {
               />
             </svg>
             {cursor.tag && (
-              <span className="ml-4 -mt-1 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide bg-violet-600/95 text-white shadow-md whitespace-nowrap">
+              <span
+                className={`ml-4 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide bg-violet-600/95 text-white shadow-md whitespace-nowrap ${
+                  cursor.y > 860 ? "-translate-y-10" : "-mt-1"
+                }`}
+              >
                 {cursor.tag}
               </span>
             )}
