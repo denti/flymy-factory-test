@@ -41,7 +41,7 @@ modules:
       port: 8000
       access: private
       max_usd_per_hour: "2.20"
-      ttl: 45m
+      ttl: 30m
       idle_stop: 15m
       budget: {}
   web:
