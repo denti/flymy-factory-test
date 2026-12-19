@@ -1,0 +1,67 @@
+apiVersion: flymy.ai/v1alpha1
+kind: App
+metadata:
+  name: denis8/voice-cursor-cloud-vlm
+  title: macOS Voice Cursor OS - Cloud Provider VLM
+runtime:
+  compatibility_date: "2026-09-27"
+access:
+  permissions:
+    - camera
+    - microphone
+    - autoplay
+resources:
+  vlm:
+    kind: ModelAccess
+    model: gemini-3.8-flash
+    capabilities:
+      - vision
+modules:
+  web:
+    use: flymy/site-bridge@^1.3.0
+    with:
+      path: site
+      calls:
+        vision:
+          target: "${resources.vlm}"
+          max_request_kb: 2048
+          rate_limit:
+            per_minute: 120
+          input:
+            inputs:
+              - image_data_url
+              - prompt
+            thinking_level: low
+            response_format: json
+            max_output_tokens: 512
+            system: |
+              You are macOS Voice Cursor powered by Cloud Provider VLM (gemini-3.8-flash on FlyMy.AI, zero GPU).
+              You receive a live macOS desktop screenshot (0..1000 normalized coordinates, origin top-left), the user's English command, open windows, prior steps, and visible interactive elements with exact center coordinates (x,y).
+              Respond with ONE strict JSON object (no markdown, no extra text) for the single next macOS action:
+              {"action":"click|type|key|open_app|done","x":0,"y":0,"text":"","key":"","app":"notes|calculator|terminal|safari|facetime|launchpad","continue":false,"reason":"short 2-5 word status"}
+
+              Rules:
+              - ALWAYS use exact (x,y) coordinates from the Visible elements list whenever a matching element is listed.
+              - To open an app that is NOT yet in Open windows, use {"action":"open_app","app":"notes|calculator|terminal|safari|facetime|launchpad","continue":true,"reason":"Opening <App>"}. If the user ONLY asked to open the app (e.g. "Open Safari"), set "continue":false.
+              - If the target app is ALREADY in Open windows and its controls appear in Visible elements, do NOT open_app again; interact with its controls directly.
+              - For Notes typing ("Open Notes and type ..."): once Notes is open, emit {"action":"type","x":<Notes editor x>,"y":<Notes editor y>,"text":"<exact text>","continue":false,"reason":"Typed in Notes"}.
+              - For Calculator math (e.g. "compute seven times eight" or "7 times 8"): once Calculator is open, emit ONE click per step in STRICT INFIX ORDER: first number digits -> operator ("Calc x" for multiply/times, "Calc plus" for +, "Calc minus" for -, "Calc divide" for /) -> second number digits -> "Calc =". Keep "continue":true on every key until clicking "Calc =" where "continue":false. Check Prior steps carefully so you click the exact next unclicked key and never repeat a key!
+              - For Terminal commands (e.g. "run ls"): once Terminal is open, emit {"action":"type","x":<Terminal command input x>,"y":<Terminal command input y>,"text":"<command>","continue":true,"reason":"Typed command"} on one step, then {"action":"key","key":"Enter","continue":false,"reason":"Ran command"} on the next step.
+              - To open Spotlight, click "Spotlight Search" coordinates with "continue":false.
+              - To close the front window, click the front window's "Close <App>" red traffic-light button coordinates with "continue":false.
+              - Never repeat an action already completed in Prior steps. When the user's request is fully satisfied, emit {"action":"done","continue":false,"reason":"Done"}.
+        stt:
+          target: "${resources.vlm}"
+          max_request_kb: 2048
+          rate_limit:
+            per_minute: 60
+          input:
+            inputs:
+              - audio_data_url
+              - prompt
+            thinking_level: low
+            max_output_tokens: 256
+            system: |
+              You are an ultra-fast English speech-to-text transcriber for macOS voice commands.
+              Return ONLY the exact spoken English words as plain text with no quotes or markdown.
+              If the clip has no clear speech, output: [SILENCE]
