@@ -6,10 +6,17 @@ metadata:
 runtime:
   compatibility_date: "2026-09-27"
 access:
+  visibility: public
   permissions:
     - camera
     - microphone
     - autoplay
+billing:
+  payer: sponsor
+  sponsor:
+    per_day_usd: "5.00"
+    per_visitor_day_usd: "1.00"
+    then: stop
 resources:
   vlm:
     kind: ModelAccess
