@@ -1,0 +1,647 @@
+{
+  "shard": "verifier-shard-b-round2",
+  "name": "30 Brand-New Diverse Hardcore Customer Cases (C102-C131)",
+  "case_range": "C102-C131",
+  "executed_at_utc": "2026-12-21T04:05:00Z",
+  "mcp_endpoint": "https://mcp-agents.flymy.ai/mcp",
+  "namespace": "denis8/vg-r2-*",
+  "flagship_app": {
+    "app": "denis8/vg-r2-rag-fullstack",
+    "project_id": "app:denis8/vg-r2-rag-fullstack",
+    "url": "https://app.flymy.ai/projects/denis8/vg-r2-rag-fullstack",
+    "prod_site_id": "01a296ba-6997-cf25-d7e2-306e2aafdf2b",
+    "code_dir": "/Users/denti/Projects/FlyMyAI/flymy-factory-test/vercel-100-gauntlet/shard7-rag-fullstack-round2",
+    "gpu_state": {
+      "preview": "off",
+      "prod": "off",
+      "usd_per_hour_parked": "0.000000",
+      "active_compute_servers": 0
+    }
+  },
+  "estimated_total_spend_usd": 0.0001,
+  "spend_budget_usd": 0.05,
+  "summary": {
+    "total_cases": 30,
+    "passed": 23,
+    "partial": 6,
+    "failed": 1,
+    "new_bugs_found": 8,
+    "bug_severity_counts": {
+      "P0": 0,
+      "P1": 3,
+      "P2": 3,
+      "P3": 2
+    }
+  },
+  "round1_fixes_confirmed_live": [
+    "BUG-S5-01 FIXED: Uncapped/zero/incoherent billing.payer: sponsor caps now fail closed at apps_plan (C118)",
+    "BUG-S5-02 / BUG-S3-03 FIXED: First-time preview->prod projects_promote with parked GPU + project_budget succeeds over API key without 409 ack_required deadlock; ack_url is now populated on real escalations (C108, C129)",
+    "BUG-S5-03 FIXED: apps_storage_write and apps_storage_read work cleanly on preview-only apps with environment='preview' (C105, C108, C125)",
+    "BUG-S5-05 FIXED: projects_delete(confirm=True) deletes preview-only apps cleanly and projects_get(preview) returns 404 (C125, C131)",
+    "BUG-S5-06 FIXED: projects_share(public=False) cascades immediately to close BOTH project public URL AND embedded site public URL with 404 (C121)",
+    "BUG-S3-02 FIXED: flymy/stack-pytorch@1 accepts access: private + command + readiness /ping + max_request_kb: 1024 (C114)",
+    "BUG-S3-05 FIXED: site-bridge stream: sse + relay works on private flymy/stack-vllm@1 with heterogeneous 2-GPU cluster (C113)",
+    "BUG-S4-01 FIXED: execution_retry now supports environment='preview' and returns clean 409 retry_not_eligible instead of response_unconfirmed (C111)",
+    "BUG-S4-02 FIXED: apps_plan(environment='preview') now sees secrets created via apps_secrets_generate (C108, C109)"
+  ],
+  "bugs": [
+    {
+      "id": "BUG-R2-01",
+      "severity": "P1",
+      "cases": ["C112"],
+      "tool": "apps_apply (flymy/embedded-agent@^1)",
+      "title": "flymy/embedded-agent@^1 preview freeze probes fail immediately with 403 Insufficient funds across both Claude and Gemini models",
+      "detail": "Deploying flymy/embedded-agent@^1 with strict output_schema (additionalProperties: false) + save_result failed probe freezing across 3 independent deployments: (1) claude-haiku-4-5 + billing.payer: sponsor (probe qcd-qpgm-kql -> PermissionDeniedError 403 'Insufficient funds'), (2) gemini-3.8-flash + billing.payer: sponsor (probe mdf-bjzc-wci -> ClientError 403 PERMISSION_DENIED 'Insufficient funds'), (3) claude-haiku-4-5 + billing.payer: owner ($5/day, $20/month budget, probe dak-yqhi-uhn -> PermissionDeniedError 403 'Insufficient funds'). All 3 failed at step 4 (tool_step_count=0) right after 'LLM session config', even while the same denis8 account successfully paid for live typesafe/jev-1.13 calls ($0.0000114/call) and Flow executions during the same minute."
+    },
+    {
+      "id": "BUG-R2-02",
+      "severity": "P1",
+      "cases": ["C124"],
+      "tool": "projects_copy",
+      "title": "projects_copy returns 200 OK while internal clone release #1 fails with stale_plan on apps containing kind: Flow",
+      "detail": "Cloning denis8/vg-r2-rag-fullstack into denis8/vg-r2-c124-clone returned 200 OK (schema flymy.project-copy.v1) with proper storage/secret isolation (objects=0, secrets set=false), but inspecting projects_get on the clone revealed release #1 (4f9ce54b-251c-4705-a6b2-e1e64e81751a) failed with status='failed', code='stale_plan': 'denis8/vg-r2-c124-clone: live recomputed Flow plan digest diverged before head activation'."
+    },
+    {
+      "id": "BUG-R2-03",
+      "severity": "P1",
+      "cases": ["C129"],
+      "tool": "projects_set_budget / projects_promote",
+      "title": "projects_set_budget makes per_week_usd sticky and permanently blocks subsequent API-key promotions/rollbacks with 409 ack_required",
+      "detail": "Calling projects_set_budget(per_day_usd='12.00', per_week_usd='45.00', per_month_usd='90.00') on denis8/vg-r2-rag-fullstack sealed version 4. A subsequent projects_set_budget(per_day_usd='10.00', per_month_usd='50.00') (omitting per_week_usd) sealed version 5 while keeping week.cap_usd='45.000000' sticky. Because flymy.yaml has no per_week_usd field, rolling back or promoting to any manifest version (v1, v2, v3) then fails with 409 ack_required (escalations=['project_budget']) over API key (though ack_url is now properly populated)."
+    },
+    {
+      "id": "BUG-R2-04",
+      "severity": "P2",
+      "cases": ["C110", "C111"],
+      "tool": "execution_trace / execution_retry",
+      "title": "execution_trace returns empty entries: [] for pure-compute flymy/code@1 Flows (hiding failure tracebacks), and execution_retry emits uninterpolated 'code/{}' placeholder",
+      "detail": "Both completed (sox-axwk-pkm) and intentionally failed (mun-esus-aiu) pure-compute preview Flow executions returned entries=[] in execution_trace(environment='preview', include_payloads=True) with no return payload or ValueError message/traceback. Meanwhile execution_retry(environment='preview') cleanly returned 409 retry_not_eligible, but its message contained an uninterpolated format literal: 'Retry refused: execution failed with a deterministic code/{} error. Inspect execution_trace to diagnose the failure'."
+    },
+    {
+      "id": "BUG-R2-05",
+      "severity": "P2",
+      "cases": ["C115"],
+      "tool": "apps_plan",
+      "title": "apps_plan enforces YAML alias-bomb (>128) and nesting-depth (>32) caps but lacks a manifest byte-size cap (accepts 2 MB flymy.yaml)",
+      "detail": "While apps_plan cleanly rejected a YAML alias bomb (400 bad_yaml >128 expansions), 300-level nesting (400 bad_yaml >32 depth), and invalid UTF-8 bytes (400 bad_encoding), it accepted both a 600 KB and a 2,000,000-byte (2 MB) valid flymy.yaml manifest and issued a plan_token (200 OK)."
+    },
+    {
+      "id": "BUG-R2-06",
+      "severity": "P2",
+      "cases": ["C123"],
+      "tool": "apps_files / apps_releases",
+      "title": "apps_files returns 404 not_applied and apps_releases returns [] on preview-only apps before prod promotion",
+      "detail": "After deploying denis8/vg-r2-reimport cleanly to environment='preview' (status='succeeded'), apps_files(app='denis8/vg-r2-reimport') returned 404 not_applied and apps_releases returned releases=[]. Both worked immediately after promoting the app to prod."
+    },
+    {
+      "id": "BUG-R2-07",
+      "severity": "P3",
+      "cases": ["C105"],
+      "tool": "apps_storage_write",
+      "title": "apps_storage_write path validation rejects Unicode/CJK/Cyrillic filenames while apps_artifact_upload accepts them natively",
+      "detail": "apps_artifact_upload accepted 'данные/привет.json' and '中文/配置.json' with exact UTF-8 BOM + emoji HTTP 200 round-trip, whereas apps_storage_write enforces an ASCII-only path regex (^[A-Za-z0-9._@+=,-]+...) and rejects Unicode filenames (UTF-8 BOM + Cyrillic/CJK/emoji file contents round-trip cleanly on ASCII paths)."
+    },
+    {
+      "id": "BUG-R2-08",
+      "severity": "P3",
+      "cases": ["C104", "C131"],
+      "tool": "apps_list / projects_get",
+      "title": "Minor metadata lag: apps_list still surfaces deleted prod apps as state='stopped', and projects_get.pages[0].name retains pre-rollback description",
+      "detail": "(a) After projects_delete(confirm=True) archived denis8/vg-r2-c119-ratelimit and denis8/vg-r2-c119-rl-jev (both return 404 on projects_get and are absent from projects_list), apps_list still returned their final state='stopped' prod releases. (b) On C104 after rolling back prod from v2 to v1, live HTML correctly rendered V1-ALPHA, while projects_get.pages[0].name still displayed 'Round 2 test V2-BETA'."
+    }
+  ],
+  "cases": [
+    {
+      "id": "C102",
+      "group": 1,
+      "name": "Parallel apps_apply race (5x identical operation_key) + conflicting manifest rejection",
+      "app": "denis8/vg-r2-c102-race",
+      "status": "PASS",
+      "evidence": {
+        "concurrent_workers": 5,
+        "succeeded_workers": 1,
+        "in_flight_contention_workers": 4,
+        "in_flight_error_code": "response_unconfirmed",
+        "versions_sealed_after_race": 1,
+        "version_number": 1,
+        "manifest_digest": "754dded60bd2fcdf609e658639fdb677ac8de7eafaab58766295739587f48ce6",
+        "conflicting_manifest_rejected": true,
+        "conflict_status": 409,
+        "conflict_code": "idempotency_key_reused",
+        "versions_after_conflict": 1
+      }
+    },
+    {
+      "id": "C103",
+      "group": 1,
+      "name": "Stale plan_token reuse after modifying flymy.yaml (and HTML file) fails closed",
+      "app": "denis8/vg-r2-c103-stale",
+      "status": "PASS",
+      "evidence": {
+        "yaml_tamper_rejected": true,
+        "yaml_tamper_code": "409 stale_plan",
+        "html_tamper_rejected": true,
+        "html_tamper_code": "409 stale_plan",
+        "unreviewed_deploy_prevented": true
+      }
+    },
+    {
+      "id": "C104",
+      "group": 1,
+      "name": "Rapid v1->v2->v3 preview sequence, promote v2 to prod, rollback to v1, monotonic versions & digests",
+      "app": "denis8/vg-r2-c104-versions",
+      "status": "PASS",
+      "evidence": {
+        "version_numbers": [1, 2, 3],
+        "monotonic": true,
+        "distinct_digests": 3,
+        "promote_v2_ok": true,
+        "promote_v2_release": 4,
+        "rollback_v1_ok": true,
+        "rollback_v1_release": 5,
+        "activation_kind": "rollback",
+        "prod_site_id": "01a296b8-d926-c117-2b7c-6ee6804ee4b7",
+        "prod_html_after_rollback_http": 200,
+        "prod_html_contains_V1_ALPHA": true,
+        "minor_bug": "BUG-R2-08 (pages[0].name retained 'Round 2 test V2-BETA')"
+      }
+    },
+    {
+      "id": "C105",
+      "group": 1,
+      "name": "Unicode/CJK/Cyrillic filenames + UTF-8 BOM JSON + emoji in apps_artifact_upload & apps_storage_write",
+      "app": "denis8/vg-r2-c105-unicode",
+      "storage_app": "denis8/vg-r2-c105-storage",
+      "status": "PARTIAL",
+      "bugs": ["BUG-R2-07"],
+      "evidence": {
+        "artifact_upload_ok": true,
+        "artifact_files_exact_roundtrip": {
+          "index.html": {"http": 200, "exact_match": true},
+          "ascii/bom-emoji.json": {"http": 200, "exact_match": true, "bom_preserved": true},
+          "данные/привет.json": {"http": 200, "exact_match": true, "bom_preserved": true},
+          "中文/配置.json": {"http": 200, "exact_match": true, "bom_preserved": true}
+        },
+        "storage_ascii_path_bom_emoji_roundtrip": {"write_ok": true, "read_ok": true, "exact_match": true, "bom_preserved": true},
+        "storage_unicode_filenames_rejected_by_schema": ["данные/привет.json", "中文/配置.json", "emoji/🚀.json"]
+      }
+    },
+    {
+      "id": "C106",
+      "group": 1,
+      "name": "Large nested SPA bundle (150 files, 6 dirs deep) preview -> prod with SPA fallback",
+      "app": "denis8/vg-r2-c106-large-spa",
+      "status": "PASS",
+      "evidence": {
+        "uploaded_files": 150,
+        "artifact_id": "90f2fdb2-7754-42a0-aa72-b347873d2ba8",
+        "spa_fallback": true,
+        "preview": {
+          "root_http": 200,
+          "deep_6dir_chunk_js_http": 200,
+          "css_http": 200,
+          "svg_http": 200,
+          "deep_spa_route_http": 200
+        },
+        "promote_to_prod_ok": true,
+        "prod": {
+          "site_id": "01a296b8-43cf-bbbb-484e-d917ab5c46e2",
+          "root_http": 200,
+          "deep_6dir_chunk_js_http": 200,
+          "deep_spa_route_http": 200
+        }
+      }
+    },
+    {
+      "id": "C107",
+      "group": 1,
+      "name": "Complex vercel.json stress (cleanUrls, trailingSlash, overlapping rewrites, CSP headers, crons, regions) via apps_import_vercel",
+      "app": "denis8/vg-r2-c107-vercel-stress",
+      "status": "PASS",
+      "evidence": {
+        "import_ok": true,
+        "verdict": "needs_changes",
+        "findings_count": 6,
+        "finding_codes": [
+          "vercel_crons_detected",
+          "vercel_proxy_rewrites_unsupported",
+          "vercel_rewrites_review",
+          "vercel_headers_need_migration",
+          "vercel_clean_urls_review",
+          "vercel_trailing_slash_review"
+        ],
+        "draft_manifest_generated": true,
+        "note": "regions array was not flagged as a separate finding"
+      }
+    },
+    {
+      "id": "C108",
+      "group": 2,
+      "name": "Flagship 7-Primitive Full-Stack AI SaaS (denis8/vg-r2-rag-fullstack): preview-first -> storage/secrets/flow/preview -> promote -> v2 -> rollback",
+      "app": "denis8/vg-r2-rag-fullstack",
+      "status": "PASS",
+      "evidence": {
+        "primitives": ["site-bridge", "ModelAccess(vision)", "ModelAccess(typed_decision)", "private-storage(kv)", "Storage(files)", "Flow(rag_indexer+HMAC)", "secrets", "parked RTX 4090 gpu_srv"],
+        "secrets_generated": ["RAG_WEBHOOK_SECRET", "RAG_SIGNING_TOKEN"],
+        "plan1_usd_per_hour": "0.000000",
+        "v1_preview_status": "succeeded",
+        "preview_storage_write_read_ok": true,
+        "preview_flow_execution_id": "dqq-cwur-nvu",
+        "preview_flow_status": "completed",
+        "first_time_promote_v1_to_prod_ok": true,
+        "v2_preview_html_200_RAG_V2": true,
+        "promote_v2_ok": true,
+        "rollback_v1_ok": true,
+        "prod_html_200_RAG_V1": true,
+        "prod_site_id": "01a296ba-6997-cf25-d7e2-306e2aafdf2b",
+        "gpu_preview_state": "off",
+        "gpu_prod_state": "off"
+      }
+    },
+    {
+      "id": "C109",
+      "group": 2,
+      "name": "Chained 2-Flow app (ingest_flow prewarm_seconds=600 against parked RTX 4090 + webhook_flow HMAC)",
+      "app": "denis8/vg-r2-c109-twoflows",
+      "status": "PASS",
+      "evidence": {
+        "secret_generated": "CHAIN_HOOK_SECRET",
+        "plan_preview_ok": true,
+        "plan_preview_usd_per_hour": "0.000000",
+        "plan_prod_ok": true,
+        "apply_preview_ok": true,
+        "release_status": "succeeded",
+        "flow_head_preview_flows": ["ingest_flow", "webhook_flow"]
+      }
+    },
+    {
+      "id": "C110",
+      "group": 2,
+      "name": "Flow large-batch deep-JSON (100 items, nested dicts) + execution_trace(page_size=5, include_payloads=True) cursor pagination",
+      "app": "denis8/vg-r2-c110-deepbatch",
+      "status": "PARTIAL",
+      "bugs": ["BUG-R2-04"],
+      "evidence": {
+        "flow_run_ok": true,
+        "execution_id": "sox-axwk-pkm",
+        "terminal_status": "completed",
+        "duration_ms_in_logs": 2806.892,
+        "execution_trace_ok": true,
+        "execution_trace_entries_count": 0,
+        "has_more": false,
+        "gap": "Pure-compute flymy/code@1 Flows emit entries=[] in execution_trace, preventing payload & cursor inspection"
+      }
+    },
+    {
+      "id": "C111",
+      "group": 2,
+      "name": "Flow intentional failure in preview -> execution_trace(preview) -> execution_retry(preview)",
+      "app": "denis8/vg-r2-c111-retry",
+      "status": "PARTIAL",
+      "bugs": ["BUG-R2-04"],
+      "evidence": {
+        "execution_id": "mun-esus-aiu",
+        "terminal_status": "failed",
+        "cost_usd": "0.000016",
+        "projects_trace_get_id": "3de4a0ca8bf541358fad46b5f64a3fc3",
+        "execution_trace_entries_count": 0,
+        "execution_retry_preview_status": 409,
+        "execution_retry_preview_code": "retry_not_eligible",
+        "execution_retry_message": "Nothing started: Retry refused: execution failed with a deterministic code/{} error. Inspect execution_trace to diagnose the failure; only eligible failed attempts can be retried."
+      }
+    },
+    {
+      "id": "C112",
+      "group": 2,
+      "name": "Live flymy/embedded-agent@^1 with strict output_schema (additionalProperties: false) + save_result freeze probe",
+      "app": "denis8/vg-r2-c112-agent",
+      "status": "FAIL",
+      "bugs": ["BUG-R2-01"],
+      "evidence": {
+        "plan_ok": true,
+        "attempts": [
+          {"model": "claude-haiku-4-5", "billing": "sponsor", "probe_id": "qcd-qpgm-kql", "status": "failed", "error": "PermissionDeniedError: 403 Insufficient funds"},
+          {"model": "gemini-3.8-flash", "billing": "sponsor", "probe_id": "mdf-bjzc-wci", "status": "failed", "error": "ClientError: 403 PERMISSION_DENIED Insufficient funds"},
+          {"model": "claude-haiku-4-5", "billing": "owner ($5/day)", "probe_id": "dak-yqhi-uhn", "status": "failed", "error": "PermissionDeniedError: 403 Insufficient funds"}
+        ]
+      }
+    },
+    {
+      "id": "C113",
+      "group": 2,
+      "name": "Heterogeneous 2-GPU cluster (l4 + rtx-4090, ttl: 1h, idle_stop: 20m, parked $0/h) + stream: sse on private stack-vllm@1",
+      "app": "denis8/vg-r2-c113-2gpu-sse",
+      "status": "PASS",
+      "evidence": {
+        "plan_1h_ok": true,
+        "apply_preview_ok": true,
+        "release_status": "succeeded",
+        "usd_per_hour": "0.000000",
+        "gpus": ["l4", "rtx-4090"],
+        "stream_mode": "sse",
+        "access": "private"
+      }
+    },
+    {
+      "id": "C114",
+      "group": 2,
+      "name": "Custom PyTorch flymy/stack-pytorch@1 with access: private, command, readiness /ping, max_request_kb: 1024",
+      "app": "denis8/vg-r2-c114-pytorch",
+      "status": "PASS",
+      "evidence": {
+        "plan_ok": true,
+        "apply_preview_ok": true,
+        "release_status": "succeeded",
+        "usd_per_hour": "0.000000"
+      }
+    },
+    {
+      "id": "C115",
+      "group": 3,
+      "name": "YAML bomb / deeply nested YAML / oversized manifest / invalid UTF-8 rejection at apps_plan",
+      "app": "denis8/vg-r2-c115-yamlbomb",
+      "status": "PARTIAL",
+      "bugs": ["BUG-R2-05"],
+      "evidence": {
+        "yaml_bomb_rejected": "400 bad_yaml (>128 alias expansions)",
+        "deep_300_nesting_rejected": "400 bad_yaml (>32 depth)",
+        "invalid_utf8_rejected": "400 bad_encoding",
+        "oversized_600kb_valid_yaml": "ACCEPTED 200 OK (BUG-R2-05)",
+        "oversized_2mb_valid_yaml": "ACCEPTED 200 OK (BUG-R2-05)",
+        "http_500_count": 0
+      }
+    },
+    {
+      "id": "C116",
+      "group": 3,
+      "name": "SSRF guards: Flow http.allow_hosts (metadata/loopback) + apps_storage_write(from_url=metadata/loopback)",
+      "app": "denis8/vg-r2-c116-st",
+      "status": "PASS",
+      "evidence": {
+        "flow_allow_hosts_rejected": {
+          "169.254.169.254": "400 invalid_flow_manifest (IP literal)",
+          "127.0.0.1": "400 invalid_flow_manifest (IP literal)",
+          "localhost": "400 invalid_flow_manifest",
+          "metadata.google.internal": "400 invalid_flow_manifest",
+          "[::1]": "400 invalid_flow_manifest"
+        },
+        "storage_from_url_rejected": {
+          "http://169.254.169.254/latest/meta-data/": "REJECTED (https platform-hosted only)",
+          "http://127.0.0.1:8000/": "REJECTED",
+          "http://localhost:8000/": "REJECTED",
+          "http://metadata.google.internal/computeMetadata/v1/": "REJECTED"
+        }
+      }
+    },
+    {
+      "id": "C117",
+      "group": 3,
+      "name": "Cross-app isolation: App A BuildArtifact UUID & storage/secrets inaccessible from App B",
+      "app": "denis8/vg-r2-c117-appa",
+      "app_b": "denis8/vg-r2-c117-appb",
+      "status": "PASS",
+      "evidence": {
+        "artifact_a_id": "6b185083-7666-4e3c-ac82-e5511dd90dab",
+        "cross_artifact_plan_rejected": "400 artifact_app_mismatch",
+        "cross_storage_vault_a_rejected": "404 storage_not_found",
+        "cross_storage_samepath_rejected": true,
+        "app_b_secrets_list": [],
+        "cross_secret_delete_returned": {"deleted": false},
+        "app_a_secret_remained_intact": true
+      }
+    },
+    {
+      "id": "C118",
+      "group": 3,
+      "name": "Uncapped/incoherent sponsor bypass variants (0.00, null, visitor>daily, omitted) fail closed",
+      "app": "denis8/vg-r2-c118-sponsor",
+      "status": "PASS",
+      "evidence": {
+        "zero_per_day": "REJECTED 400 bad_money",
+        "null_per_visitor_day": "REJECTED 400 bad_budget",
+        "visitor_50_gt_daily_10": "REJECTED 400 bad_budget",
+        "omitted_sponsor_block": "REJECTED 400 bad_budget",
+        "valid_control_5_and_050": "ACCEPTED 200 OK"
+      }
+    },
+    {
+      "id": "C119",
+      "group": 3,
+      "name": "Rate-limit enforcement (per_minute: 2, per: viewer) on 5 rapid burst calls",
+      "app": "denis8/vg-r2-c119-rl-jev",
+      "status": "PASS",
+      "evidence": {
+        "live_jev_route_burst_statuses": [200, 200, 429, 429, 429],
+        "rate_limit_error_code": "rate_limited",
+        "rate_limit_message": "this call takes 2 requests a minute",
+        "retry_after_seconds": 58,
+        "retry_safe": true,
+        "total_spend_usd": "0.000022848",
+        "parked_gpu_route_note": "On parked/off GPU route (denis8/vg-r2-c119-ratelimit), all 5 calls returned 503 server_unavailable before rate-limit counter incremented; GPU stayed off"
+      }
+    },
+    {
+      "id": "C120",
+      "group": 3,
+      "name": "Reserved-slot evasion vectors in apps_artifact_upload fail closed",
+      "app": "denis8/vg-r2-c120-reserved",
+      "status": "PASS",
+      "evidence": {
+        "./flymy-site.js": "REJECTED 400 forbidden_artifact_file",
+        "FLYMY-SITE.JS": "REJECTED 400 forbidden_artifact_file",
+        "sub/flymy.site.json": "REJECTED 400 forbidden_artifact_file",
+        "flymy-site.js": "REJECTED 400 forbidden_artifact_file",
+        "flymy.site.json": "REJECTED 400 forbidden_artifact_file"
+      }
+    },
+    {
+      "id": "C121",
+      "group": 3,
+      "name": "projects_share(public=False) cascading check: BOTH project public URL AND embedded site public URL return 404 immediately",
+      "app": "denis8/vg-r2-c121-share",
+      "status": "PASS",
+      "evidence": {
+        "site_id": "01a296c0-29b5-6f20-7a78-21877c633538",
+        "project_public_url_when_on_http": 200,
+        "site_public_url_when_on_http": 200,
+        "site_link_enabled_when_on": true,
+        "project_public_url_after_projects_share_false_http": 404,
+        "site_public_url_after_projects_share_false_http": 404,
+        "site_link_enabled_after_projects_share_false": false,
+        "never_403": true
+      }
+    },
+    {
+      "id": "C122",
+      "group": 3,
+      "name": "compute_* malformed server_id fuzzing across compute_logs/get/stop -> clean ValidationError, zero BACKEND_BASE_URL leaks",
+      "app": null,
+      "status": "PASS",
+      "evidence": {
+        "tools_tested": ["compute_logs", "compute_get", "compute_stop"],
+        "inputs_tested": ["not-a-uuid", "../../users", "12345", ""],
+        "all_12_clean_validation_errors": true,
+        "internal_url_leaks": 0,
+        "http_500_count": 0
+      }
+    },
+    {
+      "id": "C123",
+      "group": 4,
+      "name": "Export -> Re-import round-trip (apps_export_apply on flagship -> denis8/vg-r2-reimport)",
+      "app": "denis8/vg-r2-reimport",
+      "status": "PASS",
+      "bugs": ["BUG-R2-06"],
+      "evidence": {
+        "export_zip_files": [".env.example", "README.export.md", "flows/rag_indexer.py", "flymy.yaml", "site/app.js", "site/index.html", "site/styles.css"],
+        "secret_values_carried_over": 0,
+        "env_example_names_only": ["RAG_SIGNING_TOKEN", "RAG_WEBHOOK_SECRET"],
+        "reimport_apply_preview_ok": true,
+        "reimport_promote_prod_ok": true,
+        "all_5_source_files_matched_identically": true,
+        "preview_only_apps_files_gap": "BUG-R2-06 (apps_files returned 404 not_applied before prod promote)"
+      }
+    },
+    {
+      "id": "C124",
+      "group": 4,
+      "name": "projects_copy clone isolation check (private resources/budget & ZERO source storage/secrets)",
+      "app": "denis8/vg-r2-c124-clone",
+      "status": "PARTIAL",
+      "bugs": ["BUG-R2-02"],
+      "evidence": {
+        "copy_ok": true,
+        "clone_public": false,
+        "clone_budget": null,
+        "clone_status": "stopped",
+        "clone_storage_objects": {"corpus_files": 0, "session_kv.storage": 0},
+        "clone_secrets_set_flags": {"RAG_SIGNING_TOKEN": false, "RAG_WEBHOOK_SECRET": false},
+        "clone_release_1_status": "failed",
+        "clone_release_1_error": "stale_plan: denis8/vg-r2-c124-clone: live recomputed Flow plan digest diverged before head activation"
+      }
+    },
+    {
+      "id": "C125",
+      "group": 4,
+      "name": "Full Preview-Only CRUD lifecycle WITHOUT ever touching prod -> projects_delete(confirm=True) -> 404",
+      "app": "denis8/vg-r2-c125-prevcrud",
+      "status": "PASS",
+      "evidence": {
+        "apps_apply_preview_ok": true,
+        "apps_secrets_generate_ok": true,
+        "apps_storage_write_preview_ok": true,
+        "apps_storage_read_preview_ok": true,
+        "projects_get_preview_gpu_ok": true,
+        "projects_health_preview_ok": true,
+        "projects_preview_http": 200,
+        "projects_logs_preview_ok": true,
+        "projects_traces_preview_ok": true,
+        "projects_delete_confirm_ok": true,
+        "projects_get_preview_gpu_after_delete": "404 not_found"
+      }
+    },
+    {
+      "id": "C126",
+      "group": 4,
+      "name": "projects_logs time-window (since/until) + min_duration_ms + view filter checks",
+      "app": "denis8/vg-r2-rag-fullstack",
+      "status": "PASS",
+      "evidence": {
+        "active_2h_window_items": 3,
+        "past_window_items": 0,
+        "inverted_window_rejected": true,
+        "min_duration_ms_0_ok": true,
+        "min_duration_ms_999999_items": 0,
+        "views_tested": {"compact": {"ok": true, "count": 3}, "full": {"ok": true, "count": 3}}
+      }
+    },
+    {
+      "id": "C127",
+      "group": 4,
+      "name": "projects_trace_get(include_events=True) span & event fidelity on both preview and prod",
+      "app": "denis8/vg-r2-rag-fullstack",
+      "status": "PASS",
+      "evidence": {
+        "preview": {"trace_id": "dfc5c9bd7cd94721bac85a0662b1a535", "ok": true, "spans": 1, "events": 1},
+        "prod": {"trace_id": "ad7aef12c8e542f9a588bddcd76c073c", "ok": true, "spans": 1, "events": 1}
+      }
+    },
+    {
+      "id": "C128",
+      "group": 4,
+      "name": "Single module removal & re-addition without breaking sibling storage/secrets + apps_remove check",
+      "app": "denis8/vg-r2-c128-remove",
+      "status": "PASS",
+      "evidence": {
+        "remove_web_module_apply_ok": true,
+        "sibling_storage_survived_remove": true,
+        "readd_web_module_apply_ok": true,
+        "sibling_storage_survived_readd": true,
+        "sibling_secret_survived": "SIBLING_SECRET",
+        "apps_remove_on_static_module_clean_reject": "400 not_applied"
+      }
+    },
+    {
+      "id": "C129",
+      "group": 4,
+      "name": "projects_set_budget + projects_rename + projects_environments consistency after promote & rollback",
+      "app": "denis8/vg-r2-rag-fullstack",
+      "status": "PARTIAL",
+      "bugs": ["BUG-R2-03"],
+      "evidence": {
+        "rename_ok": true,
+        "title_persisted": "RAG Full-Stack AI SaaS (Round 2 Verified)",
+        "set_budget_ok": true,
+        "budget_persisted": {"day": "10.000000", "week": "45.000000", "month": "50.000000"},
+        "sticky_week_cap_blocks_api_key_rollback": true,
+        "rollback_error": "409 ack_required (escalations=['project_budget'])",
+        "ack_url_populated": "https://app.flymy.ai/projects/denis8/vg-r2-rag-fullstack/plans/962aca707c22f7bc7396ed3355a8594f44fecdbf0bf40f56bcea21d09fc92c37/ack"
+      }
+    },
+    {
+      "id": "C130",
+      "group": 4,
+      "name": "apps_migration_inspect on multi-framework polyglot repo (Next.js + Python FastAPI + Dockerfile + vercel.json)",
+      "app": "denis8/vg-r2-c130-polyglot",
+      "status": "PASS",
+      "evidence": {
+        "source_revision": "baf46805-ca8a-4df3-b209-2203099a88d2",
+        "root_inspect": {
+          "verdict": "needs_changes",
+          "framework": "nextjs",
+          "target": "workload",
+          "findings": [
+            "missing_lockfile",
+            "vercel_crons_detected",
+            "vercel_proxy_rewrites_unsupported",
+            "next_missing_output_mode",
+            "dockerfile_ignored_in_static_path"
+          ]
+        },
+        "backend_inspect": {
+          "verdict": "needs_changes",
+          "framework": "fastapi",
+          "target": "workload",
+          "findings": ["python_service_targets_workload_or_flow"]
+        }
+      }
+    },
+    {
+      "id": "C131",
+      "group": 4,
+      "name": "Cleanup verification: ALL temporary denis8/vg-r2-* scratch apps deleted cleanly, ONLY flagship remains ($0/h parked)",
+      "app": "denis8/vg-r2-rag-fullstack",
+      "status": "PASS",
+      "bugs": ["BUG-R2-08"],
+      "evidence": {
+        "deleted_scratch_apps_count": 22,
+        "failed_deletions": 0,
+        "remaining_vg_r2_projects_list": ["denis8/vg-r2-rag-fullstack"],
+        "active_compute_servers": 0,
+        "flagship_gpu_prod_state": "off",
+        "flagship_gpu_preview_state": "off",
+        "minor_bug": "BUG-R2-08 (apps_list still surfaces 2 archived state='stopped' releases whose projects_get returns 404)"
+      }
+    }
+  ]
+}

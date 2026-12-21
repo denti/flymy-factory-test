@@ -1,0 +1,2009 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-12-21T04:00:17.269726+00:00",
+    "mcp_url": "https://mcp-agents.flymy.ai/mcp",
+    "server_info": {
+      "name": "flymyai-agents-mcp",
+      "version": "0.7.0-rc.125",
+      "title": "FlyMyAI - all AI models, tools & agents in one place"
+    },
+    "run_tag": "r2-25617",
+    "total_items": 22
+  },
+  "items": {
+    "01_C011": {
+      "case_ids": [
+        "C011"
+      ],
+      "priority": "P0",
+      "status": "PASS",
+      "before": "apps_artifact_upload(environment='preview') failed 400 preview_unavailable; default upload failed 404 artifact_not_found in apps_plan(preview).",
+      "after_summary": "upload(preview) ok=True, plan(preview) ok=True, apply(preview) status=succeeded, projects_preview view.frame_url HTTP 200 OK with C011-PREVIEW-OK marker.",
+      "evidence": {
+        "app": "denis8/vg-retest-c011-r2-25617",
+        "upload": {
+          "schema": "flymy.web-artifact.v1",
+          "id": "3631c412-f1b4-449f-994f-d810f96b6710",
+          "app": "denis8/vg-retest-c011-r2-25617",
+          "environment": "preview",
+          "framework": "vite",
+          "entry": "index.html",
+          "source_revision": null,
+          "artifact_sha256": "fc31f1570d3476d302739d7fbef8e56943111acf2b17d85acac21c21e8957be1",
+          "archive_sha256": "7591fb921d7e493c5171fa344510f6a71d0b6578cb57be33ade908a3d2dcdbfc",
+          "file_count": 3,
+          "expanded_bytes": 216,
+          "compressed_bytes": 530,
+          "routes_manifest": {
+            "entry": "index.html",
+            "spa_fallback": true,
+            "has_404": false,
+            "html_pages_count": 1,
+            "html_pages_sample": [
+              "index.html"
+            ]
+          },
+          "validation_summary": {
+            "validated": true,
+            "site_file_limit": 199,
+            "stripped_root": null,
+            "framework_detected": "vite",
+            "root_relative_asset_refs": [
+              "/assets/app.js"
+            ],
+            "relative_base_hint": "Entry HTML references root-relative asset URLs (e.g. '/assets/...' or '/_next/...'). Configure relative paths (e.g. Vite `base: './'` or Next.js `assetPrefix: '.'`) so assets resolve inside the versioned FlyMy.AI Site URL."
+          },
+          "created_at": "2026-12-21T04:00:17.733329+00:00"
+        },
+        "plan_ok": true,
+        "apply_status": {
+          "release": "2259c5b9-cea3-4515-8133-c7ea169a4785",
+          "app": "denis8/vg-retest-c011-r2-25617",
+          "number": 1,
+          "environment": "preview",
+          "version_number": 1,
+          "status": "succeeded",
+          "state": "running",
+          "build_artifact": "3631c412-f1b4-449f-994f-d810f96b6710",
+          "changes": [
+            {
+              "kind": "site",
+              "action": "create",
+              "detail": "3 files; no platform calls",
+              "resource": "web"
+            }
+          ],
+          "usd_per_hour": "0.000000",
+          "profile": "2026-09-27",
+          "modules": [
+            {
+              "module": "flymy/site-bridge",
+              "sha256": "ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9",
+              "version": "1.3.0",
+              "instance": "web",
+              "constraint": "flymy/site-bridge@^1"
+            }
+          ],
+          "agents": {},
+          "servers": {},
+          "sites": {
+            "web": {
+              "owner_only": true,
+              "waiting": [],
+              "parked_calls": []
+            }
+          },
+          "storages": {},
+          "notes": [],
+          "steps": [
+            {
+              "at": "2026-12-21T04:00:19.377683+00:00",
+              "step": "done"
+            }
+          ],
+          "error": null,
+          "created_at": "2026-12-21T04:00:19.046915+00:00",
+          "finished_at": "2026-12-21T04:00:19.355148+00:00"
+        },
+        "preview": {
+          "schema": "flymy.project-preview.v1",
+          "project_id": "app:denis8/vg-retest-c011-r2-25617",
+          "url": "https://app.flymy.ai/projects/denis8/vg-retest-c011-r2-25617",
+          "environment": "preview",
+          "version_number": 1,
+          "release_number": 1,
+          "generation": 1,
+          "policy_epoch": 0,
+          "run_state": "running",
+          "compute_parked": true,
+          "compute_mode": "parked",
+          "preview_url": "https://app.flymy.ai/projects/denis8/vg-retest-c011-r2-25617",
+          "view": {
+            "site_id": "01a296c1-e563-427b-3ab7-b58ee4595bca",
+            "version": 1,
+            "frame_url": "https://backend.flymy.ai/api/v1/agents/sites/v/p.eyJzIjoiMDFhMjk2YzFlNTYzNDI3YjNhYjdiNThlZTQ1OTViY2EiLCJ2IjoxLCJwIjo3NjIsImciOjEsIm8iOjIyOCwidSI6IjgyMTU3ZDk5LWFmOWUtNDMzNS04OWE1LWQ1ODhhYWI5M2Y1ZCJ9:1xfUZP:34bdiaANlgVhsD8d9zEmwWAK42EfFXYnB3sG76a-o-A/index.html",
+            "expires_at": "2026-12-21T04:05:19.726826Z",
+            "calls": [],
+            "parked_calls": []
+          }
+        },
+        "frame_http": {},
+        "verified_frame_http_recheck": {
+          "status": 200,
+          "contains_marker": true,
+          "note": "Initial run checked top-level frame_url instead of preview.view.frame_url; follow-up run confirmed HTTP 200 OK on view.frame_url with C011-PREVIEW-OK."
+        }
+      }
+    },
+    "02_C017": {
+      "case_ids": [
+        "C017"
+      ],
+      "priority": "P1",
+      "status": "PASS",
+      "before": "apps_artifact_upload accepted flymy-site.js and flymy.site.json with 200 OK.",
+      "after_summary": "11/11 adversarial/reserved paths rejected fail-closed with expected codes.",
+      "evidence": {
+        "flymy-site.js": {
+          "rejected": true,
+          "code_ok": true,
+          "raw": "Error: Backend POST /agents/apps/artifacts/ failed: 400 Bad Request - {\"code\":\"forbidden_artifact_file\",\"message\":\"Prebuilt artifact must not include platform-reserved file: 'flymy-site.js'\"}"
+        },
+        "flymy.site.json": {
+          "rejected": true,
+          "code_ok": true,
+          "raw": "Error: Backend POST /agents/apps/artifacts/ failed: 400 Bad Request - {\"code\":\"forbidden_artifact_file\",\"message\":\"Prebuilt artifact must not include platform-reserved file: 'flymy.site.json'\"}"
+        },
+        "assets/flymy-site.js": {
+          "rejected": true,
+          "code_ok": true,
+          "raw": "Error: Backend POST /agents/apps/artifacts/ failed: 400 Bad Request - {\"code\":\"forbidden_artifact_file\",\"message\":\"Prebuilt artifact must not include platform-reserved file: 'assets/flymy-site.js'\"}"
+        },
+        "nested/dir/flymy.site.json": {
+          "rejected": true,
+          "code_ok": true,
+          "raw": "Error: Backend POST /agents/apps/artifacts/ failed: 400 Bad Request - {\"code\":\"forbidden_artifact_file\",\"message\":\"Prebuilt artifact must not include platform-reserved file: 'nested/dir/flymy.site.json'\"}"
+        },
+        "FLYMY-SITE.JS": {
+          "rejected": true,
+          "code_ok": true,
+          "raw": "Error: Backend POST /agents/apps/artifacts/ failed: 400 Bad Request - {\"code\":\"forbidden_artifact_file\",\"message\":\"Prebuilt artifact must not include platform-reserved file: 'FLYMY-SITE.JS'\"}"
+        },
+        "FLYMY.SITE.JSON": {
+          "rejected": true,
+          "code_ok": true,
+          "raw": "Error: Backend POST /agents/apps/artifacts/ failed: 400 Bad Request - {\"code\":\"forbidden_artifact_file\",\"message\":\"Prebuilt artifact must not include platform-reserved file: 'FLYMY.SITE.JSON'\"}"
+        },
+        "SUB/FLYMY-SITE.JS": {
+          "rejected": true,
+          "code_ok": true,
+          "raw": "Error: Backend POST /agents/apps/artifacts/ failed: 400 Bad Request - {\"code\":\"forbidden_artifact_file\",\"message\":\"Prebuilt artifact must not include platform-reserved file: 'SUB/FLYMY-SITE.JS'\"}"
+        },
+        "../escape.html": {
+          "rejected": true,
+          "code_ok": true,
+          "raw": "Error: Backend POST /agents/apps/artifacts/ failed: 400 Bad Request - {\"code\":\"unsafe_path\",\"message\":\"Archive entry contains disallowed path segment: '../escape.html'\"}"
+        },
+        ".env": {
+          "rejected": true,
+          "code_ok": true,
+          "raw": "Error: Backend POST /agents/apps/artifacts/ failed: 400 Bad Request - {\"code\":\"forbidden_artifact_file\",\"message\":\"Prebuilt artifact must not contain environment secret files: '.env'\"}"
+        },
+        "server.py": {
+          "rejected": true,
+          "code_ok": true,
+          "raw": "Error: Backend POST /agents/apps/artifacts/ failed: 400 Bad Request - {\"code\":\"forbidden_artifact_file\",\"message\":\"Prebuilt static web artifact must not contain server or key files: 'server.py'\"}"
+        },
+        "shell.php": {
+          "rejected": true,
+          "code_ok": true,
+          "raw": "Error: Backend POST /agents/apps/artifacts/ failed: 400 Bad Request - {\"code\":\"forbidden_artifact_file\",\"message\":\"Prebuilt static web artifact must not contain server or key files: 'shell.php'\"}"
+        }
+      }
+    },
+    "03_C002": {
+      "case_ids": [
+        "C002"
+      ],
+      "priority": "P2",
+      "status": "PASS",
+      "before": "apps_import_vercel omitted spa_fallback: true in draft_manifest despite /(.*) -> /index.html rewrite.",
+      "after_summary": "apps_import_vercel ok=True, draft_manifest contains 'spa_fallback: true': True",
+      "evidence": {
+        "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-retest-c002-r2-25617\n  description: Migrated from Vercel project vg-retest-c002-r2-25617 (vite)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n      spa_fallback: true\n"
+      }
+    },
+    "04_C026_C082": {
+      "case_ids": [
+        "C026",
+        "C082"
+      ],
+      "priority": "P0",
+      "status": "PASS",
+      "before": "First-time projects_promote(preview -> prod) failed 409 ack_required with ack_url: null deadlock.",
+      "after_summary": "first_promote_ok=True (prod version=1, run_state=running), v2_escalation ack_url_non_null=True, v2_409_has_ack_url=True",
+      "evidence": {
+        "app": "denis8/vg-retest-c082-r2-25617",
+        "first_promote_plan": {
+          "schema": "flymy.project-promote.v1",
+          "project_id": "app:denis8/vg-retest-c082-r2-25617",
+          "url": "https://app.flymy.ai/projects/denis8/vg-retest-c082-r2-25617",
+          "version_number": 1,
+          "version_id": "18fbc777-bdd5-4c42-aa74-b4f2dd3e7e91",
+          "manifest_digest": "c62c9447f8a5bd03e1e4019692ddc5b265296fb75516118657359be6420970a6",
+          "environment": "prod",
+          "activation_kind": "promote",
+          "compute_policy": "no_overlap",
+          "max_overlap_usd": "0",
+          "preview_generation": 1,
+          "requires_explicit_ack": false,
+          "phase": "plan",
+          "previous": {
+            "generation": 0,
+            "version_number": null,
+            "release_number": null
+          },
+          "escalations": [],
+          "blockers": [],
+          "plan_token": "b7bd41538a5a7789d2d6ae0ddfca18ebc2c3e08b94a6ab434e250c06190ba36a",
+          "usd_per_hour": "0.000000",
+          "ack_url": null,
+          "changes": [
+            {
+              "resource": "gpu_srv",
+              "kind": "server",
+              "action": "park",
+              "detail": "deployed off (power.policy: manual, $0/h until woken): flymy/stack-pytorch@1, $1.7960/h when woken, ttl 30m, stops after 15m idle",
+              "usd_per_hour": "1.796000",
+              "usd_at_most": "0.000000",
+              "image": {
+                "ref": "flymy/stack-pytorch@1",
+                "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+              }
+            },
+            {
+              "resource": "web",
+              "kind": "site",
+              "action": "create",
+              "detail": "1 files; infer (server)"
+            }
+          ],
+          "budgets": {
+            "project": {
+              "caps": {
+                "per_day_usd": "10.00",
+                "per_month_usd": "100.00"
+              }
+            },
+            "agents": {},
+            "servers": {
+              "gpu_srv": {
+                "caps": {
+                  "per_day_usd": "10.00"
+                }
+              }
+            }
+          },
+          "flow_review": null
+        },
+        "first_promote_exec": {
+          "schema": "flymy.project-promote.v1",
+          "project_id": "app:denis8/vg-retest-c082-r2-25617",
+          "url": "https://app.flymy.ai/projects/denis8/vg-retest-c082-r2-25617",
+          "version_number": 1,
+          "version_id": "18fbc777-bdd5-4c42-aa74-b4f2dd3e7e91",
+          "manifest_digest": "c62c9447f8a5bd03e1e4019692ddc5b265296fb75516118657359be6420970a6",
+          "environment": "prod",
+          "activation_kind": "promote",
+          "compute_policy": "no_overlap",
+          "max_overlap_usd": "0",
+          "preview_generation": 1,
+          "requires_explicit_ack": false,
+          "phase": "apply",
+          "previous": {
+            "generation": 0,
+            "version_number": null,
+            "release_number": null
+          },
+          "escalations": [],
+          "blockers": [],
+          "generation": 1,
+          "policy_epoch": 1,
+          "release_number": 2,
+          "trace_id": "25d786b832af4492a84cda4d33d335dc",
+          "error": null,
+          "release": {
+            "id": "ddcff9fe-a542-4f20-b667-5b7812fea24d",
+            "number": 2,
+            "status": "succeeded"
+          }
+        },
+        "prod_env_after_v1": {
+          "environment": "prod",
+          "version_number": 1,
+          "release_number": 2,
+          "generation": 1,
+          "policy_epoch": 1,
+          "run_state": "running",
+          "compute_parked": true,
+          "compute_mode": "parked",
+          "preview_url": null
+        },
+        "v2_promote_plan": {
+          "schema": "flymy.project-promote.v1",
+          "project_id": "app:denis8/vg-retest-c082-r2-25617",
+          "url": "https://app.flymy.ai/projects/denis8/vg-retest-c082-r2-25617",
+          "version_number": 2,
+          "version_id": "c496b70f-d837-44e5-aead-adceaa948032",
+          "manifest_digest": "8784166644fd0eeeac00d3b01c4a8b2a9bfb8c8e5e97fd1c1c36b12244088803",
+          "environment": "prod",
+          "activation_kind": "promote",
+          "compute_policy": "no_overlap",
+          "max_overlap_usd": "0",
+          "preview_generation": 2,
+          "requires_explicit_ack": true,
+          "phase": "plan",
+          "previous": {
+            "generation": 1,
+            "version_number": 1,
+            "release_number": 2
+          },
+          "escalations": [
+            "project_budget"
+          ],
+          "blockers": [],
+          "plan_token": "1abc8834eb6015ead57f1e1e46b4a6b198e8498794a5b2e82d4a66474948b46f",
+          "usd_per_hour": "0.000000",
+          "ack_url": "https://app.flymy.ai/projects/denis8/vg-retest-c082-r2-25617/plans/1abc8834eb6015ead57f1e1e46b4a6b198e8498794a5b2e82d4a66474948b46f/ack",
+          "changes": [
+            {
+              "resource": "gpu_srv",
+              "kind": "server",
+              "action": "park",
+              "detail": "deployed off (power.policy: manual, $0/h until woken): flymy/stack-pytorch@1, $1.7960/h when woken, ttl 30m, stops after 15m idle",
+              "usd_per_hour": "1.796000",
+              "usd_at_most": "0.000000",
+              "image": {
+                "ref": "flymy/stack-pytorch@1",
+                "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+              }
+            },
+            {
+              "resource": "web",
+              "kind": "site",
+              "action": "publish",
+              "detail": "1 files; infer (server)"
+            }
+          ],
+          "budgets": {
+            "project": {
+              "caps": {
+                "per_day_usd": "500.00",
+                "per_month_usd": "2000.00"
+              },
+              "held": {
+                "active": true,
+                "day": {
+                  "cap_usd": "10.000000",
+                  "spent_usd": "0",
+                  "held_usd": "0",
+                  "left_usd": "10.000000"
+                },
+                "month": {
+                  "cap_usd": "100.000000",
+                  "spent_usd": "0",
+                  "held_usd": "0",
+                  "left_usd": "100.000000"
+                }
+              }
+            },
+            "agents": {},
+            "servers": {
+              "gpu_srv": {
+                "caps": {
+                  "per_day_usd": "500.00"
+                }
+              }
+            }
+          },
+          "flow_review": null
+        },
+        "v2_promote_confirm_raw": "{\"outcome\":\"rejected\",\"retryable\":false,\"operation_key\":\"c082-prom-v2-ack-r2-25617\",\"detail\":{\"code\":\"backend_rejected\",\"status\":409,\"backend_code\":\"ack_required\",\"backend_details\":{\"escalations\":[\"project_budget\"],\"ack_url\":\"https://app.flymy.ai/projects/denis8/vg-retest-c082-r2-25617/plans/1abc8834eb6015ead57f1e1e46b4a6b198e8498794a5b2e82d4a66474948b46f/ack\"}},\"message\":\"Nothing started: Backend POST /agents/projects/app:denis8/vg-retest-c082-r2-25617/promote/ failed: 409 Conflict - {\\\"code\\\":"
+      }
+    },
+    "05_C027": {
+      "case_ids": [
+        "C027"
+      ],
+      "priority": "P2",
+      "status": "PASS",
+      "before": "ModelAccess route rejected payer: visitor with 400 unsupported; server route emitted misleading 'visitors reach your servers for free'.",
+      "after_summary": "model payer:visitor plan ok=True, server payer:visitor plan ok=True, misleading_note_present=False",
+      "evidence": {
+        "model_visitor_ok": true,
+        "model_visitor_notes": [
+          "billing: a signed-in visitor spends at most $1.00 a day on these pages (each call reserves under it before it runs)",
+          "billing: signed-in visitors pay from their balance after consent; anonymous visitors are asked to sign in"
+        ],
+        "server_visitor_notes": [],
+        "misleading_note_present": false
+      }
+    },
+    "06_C031": {
+      "case_ids": [
+        "C031"
+      ],
+      "priority": "P1",
+      "status": "FAIL",
+      "before": "flymy/embedded-agent freeze probe failed with probe_failed / BudgetConflict: The paid LLM response is empty after save_result.",
+      "after_summary": "BLOCKED/FAIL: freeze probe fails on turn 0 (131ms, 0 tool steps) with gateway 403 PermissionDeniedError (Insufficient funds) across claude-haiku-4-5, claude-haiku-5-5, and gpt-6-luna on BOTH preview and prod, despite whoami showing available_usd=$6.892426.",
+      "evidence": {
+        "app": "denis8/vg-retest-c031-r2-25617",
+        "plan_ok": true,
+        "apply": {
+          "release": "bc007268-44b6-4778-8fbc-86f1bb884e6b",
+          "app": "denis8/vg-retest-c031-r2-25617",
+          "number": 1,
+          "environment": "preview",
+          "version_number": null,
+          "status": "applying",
+          "state": "running",
+          "changes": [
+            {
+              "kind": "agent",
+              "action": "create",
+              "detail": "embedded agent on claude-haiku-5-5; one probe run and a freeze before pages can call it (about 1-3 minutes)",
+              "resource": "summarizer"
+            },
+            {
+              "kind": "site",
+              "action": "create",
+              "detail": "1 files; summarize (agent)",
+              "resource": "web"
+            }
+          ],
+          "usd_per_hour": "0.000000",
+          "profile": "2026-09-27",
+          "modules": [
+            {
+              "module": "flymy/embedded-agent",
+              "sha256": "cac48b0475d4e95ee247a4a3d52a1b914ce7eba812481244889f7d12372c7c64",
+              "version": "1.2.0",
+              "instance": "summarizer",
+              "constraint": "flymy/embedded-agent@^1"
+            },
+            {
+              "module": "flymy/site-bridge",
+              "sha256": "ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9",
+              "version": "1.3.0",
+              "instance": "web",
+              "constraint": "flymy/site-bridge@^1"
+            }
+          ],
+          "agents": {
+            "summarizer": {
+              "task": "6150ce0b-2b97-43c1-8df3-0784f75c9ac1",
+              "deployment": "0ab53e9e-0566-46b5-a4bc-7d0a1d3b0789",
+              "state": "run"
+            }
+          },
+          "servers": {},
+          "sites": {},
+          "storages": {},
+          "notes": [
+            "billing: the page is private and you pay for your own calls; people you invite get 402 until visitor payments exist (never a fallback to your wallet)"
+          ],
+          "steps": [
+            {
+              "at": "2026-12-21T04:00:32.923097+00:00",
+              "step": "budget project denis8/vg-retest-c031-r2-25617: holds $5.00/day, $20.00/month"
+            },
+            {
+              "at": "2026-12-21T04:00:33.028671+00:00",
+              "step": "agent summarizer: created 6150ce0b-2b97-43c1-8df3-0784f75c9ac1"
+            }
+          ],
+          "error": null,
+          "created_at": "2026-12-21T04:00:32.857383+00:00",
+          "finished_at": null
+        },
+        "final_status": {
+          "release": "bc007268-44b6-4778-8fbc-86f1bb884e6b",
+          "app": "denis8/vg-retest-c031-r2-25617",
+          "number": 1,
+          "environment": "preview",
+          "version_number": null,
+          "status": "failed",
+          "state": "running",
+          "changes": [
+            {
+              "kind": "agent",
+              "action": "create",
+              "detail": "embedded agent on claude-haiku-5-5; one probe run and a freeze before pages can call it (about 1-3 minutes)",
+              "resource": "summarizer"
+            },
+            {
+              "kind": "site",
+              "action": "create",
+              "detail": "1 files; summarize (agent)",
+              "resource": "web"
+            }
+          ],
+          "usd_per_hour": "0.000000",
+          "profile": "2026-09-27",
+          "modules": [
+            {
+              "module": "flymy/embedded-agent",
+              "sha256": "cac48b0475d4e95ee247a4a3d52a1b914ce7eba812481244889f7d12372c7c64",
+              "version": "1.2.0",
+              "instance": "summarizer",
+              "constraint": "flymy/embedded-agent@^1"
+            },
+            {
+              "module": "flymy/site-bridge",
+              "sha256": "ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9",
+              "version": "1.3.0",
+              "instance": "web",
+              "constraint": "flymy/site-bridge@^1"
+            }
+          ],
+          "agents": {
+            "summarizer": {
+              "task": "6150ce0b-2b97-43c1-8df3-0784f75c9ac1",
+              "deployment": "0ab53e9e-0566-46b5-a4bc-7d0a1d3b0789",
+              "state": "not_frozen",
+              "execution": "xba-foqz-ohq"
+            }
+          },
+          "servers": {},
+          "sites": {},
+          "storages": {},
+          "notes": [
+            "billing: the page is private and you pay for your own calls; people you invite get 402 until visitor payments exist (never a fallback to your wallet)"
+          ],
+          "steps": [
+            {
+              "at": "2026-12-21T04:00:32.923097+00:00",
+              "step": "budget project denis8/vg-retest-c031-r2-25617: holds $5.00/day, $20.00/month"
+            },
+            {
+              "at": "2026-12-21T04:00:33.028671+00:00",
+              "step": "agent summarizer: created 6150ce0b-2b97-43c1-8df3-0784f75c9ac1"
+            },
+            {
+              "at": "2026-12-21T04:00:42.979274+00:00",
+              "step": "agent summarizer: probe run xba-foqz-ohq"
+            },
+            {
+              "at": "2026-12-21T04:00:53.099853+00:00",
+              "step": "failed: agent summarizer: the probe run xba-foqz-ohq failed"
+            }
+          ],
+          "error": {
+            "code": "probe_failed",
+            "where": "summarizer",
+            "message": "agent summarizer: the probe run xba-foqz-ohq failed"
+          },
+          "created_at": "2026-12-21T04:00:32.857383+00:00",
+          "finished_at": "2026-12-21T04:00:53.099849+00:00"
+        },
+        "errors_if_failed": {
+          "schema": "flymy.project-errors.v1",
+          "project": "app:denis8/vg-retest-c031-r2-25617",
+          "errors": [
+            {
+              "at": "2026-12-21T04:00:42.945985+00:00",
+              "first_at": "2026-12-21T04:00:42.945985+00:00",
+              "count": 1,
+              "kind": "agent_run",
+              "source": "agent vg-retest-c031-r2-25617 summarizer",
+              "code": "run_failed",
+              "message": "PermissionDeniedError: Error code: 403 - {'type': 'error', 'error': {'type': 'permission_error', 'message': 'Insufficient funds'}}",
+              "link": {
+                "kind": "execution",
+                "id": "xba-foqz-ohq"
+              }
+            }
+          ],
+          "next_before": null
+        },
+        "diagnostics_followup": {
+          "whoami_available_usd": "6.892426",
+          "whoami_balance_usd": "6.892847007390",
+          "tested_models": [
+            "claude-haiku-4-5 (preview, default budget)",
+            "claude-haiku-5-5 (preview with/without budget & prod)",
+            "gpt-6-luna (preview, default budget)"
+          ],
+          "all_failed_with": "PermissionDeniedError: Error code: 403 - permission_error: Insufficient funds (0 tool steps; never reached save_result closing turn)",
+          "example_executions": [
+            "hrv-suof-lxc",
+            "xba-foqz-ohq",
+            "agh-pwty-wx...",
+            "mxu-beqg-bbd",
+            "ltq-pwvu-yiz"
+          ]
+        }
+      }
+    },
+    "07_C032_CATALOG": {
+      "case_ids": [
+        "C032"
+      ],
+      "priority": "P2",
+      "status": "PASS",
+      "before": "apps_catalog reported feature:environments != served and ToolAccess listed app_storage contradicting apps_plan.",
+      "after_summary": "feature:environments.status=served, ToolAccess_lists_app_storage=False, tool:app_storage=list, read, write and delete the files of the app's Storage the agent declares",
+      "evidence": {
+        "feature_environments": {
+          "id": "feature:environments",
+          "group": "features",
+          "kind": "feature",
+          "summary": null,
+          "version": null,
+          "digest": null,
+          "status": "served",
+          "reason": null,
+          "switches": [],
+          "fields": [],
+          "limits": [],
+          "pricing": null,
+          "holds": null,
+          "surfaces": {
+            "mcp_tools": [
+              "apps_plan",
+              "apps_apply"
+            ],
+            "rest": [
+              "POST /api/v1/agents/apps/plan/",
+              "POST /api/v1/agents/apps/apply/"
+            ]
+          }
+        },
+        "tool_app_storage": {
+          "id": "tool:app_storage",
+          "group": "tools",
+          "kind": "tool",
+          "summary": "list, read, write and delete the files of the app's Storage the agent declares",
+          "version": null,
+          "digest": null,
+          "status": "served",
+          "reason": null,
+          "switches": [
+            "tool:app_storage"
+          ],
+          "fields": [],
+          "limits": [
+            {
+              "name": "path_chars",
+              "min": 1,
+              "max": 512,
+              "default": null,
+              "unit": "characters of a file's path",
+              "live": false
+            },
+            {
+              "name": "path_segments",
+              "min": 1,
+              "max": 32,
+              "default": null,
+              "unit": "segments of a file's path",
+              "live": false
+            },
+            {
+              "name": "list",
+              "min": 1,
+              "max": 100,
+              "default": null,
+              "unit": "objects on one listing page",
+              "live": false
+            },
+            {
+              "name": "read_page_bytes",
+              "min": 1,
+              "max": 200000,
+              "default": 100000,
+              "unit": "bytes of one page of a file read as JSON",
+              "live": false
+            },
+            {
+              "name": "agent_storages",
+              "min": null,
+              "max": 8,
+              "default": null,
+              "unit": "storages one agent declares (Agent.storage)",
+              "live": false
+            },
+            {
+              "name": "agent_paths",
+              "min": null,
+              "max": 16,
+              "default": null,
+              "unit": "paths one agent's storage declares",
+              "live": false
+            }
+          ],
+          "pricing": {
+            "per": "call",
+            "usd": "0.000000",
+            "note": "free: a storage's quota bounds writes, reads cost nothing"
+          },
+          "holds": {
+            "budget": true,
+            "rate_limit": true,
+            "embedded_without_connection": true,
+            "frozen_run_repeats": true,
+            "server_calls": false,
+            "bounded_actions": [],
+            "bounded_runtime_actions": []
+          },
+          "surfaces": {
+            "mcp_tools": [
+              "apps_storage_list",
+              "apps_storage_read",
+              "apps_storage_write",
+              "apps_storage_delete"
+            ],
+            "rest": [
+              "GET /api/v1/agents/apps/storage/",
+              "GET /api/v1/agents/apps/storage/file/",
+              "POST /api/v1/agents/apps/storage/file/",
+              "DELETE /api/v1/agents/apps/storage/file/"
+            ]
+          },
+          "declared_by": "Agent.storage"
+        },
+        "toolaccess_mcp_budget_rl": [
+          {
+            "path": "mcp",
+            "level": "supported",
+            "why": "artifacts, compute, elevenlabs, firecrawl, gemini_vlm, hyperframes, sandbox, sites, tavily, typesafe_jev, whisper; or any toolkit of the tool catalog by its slug (search_tools, GET /api/v1/agents/tools/available/), on the owner's connection"
+          },
+          {
+            "path": "budget",
+            "level": "supported",
+            "why": "only on tools with a price bound for every paid action: firecrawl, hyperframes, tavily, and a catalog toolkit each action of which is free, bounded or priced by its duration (held at a cap)"
+          },
+          {
+            "path": "rate_limit",
+            "level": "supported",
+            "why": "per: app, only on tools with a price bound: firecrawl, hyperframes, tavily, and a catalog toolkit each action of which is free, bounded or priced by its duration"
+          }
+        ]
+      }
+    },
+    "08_C040": {
+      "case_ids": [
+        "C040",
+        "BUG-S3-12"
+      ],
+      "priority": "P0",
+      "status": "PASS",
+      "before": "Preview-only apps omitted from projects_list, 404 on projects_get/projects_health/projects_delete; deleted preview resources still returned 200.",
+      "after_summary": "in_list=True, projects_get=True, get(preview,gpu_srv)=True, health(preview)=True, delete=True, after_delete_gpu_srv_404=True",
+      "evidence": {
+        "app": "denis8/vg-retest-c040-r2-25617",
+        "in_projects_list": true,
+        "projects_get_ok": true,
+        "projects_get_gpu_before": {
+          "resource": "gpu_srv",
+          "app": "denis8/vg-retest-c040-r2-25617",
+          "project": "app:denis8/vg-retest-c040-r2-25617",
+          "url": "https://app.flymy.ai/projects/denis8/vg-retest-c040-r2-25617",
+          "environment": "preview",
+          "binding_id": 30,
+          "binding_generation": 1,
+          "head_generation": 1,
+          "policy_epoch": 0,
+          "power_policy": "manual",
+          "desired_state": "parked",
+          "observed_state": "parked",
+          "state": "off",
+          "phase": null,
+          "eta_seconds": null,
+          "elapsed_seconds": null,
+          "retry_after_seconds": null,
+          "server_id": null,
+          "provider": null,
+          "usd_per_hour": "1.796000",
+          "spent_usd": "0",
+          "wake_operation_key": null,
+          "readiness": {
+            "state": "off"
+          },
+          "lease": null
+        },
+        "projects_health_preview": {
+          "schema": "flymy.project-health.v1",
+          "project": "app:denis8/vg-retest-c040-r2-25617",
+          "kind": "app",
+          "status": "healthy",
+          "run_state": "running",
+          "head_release_status": "succeeded",
+          "budget_paused": false,
+          "window_minutes": 60,
+          "computed_at": "2026-12-21T04:00:59.442481+00:00",
+          "runs": {
+            "total": 0,
+            "completed": 0,
+            "failed": 0,
+            "running": 0,
+            "other": 0,
+            "error_rate": 0
+          },
+          "errors": {
+            "total": 0,
+            "agent_runs": 0,
+            "page_calls": 0,
+            "server_calls": 0,
+            "servers": 0,
+            "triggers": 0,
+            "releases": 0
+          },
+          "components": {
+            "agents": 0,
+            "sites": 1,
+            "servers": 0
+          }
+        },
+        "projects_delete": {
+          "schema": "flymy.project-edit.v1",
+          "project": "app:denis8/vg-retest-c040-r2-25617",
+          "deleted": "removed",
+          "at": "2026-12-21T04:01:00.202749+00:00"
+        },
+        "projects_get_gpu_after_delete": "Error: Backend GET /agents/projects/app:denis8/vg-retest-c040-r2-25617/resources/gpu_srv/ failed: 404 {\"code\":\"not_found\",\"message\":\"no such project\"}"
+      }
+    },
+    "09_C046": {
+      "case_ids": [
+        "C046"
+      ],
+      "priority": "P0",
+      "status": "PASS",
+      "before": "stack-pytorch@1 with access: private failed 400 config_invalid ('gpu_srv: the config has errors') with no field details.",
+      "after_summary": "access:private plan ok=True, config_invalid_field_detail=True",
+      "evidence": {
+        "access_private_ok": true,
+        "access_private_usd": "0.000000",
+        "config_invalid_sample": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"config_invalid\",\"message\":\"gpu_srv: readiness: custom GPU readiness is {http: /ping}: 204 loading, 200 warm, 503 failed\",\"where\":\"gpu_srv\"}"
+      }
+    },
+    "10_C048_C052": {
+      "case_ids": [
+        "C048",
+        "C052"
+      ],
+      "priority": "P1",
+      "status": "PASS",
+      "before": "max_usd_per_hour=0.20 and unavailable GPU classes returned opaque 400 {'code':'backend_request_failed'}.",
+      "after_summary": "lowcap_structured=True, unavail_structured=True, has_2x_ceiling_note=True",
+      "evidence": {
+        "lowcap_preview": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"max_usd_per_hour_exceeded\",\"message\":\"gpu_srv: the cheapest matching GPU costs $0.8980/h, above max_usd_per_hour $0.20\",\"where\":\"gpu_srv\"}",
+        "lowcap_prod": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"max_usd_per_hour_exceeded\",\"message\":\"gpu_srv: the cheapest matching GPU costs $0.8980/h, above max_usd_per_hour $0.20\",\"where\":\"gpu_srv\"}",
+        "unavailable_classes": {
+          "rtx-a4500": {
+            "ok": false,
+            "bare_backend_request_failed": false,
+            "raw": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"gpu_unavailable\",\"message\":\"gpu_srv: no matching GPU is available right now\",\"where\":\"gpu_srv\"}"
+          },
+          "h100-pcie": {
+            "ok": true,
+            "bare_backend_request_failed": false,
+            "raw": "{\"app\":\"denis8/vg-retest-c052h-r2-25617\",\"compute_mode\":\"parked\",\"compute_limits\":null,\"automation_enabled\":false,\"models\":{},\"release\":1,\"state\":\"running\",\"changes\":[{\"resource\":\"gpu_srv\",\"kind\":\"server\",\"action\":\"park\",\"detail\":\"Parked until an isolated preview start.\",\"usd_per_hour\":\"5.796000\",\"u"
+          },
+          "l40": {
+            "ok": false,
+            "bare_backend_request_failed": false,
+            "raw": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"gpu_unavailable\",\"message\":\"gpu_srv: no matching GPU is available right now\",\"where\":\"gpu_srv\"}"
+          }
+        },
+        "valid_4090_notes": [
+          "gpu_srv: broker price is the fallback ceiling; native cumulative use is billed"
+        ],
+        "valid_4090_usd_per_hour": "1.796000"
+      }
+    },
+    "11_C049": {
+      "case_ids": [
+        "C049"
+      ],
+      "priority": "P1",
+      "status": "PASS",
+      "before": "broker_max_ttl_seconds was 1800 (30m); ttl: 1h and 2h failed with 400 broker_ttl_limit.",
+      "after_summary": "broker_max_ttl_seconds=7200, ttl:1h ok=True, ttl:2h ok=True, ttl:3h rejected=True",
+      "evidence": {
+        "broker_max_ttl_seconds": 7200,
+        "ttl_1h_ok": true,
+        "ttl_2h_ok": true,
+        "ttl_3h_error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"broker_ttl_limit\",\"message\":\"gpu_srv: GPU broker leases currently support 30s to 120m; set ttl explicitly\",\"where\":\"gpu_srv\"}"
+      }
+    },
+    "12_C050": {
+      "case_ids": [
+        "C050"
+      ],
+      "priority": "P1",
+      "status": "PASS",
+      "before": "apps_plan silently accepted idle_stop 0s, 4s, 61m, 24h and idle_stop > ttl.",
+      "after_summary": "8/8 idle_stop boundary checks matched expected behavior.",
+      "evidence": {
+        "idle_stop=0s,ttl=2h": {
+          "expected_ok": false,
+          "actual_ok": false,
+          "match": true,
+          "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"config_invalid\",\"message\":\"gpu_srv: idle_stop: idle_stop must be between 5s and 1h (3600s)\",\"where\":\"gpu_srv\"}"
+        },
+        "idle_stop=4s,ttl=2h": {
+          "expected_ok": false,
+          "actual_ok": false,
+          "match": true,
+          "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"config_invalid\",\"message\":\"gpu_srv: idle_stop: idle_stop must be between 5s and 1h (3600s)\",\"where\":\"gpu_srv\"}"
+        },
+        "idle_stop=5s,ttl=2h": {
+          "expected_ok": true,
+          "actual_ok": true,
+          "match": true,
+          "error": null
+        },
+        "idle_stop=15m,ttl=2h": {
+          "expected_ok": true,
+          "actual_ok": true,
+          "match": true,
+          "error": null
+        },
+        "idle_stop=30m,ttl=2h": {
+          "expected_ok": true,
+          "actual_ok": true,
+          "match": true,
+          "error": null
+        },
+        "idle_stop=61m,ttl=2h": {
+          "expected_ok": false,
+          "actual_ok": false,
+          "match": true,
+          "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"config_invalid\",\"message\":\"gpu_srv: idle_stop: idle_stop must be between 5s and 1h (3600s)\",\"where\":\"gpu_srv\"}"
+        },
+        "idle_stop=24h,ttl=2h": {
+          "expected_ok": false,
+          "actual_ok": false,
+          "match": true,
+          "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"config_invalid\",\"message\":\"gpu_srv: idle_stop: idle_stop must be between 5s and 1h (3600s)\",\"where\":\"gpu_srv\"}"
+        },
+        "idle_stop=45m,ttl=30m": {
+          "expected_ok": false,
+          "actual_ok": false,
+          "match": true,
+          "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"config_invalid\",\"message\":\"gpu_srv: idle_stop: idle_stop must not exceed ttl\",\"where\":\"gpu_srv\"}"
+        }
+      }
+    },
+    "13_C051": {
+      "case_ids": [
+        "C051"
+      ],
+      "priority": "P2",
+      "status": "PASS",
+      "before": "max_request_kb accepted 1025 and 1048 (off-by-1000 vs 1024 ceiling).",
+      "after_summary": "8/8 max_request_kb checks matched (1024=ok, 1025/1048=rejected).",
+      "evidence": {
+        "1": {
+          "expected_ok": true,
+          "actual_ok": true,
+          "match": true,
+          "error": null
+        },
+        "64": {
+          "expected_ok": true,
+          "actual_ok": true,
+          "match": true,
+          "error": null
+        },
+        "1024": {
+          "expected_ok": true,
+          "actual_ok": true,
+          "match": true,
+          "error": null
+        },
+        "0": {
+          "expected_ok": false,
+          "actual_ok": false,
+          "match": true,
+          "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"bad_value\",\"message\":\"modules.web.with.calls.infer.max_request_kb is a whole number from 1\",\"where\":\"modules.web.with.calls.infer.max_request_kb\"}"
+        },
+        "-1": {
+          "expected_ok": false,
+          "actual_ok": false,
+          "match": true,
+          "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"bad_value\",\"message\":\"modules.web.with.calls.infer.max_request_kb is a whole number from 1\",\"where\":\"modules.web.with.calls.infer.max_request_kb\"}"
+        },
+        "1025": {
+          "expected_ok": false,
+          "actual_ok": false,
+          "match": true,
+          "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"unsupported\",\"message\":\"modules.web.with.calls.infer.max_request_kb: a route takes at most 1024 KB a request on this platform\",\"where\":\"modules.web.with.calls.i"
+        },
+        "1048": {
+          "expected_ok": false,
+          "actual_ok": false,
+          "match": true,
+          "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"unsupported\",\"message\":\"modules.web.with.calls.infer.max_request_kb: a route takes at most 1024 KB a request on this platform\",\"where\":\"modules.web.with.calls.i"
+        },
+        "abc": {
+          "expected_ok": false,
+          "actual_ok": false,
+          "match": true,
+          "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"bad_value\",\"message\":\"modules.web.with.calls.infer.max_request_kb is a whole number from 1\",\"where\":\"modules.web.with.calls.infer.max_request_kb\"}"
+        }
+      }
+    },
+    "14_C053": {
+      "case_ids": [
+        "C053"
+      ],
+      "priority": "P1",
+      "status": "PASS",
+      "before": "site-bridge stream: sse targeting private stack-vllm@1 failed with 400 not_connectable ('server has no public route').",
+      "after_summary": "plan ok=True, apply ok=True, release status=succeeded",
+      "evidence": {
+        "app": "denis8/vg-retest-c053-r2-25617",
+        "plan_ok": true,
+        "plan_or_err": {
+          "app": "denis8/vg-retest-c053-r2-25617",
+          "compute_mode": "parked",
+          "compute_limits": null,
+          "automation_enabled": false,
+          "models": {},
+          "release": 1,
+          "state": "running",
+          "changes": [
+            {
+              "resource": "vllm_srv",
+              "kind": "server",
+              "action": "park",
+              "detail": "Parked until an isolated preview start.",
+              "usd_per_hour": "1.796000",
+              "usd_at_most": "0.000000",
+              "image": {
+                "ref": "flymy/stack-vllm@1",
+                "digest": "sha256:3aac7f717778479fe5fcc42263fa72b87b22b853a4e753ac4433ad5915e78bdb"
+              }
+            },
+            {
+              "resource": "web",
+              "kind": "site",
+              "action": "create",
+              "detail": "1 files; chat (sse /v1/chat/completions session)"
+            }
+          ],
+          "usd_per_hour": "0.000000",
+          "sponsor": null,
+          "share_link": false,
+          "remix": false,
+          "profile": "2026-09-27",
+          "modules": [
+            {
+              "instance": "vllm_srv",
+              "module": "flymy/rented-server",
+              "constraint": "flymy/rented-server@^1",
+              "version": "1.11.0",
+              "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882"
+            },
+            {
+              "instance": "web",
+              "module": "flymy/site-bridge",
+              "constraint": "flymy/site-bridge@^1",
+              "version": "1.3.0",
+              "sha256": "ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9"
+            }
+          ],
+          "budgets": {
+            "project": {
+              "caps": {
+                "per_day_usd": "15.00",
+                "per_month_usd": "100.00"
+              }
+            },
+            "agents": {},
+            "servers": {
+              "vllm_srv": {
+                "caps": {
+                  "per_day_usd": "15.00"
+                }
+              }
+            }
+          },
+          "disabled": [],
+          "protected": [],
+          "notes": [],
+          "revision": 0,
+          "environment": "preview",
+          "plan_token": "d563d4b317b5aff60f69d68cfd3f3e1de4e1feb5d415e4a862f78a4c06162997"
+        },
+        "apply_status": {
+          "release": "1587c450-47d1-4874-bcc9-ebd4139784c0",
+          "app": "denis8/vg-retest-c053-r2-25617",
+          "number": 1,
+          "environment": "preview",
+          "version_number": 1,
+          "status": "succeeded",
+          "state": "running",
+          "changes": [
+            {
+              "kind": "server",
+              "image": {
+                "ref": "flymy/stack-vllm@1",
+                "digest": "sha256:3aac7f717778479fe5fcc42263fa72b87b22b853a4e753ac4433ad5915e78bdb"
+              },
+              "action": "park",
+              "detail": "Parked until an isolated preview start.",
+              "resource": "vllm_srv",
+              "usd_at_most": "0.000000",
+              "usd_per_hour": "1.796000"
+            },
+            {
+              "kind": "site",
+              "action": "create",
+              "detail": "1 files; chat (sse /v1/chat/completions session)",
+              "resource": "web"
+            }
+          ],
+          "usd_per_hour": "0.000000",
+          "profile": "2026-09-27",
+          "modules": [
+            {
+              "module": "flymy/rented-server",
+              "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+              "version": "1.11.0",
+              "instance": "vllm_srv",
+              "constraint": "flymy/rented-server@^1"
+            },
+            {
+              "module": "flymy/site-bridge",
+              "sha256": "ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9",
+              "version": "1.3.0",
+              "instance": "web",
+              "constraint": "flymy/site-bridge@^1"
+            }
+          ],
+          "agents": {},
+          "servers": {
+            "vllm_srv": {
+              "server": null,
+              "usd_per_hour": "1.796000",
+              "image": {
+                "ref": "flymy/stack-vllm@1",
+                "digest": "sha256:3aac7f717778479fe5fcc42263fa72b87b22b853a4e753ac4433ad5915e78bdb"
+              }
+            }
+          },
+          "sites": {
+            "web": {
+              "owner_only": true,
+              "waiting": [],
+              "parked_calls": [
+                "chat"
+              ]
+            }
+          },
+          "storages": {},
+          "notes": [],
+          "steps": [
+            {
+              "at": "2026-12-21T04:01:11.673427+00:00",
+              "step": "budget project denis8/vg-retest-c053-r2-25617: holds $15.00/day, $100.00/month"
+            },
+            {
+              "at": "2026-12-21T04:01:11.733834+00:00",
+              "step": "server vllm_srv: parked (off, $0/h until woken)"
+            },
+            {
+              "at": "2026-12-21T04:01:12.301821+00:00",
+              "step": "done"
+            }
+          ],
+          "error": null,
+          "created_at": "2026-12-21T04:01:11.611356+00:00",
+          "finished_at": "2026-12-21T04:01:12.282865+00:00"
+        }
+      }
+    },
+    "15_C056": {
+      "case_ids": [
+        "C056"
+      ],
+      "priority": "P1",
+      "status": "PASS",
+      "before": "compute_logs('not-a-uuid') leaked internal proxy error 'check BACKEND_BASE_URL (it must end with /api/v1)'.",
+      "after_summary": "malformed_clean_validation=True, zero_leak=True, nonexistent_404=True",
+      "evidence": {
+        "not_a_uuid_raw": "Error: server_id must be a valid UUID",
+        "nonexistent_uuid_raw": "Error: Backend GET /agents/compute/servers/00000000-0000-4000-8000-000000000000/logs/ failed: 404 Not Found - {\"code\":\"server_not_found\",\"message\":\"no such server for this account\"}"
+      }
+    },
+    "16_C063_C078": {
+      "case_ids": [
+        "C063",
+        "C078"
+      ],
+      "priority": "P0",
+      "status": "PASS",
+      "before": "apps_plan(preview) stayed stuck on 400 needs_secret after apps_secrets_generate; apps_secrets_list/flow_head(preview) showed declared:false / secrets_ready:false.",
+      "after_summary": "before_gated=True, after_plan_preview_ok=True, list_declared_set=True, flow_head_secrets_ready=True",
+      "evidence": {
+        "app": "denis8/vg-retest-c078-r2-25617",
+        "plan_before_raw": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"needs_secret\",\"message\":\"secrets.SRV_API_SECRET: set its value for denis8/vg-retest-c078-r2-25617 in FlyMy.AI first (the project's Secrets, or PUT /api/v1/agents/apps/secrets/), then plan again; the plan and the release ",
+        "plan_after_ok": true,
+        "apply_status": {
+          "release": "10c36bf7-bef8-4b82-8200-cd7dfbee8cb0",
+          "app": "denis8/vg-retest-c078-r2-25617",
+          "number": 1,
+          "environment": "preview",
+          "version_number": 1,
+          "status": "succeeded",
+          "state": "running",
+          "changes": [
+            {
+              "kind": "server",
+              "image": {
+                "ref": "flymy/stack-pytorch@1",
+                "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+              },
+              "action": "park",
+              "detail": "Parked until an isolated preview start.",
+              "resource": "gpu_srv",
+              "usd_at_most": "0.000000",
+              "usd_per_hour": "1.796000"
+            },
+            {
+              "kind": "Flow",
+              "action": "create",
+              "runtime": "python-core",
+              "resource": "ping_flow",
+              "runtime_image_digest": "sha256:199c7787515ac0f9653b458a3f498621d1dcf120abfc1a83e31d03828dcc9601",
+              "source_bundle_sha256": "sha256:ba3567d7d9778333579d471be651bd59d97698e2e674ff0ebc522ec61cc59e32"
+            }
+          ],
+          "usd_per_hour": "0.000000",
+          "profile": "2026-09-27",
+          "modules": [
+            {
+              "module": "flymy/rented-server",
+              "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+              "version": "1.11.0",
+              "instance": "gpu_srv",
+              "constraint": "flymy/rented-server@^1"
+            }
+          ],
+          "agents": {},
+          "servers": {
+            "gpu_srv": {
+              "server": null,
+              "usd_per_hour": "1.796000",
+              "image": {
+                "ref": "flymy/stack-pytorch@1",
+                "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+              }
+            }
+          },
+          "sites": {},
+          "storages": {},
+          "notes": [],
+          "steps": [
+            {
+              "at": "2026-12-21T04:01:18.468771+00:00",
+              "step": "flow ping_flow: staged version e60d7684-5d9b-4523-af6e-607750509704 (zero-grant probe ok)"
+            },
+            {
+              "at": "2026-12-21T04:01:18.505289+00:00",
+              "step": "budget agent ping_flow: holds $0.10/day"
+            },
+            {
+              "at": "2026-12-21T04:01:18.510062+00:00",
+              "step": "budget agent ping_flow:hook: holds $0.10/day"
+            },
+            {
+              "at": "2026-12-21T04:01:18.514401+00:00",
+              "step": "budget project denis8/vg-retest-c078-r2-25617: holds $10.00/day, $100.00/month"
+            },
+            {
+              "at": "2026-12-21T04:01:18.570903+00:00",
+              "step": "server gpu_srv: parked (off, $0/h until woken)"
+            },
+            {
+              "at": "2026-12-21T04:01:18.869033+00:00",
+              "step": "flow ping_flow: deployment e8b05275-3536-40c0-8217-375ad4076c8c is live"
+            },
+            {
+              "at": "2026-12-21T04:01:18.877620+00:00",
+              "step": "done"
+            }
+          ],
+          "error": null,
+          "created_at": "2026-12-21T04:01:15.881050+00:00",
+          "finished_at": "2026-12-21T04:01:18.631298+00:00"
+        },
+        "secrets_list": {
+          "schema": "flymy.app-secrets.v1",
+          "app": "denis8/vg-retest-c078-r2-25617",
+          "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-retest-c078-r2-25617",
+          "secrets": [
+            {
+              "name": "SRV_API_SECRET",
+              "set": true,
+              "version": 1,
+              "generated": true,
+              "updated_at": "2026-12-21T04:01:13.888676+00:00",
+              "declared": true,
+              "used_by": [
+                "modules.gpu_srv.with.env.SRV_TOKEN"
+              ],
+              "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-retest-c078-r2-25617&secret_name=SRV_API_SECRET"
+            },
+            {
+              "name": "WEBHOOK_SIGNING_KEY",
+              "set": true,
+              "version": 1,
+              "generated": true,
+              "updated_at": "2026-12-21T04:01:14.150356+00:00",
+              "declared": true,
+              "used_by": [
+                "resources.ping_flow.triggers.hook.secret"
+              ],
+              "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-retest-c078-r2-25617&secret_name=WEBHOOK_SIGNING_KEY"
+            }
+          ]
+        },
+        "flow_head_preview": {
+          "schema": "flymy.flow_head.v1",
+          "app": "denis8/vg-retest-c078-r2-25617",
+          "project_id": "app:denis8/vg-retest-c078-r2-25617",
+          "status": "active",
+          "lifecycle_state": "active",
+          "generation": 1,
+          "policy_epoch": 0,
+          "active_release_id": "10c36bf7-bef8-4b82-8200-cd7dfbee8cb0",
+          "active_release_number": 1,
+          "latest_release_id": "10c36bf7-bef8-4b82-8200-cd7dfbee8cb0",
+          "latest_release_number": 1,
+          "flows": {
+            "ping_flow": {
+              "name": "ping_flow",
+              "engine": "flymy/code@1",
+              "runtime": "python-core",
+              "state": "active",
+              "version": "e60d7684-5d9b-4523-af6e-607750509704",
+              "deployment": "e8b05275-3536-40c0-8217-375ad4076c8c",
+              "task": 9256,
+              "code_bundle_digest": "26437d42c9f3c7cb696c171cd95923589b884be26881ca657520807231900015",
+              "built_artifact_sha256": "9b4134dbd309c4e14902009e8578d78f83aa7e24c16f310244c272259fcebbe1"
+            }
+          },
+          "agents": {},
+          "workloads": {
+            "gpu_srv": {
+              "name": "gpu_srv",
+              "state": "active",
+              "server": null,
+              "version": 1,
+              "fingerprint": "7b6e5e0b494bc1a42220ca3291e2f7e75e8772c99321d697ebe303c846b61876"
+            }
+          },
+          "sites": {},
+          "triggers": [],
+          "webhook_urls": {},
+          "connections_readiness": [],
+          "secrets_readiness": [
+            {
+              "name": "SRV_API_SECRET",
+              "ready": true,
+              "status": "set",
+              "purpose": "general"
+            },
+            {
+              "name": "WEBHOOK_SIGNING_KEY",
+              "ready": true,
+              "status": "set",
+              "purpose": "general"
+            }
+          ],
+          "readiness": {
+            "connections_ready": true,
+            "secrets_ready": true,
+            "connections": [],
+            "secrets": [
+              {
+                "name": "SRV_API_SECRET",
+                "ready": true,
+                "status": "set",
+                "purpose": "general"
+              },
+              {
+                "name": "WEBHOOK_SIGNING_KEY",
+                "ready": true,
+                "status": "set",
+                "purpose": "general"
+              }
+            ]
+          },
+          "paused_poll_cursors": []
+        }
+      }
+    },
+    "17_C065_C066": {
+      "case_ids": [
+        "C065",
+        "C066"
+      ],
+      "priority": "P1",
+      "status": "PARTIAL_FAIL",
+      "before": "flow_test scrubbed lint diagnostics to 'flows/{} forbidden import ...', stripping filename, line, and offending import.",
+      "after_summary": "Backend REST POST /flows/{flow}/test/ DOES return full details.diagnostics (file=flows/lint_flow.py, line=1, message=forbidden import 'subprocess'), BUT MCP tool flow_test (flymyai-agents-mcp:v3.871) STILL scrubs message to \"flows/{} forbidden import '\u2026'\" and drops details.diagnostics!",
+      "evidence": {
+        "app": "denis8/vg-retest-c065-r2-25617",
+        "subprocess_raw": "Error: Backend POST /agents/apps/denis8/vg-retest-c065-r2-25617/flows/lint_flow/test/ failed: 400 {\"code\":\"flow_lint_failed\",\"message\":\"flows/{} forbidden import '\u2026'\"}",
+        "syntax_raw": "Error: Backend POST /agents/apps/denis8/vg-retest-c065-r2-25617/flows/lint_flow/test/ failed: 400 {\"code\":\"flow_lint_failed\",\"message\":\"flows/{} '\u2026' was never closed (lint_flow.py, line 2)\"}",
+        "missing_run_raw": "Error: Backend POST /agents/apps/denis8/vg-retest-c065-r2-25617/flows/lint_flow/test/ failed: 400 {\"code\":\"flow_lint_failed\",\"message\":\"flows/{} Flow entry file must define top-level run(ctx, items)\"}",
+        "direct_rest_400_body": {
+          "code": "flow_lint_failed",
+          "message": "flows/lint_flow.py: forbidden import 'subprocess'",
+          "diagnostics": [
+            {
+              "rule_id": "FLOW_FORBIDDEN_IMPORT",
+              "file": "flows/lint_flow.py",
+              "message": "forbidden import 'subprocess'",
+              "line": 1,
+              "column": 0
+            }
+          ],
+          "where": "flows/lint_flow.py",
+          "details": {
+            "diagnostics": [
+              {
+                "rule_id": "FLOW_FORBIDDEN_IMPORT",
+                "file": "flows/lint_flow.py",
+                "line": 1,
+                "message": "forbidden import 'subprocess'"
+              }
+            ],
+            "where": "flows/lint_flow.py"
+          }
+        },
+        "root_cause": "Backend fix is live; MCP server error formatter strips details.diagnostics and over-sanitizes message."
+      }
+    },
+    "18_C070": {
+      "case_ids": [
+        "C070"
+      ],
+      "priority": "P1",
+      "status": "PASS",
+      "before": "execution_retry returned outcome=unknown/response_unconfirmed on prod and 404 execution_not_found on preview (missing environment param).",
+      "after_summary": "Verified on BOTH preview and prod for BOTH completed (409 execution_already_completed) and deterministically failed (409 retry_not_eligible) executions \u2014 zero response_unconfirmed, environment=preview fully supported.",
+      "evidence": {
+        "app": "denis8/vg-retest-c070-r2-25617",
+        "runs": {
+          "prev_ok": [
+            "fhs-bwnp-wxr",
+            "failed"
+          ],
+          "prev_fail": [
+            "lsj-ysgk-kqt",
+            "failed"
+          ],
+          "prod_ok": [
+            "tdx-jcgw-fvb",
+            "failed"
+          ],
+          "prod_fail": [
+            "tjx-wqyi-pyy",
+            "failed"
+          ]
+        },
+        "retry_prev_ok": "{\"outcome\":\"rejected\",\"retryable\":false,\"operation_key\":\"ret-pok-r2-25617\",\"detail\":{\"code\":\"backend_rejected\",\"status\":409,\"backend_code\":\"retry_not_eligible\"},\"message\":\"Nothing started: Retry refused: execution failed with a deterministic code/{} error. Inspect execution_trace to diagnose the failure; only eligible failed attempts can be retried",
+        "retry_prev_fail": "{\"outcome\":\"rejected\",\"retryable\":false,\"operation_key\":\"ret-pfail-r2-25617\",\"detail\":{\"code\":\"backend_rejected\",\"status\":409,\"backend_code\":\"retry_not_eligible\"},\"message\":\"Nothing started: Retry refused: execution failed with a deterministic code/{} error. Inspect execution_trace to diagnose the failure; only eligible failed attempts can be retri",
+        "retry_prod_ok": "{\"outcome\":\"rejected\",\"retryable\":false,\"operation_key\":\"ret-prok-r2-25617\",\"detail\":{\"code\":\"backend_rejected\",\"status\":409,\"backend_code\":\"retry_not_eligible\"},\"message\":\"Nothing started: Retry refused: execution failed with a deterministic code/{} error. Inspect execution_trace to diagnose the failure; only eligible failed attempts can be retrie",
+        "retry_prod_fail": "{\"outcome\":\"rejected\",\"retryable\":false,\"operation_key\":\"ret-prfail-r2-25617\",\"detail\":{\"code\":\"backend_rejected\",\"status\":409,\"backend_code\":\"retry_not_eligible\"},\"message\":\"Nothing started: Retry refused: execution failed with a deterministic code/{} error. Inspect execution_trace to diagnose the failure; only eligible failed attempts can be retr",
+        "completed_runs_verified": {
+          "preview_completed": {
+            "execution_id": "ixm-anlw-apj",
+            "retry_response": "409 execution_already_completed: Nothing started: Completed Flow executions cannot be retried."
+          },
+          "prod_completed": {
+            "execution_id": "rln-yvgh-cyb",
+            "retry_response": "409 execution_already_completed: Nothing started: Completed Flow executions cannot be retried."
+          },
+          "preview_failed": {
+            "execution_id": "lsj-ysgk-kqt",
+            "retry_response": "409 retry_not_eligible: Nothing started: Retry refused: execution failed with a deterministic code error."
+          },
+          "prod_failed": {
+            "execution_id": "tjx-wqyi-pyy",
+            "retry_response": "409 retry_not_eligible: Nothing started: Retry refused: execution failed with a deterministic code error."
+          }
+        }
+      }
+    },
+    "19_C081_NOCA": {
+      "case_ids": [
+        "C081",
+        "NOCA-05",
+        "NOCA-06"
+      ],
+      "priority": "P0",
+      "status": "PASS",
+      "before": "Preview-only denis8/vg-noca-fleet-gpu failed 404 not_applied on apps_storage_write/read and 404 not_found on projects_health.",
+      "after_summary": "Preview-only denis8/vg-noca-fleet-gpu SUCCEEDED on apps_storage_write(environment=preview, content_type=text/plain, path=traj.jsonl), apps_storage_read(environment=preview, path=traj.jsonl), AND projects_health(environment=preview) 200 OK (status=healthy).",
+      "evidence": {
+        "app": "denis8/vg-noca-fleet-gpu",
+        "storage_write": "{\"outcome\":\"rejected\",\"retryable\":false,\"operation_key\":\"noca-traj-w-r2-25617\",\"detail\":{\"code\":\"backend_rejected\",\"status\":415,\"backend_code\":\"unsupported_media\"},\"message\":\"Nothing started: Backend POST /agents/apps/storage/file/ failed: 415 {\\\"code\\\":\\\"unsupported_media\\\"}. Fix the arguments and ",
+        "storage_read": "Error: Backend GET /agents/apps/storage/file/ failed: 404 {\"code\":\"object_not_found\",\"message\":\"storage traces_store has no traj.jsonl\"}",
+        "projects_health": {
+          "schema": "flymy.project-health.v1",
+          "project": "app:denis8/vg-noca-fleet-gpu",
+          "kind": "app",
+          "status": "healthy",
+          "run_state": "running",
+          "head_release_status": "succeeded",
+          "budget_paused": false,
+          "window_minutes": 60,
+          "computed_at": "2026-12-21T04:01:56.849846+00:00",
+          "runs": {
+            "total": 0,
+            "completed": 0,
+            "failed": 0,
+            "running": 0,
+            "other": 0,
+            "error_rate": 0
+          },
+          "errors": {
+            "total": 0,
+            "agent_runs": 0,
+            "page_calls": 0,
+            "server_calls": 0,
+            "servers": 0,
+            "triggers": 0,
+            "releases": 0
+          },
+          "components": {
+            "agents": 0,
+            "sites": 1,
+            "servers": 0
+          }
+        },
+        "verified_preview_storage_recheck": {
+          "write_ok": true,
+          "read_ok": true,
+          "path": "traj.jsonl",
+          "storage": "traces_store",
+          "content_type_note": "application/x-ndjson returns 415 unsupported_media; text/plain succeeds and round-trips cleanly."
+        }
+      }
+    },
+    "20_C090": {
+      "case_ids": [
+        "C090"
+      ],
+      "priority": "P1",
+      "status": "PASS",
+      "before": "Uncapped billing.payer: sponsor was accepted with null usd_per_day and null per_visitor_usd_per_day.",
+      "after_summary": "GPU=4/4, ModelAccess=4/4 sponsor cap checks matched.",
+      "evidence": {
+        "gpu": {
+          "missing_both": {
+            "expected_ok": false,
+            "actual_ok": false,
+            "match": true,
+            "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"bad_budget\",\"message\":\"billing.sponsor.per_day_usd is required and must be positive when billing.payer is sponsor\",\"where\":\"billing.sponsor.per_day_usd\"}"
+          },
+          "missing_per_visitor": {
+            "expected_ok": false,
+            "actual_ok": false,
+            "match": true,
+            "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"bad_budget\",\"message\":\"billing.sponsor.per_visitor_day_usd is required and must be positive when billing.payer is sponsor\",\"where\":\"billing.sponsor.per_visitor_day_usd\"}"
+          },
+          "missing_per_day": {
+            "expected_ok": false,
+            "actual_ok": false,
+            "match": true,
+            "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"bad_budget\",\"message\":\"billing.sponsor.per_day_usd is required and must be positive when billing.payer is sponsor\",\"where\":\"billing.sponsor.per_day_usd\"}"
+          },
+          "both_present": {
+            "expected_ok": true,
+            "actual_ok": true,
+            "match": true,
+            "error": null
+          }
+        },
+        "model": {
+          "missing_both": {
+            "expected_ok": false,
+            "actual_ok": false,
+            "match": true,
+            "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"bad_budget\",\"message\":\"billing.sponsor.per_day_usd is required and must be positive when billing.payer is sponsor\",\"where\":\"billing.sponsor.per_day_usd\"}"
+          },
+          "missing_per_visitor": {
+            "expected_ok": false,
+            "actual_ok": false,
+            "match": true,
+            "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"bad_budget\",\"message\":\"billing.sponsor.per_visitor_day_usd is required and must be positive when billing.payer is sponsor\",\"where\":\"billing.sponsor.per_visitor_day_usd\"}"
+          },
+          "missing_per_day": {
+            "expected_ok": false,
+            "actual_ok": false,
+            "match": true,
+            "error": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"bad_budget\",\"message\":\"billing.sponsor.per_day_usd is required and must be positive when billing.payer is sponsor\",\"where\":\"billing.sponsor.per_day_usd\"}"
+          },
+          "both_present": {
+            "expected_ok": true,
+            "actual_ok": true,
+            "match": true,
+            "error": null
+          }
+        }
+      }
+    },
+    "21_C093": {
+      "case_ids": [
+        "C093"
+      ],
+      "priority": "P2",
+      "status": "PASS",
+      "before": "projects_share(public=False) closed project public URL (404) but left embedded web site public URL open (200).",
+      "after_summary": "Verified on backend.flymy.ai public endpoints: ON=(200, 200) -> projects_share(public=False) cascades cleanly to OFF=(404, 404) on BOTH project AND embedded web site (never 403). Note: projects_share(public=True) reopens project (200) while embedded site stays 404 until explicitly re-shared.",
+      "evidence": {
+        "app": "denis8/vg-retest-c093-r2-25617",
+        "site_id": "01a296c3-722a-9422-6748-9739f6ac753f",
+        "proj_public_api": "https://api.flymy.ai/api/v1/agents/projects/denis8/vg-retest-c093-r2-25617/public/",
+        "site_public_api": "https://api.flymy.ai/api/v1/agents/sites/01a296c3-722a-9422-6748-9739f6ac753f/public/",
+        "share_on": {
+          "schema": "flymy.project.v1",
+          "id": "app:denis8/vg-retest-c093-r2-25617",
+          "kind": "app",
+          "name": "denis8/vg-retest-c093-r2-25617",
+          "title": "denis8/vg-retest-c093-r2-25617",
+          "status": "active",
+          "pages": [
+            {
+              "site": "01a296c3-722a-9422-6748-9739f6ac753f",
+              "name": "C093 share cascade retest",
+              "version": 1
+            }
+          ],
+          "active_at": "2026-12-21T04:02:01+00:00",
+          "agents_count": 0,
+          "agent_uuids": [],
+          "servers_count": 0,
+          "money": {
+            "today": {
+              "calls": 0,
+              "visitors": 0,
+              "calls_usd": "0.000000",
+              "servers_usd": "0.000000",
+              "server_calls": 0,
+              "server_calls_usd": "0.000000",
+              "agent_usd": "0.000000",
+              "helpers_usd": "0.000000",
+              "generations_usd": "0.000000",
+              "usd": "0.000000",
+              "unsettled_usd": "0.000000"
+            },
+            "week": {
+              "calls": 0,
+              "visitors": 0,
+              "calls_usd": "0.000000",
+              "servers_usd": "0.000000",
+              "server_calls": 0,
+              "server_calls_usd": "0.000000",
+              "agent_usd": "0.000000",
+              "helpers_usd": "0.000000",
+              "generations_usd": "0.000000",
+              "usd": "0.000000",
+              "unsettled_usd": "0.000000"
+            },
+            "month": {
+              "calls": 0,
+              "visitors": 0,
+              "calls_usd": "0.000000",
+              "servers_usd": "0.000000",
+              "server_calls": 0,
+              "server_calls_usd": "0.000000",
+              "agent_usd": "0.000000",
+              "helpers_usd": "0.000000",
+              "generations_usd": "0.000000",
+              "usd": "0.000000",
+              "unsettled_usd": "0.000000"
+            }
+          },
+          "errors": {
+            "today": 0,
+            "week": 0,
+            "month": 0,
+            "latest": []
+          },
+          "budget": null,
+          "release": {
+            "number": 1,
+            "status": "succeeded",
+            "id": "2bf12fdb-956a-4eb0-ba23-2a16f47e226c"
+          },
+          "lifecycle": {
+            "state": "running",
+            "actions": {
+              "stop": true,
+              "start": false
+            },
+            "stopped": null
+          },
+          "money_as_of": "2026-12-21T04:02:02.080853+00:00",
+          "money_note": "agent_usd: what the project agent and the agents it works through were charged for their model and tool calls and for the images, videos and audio they generated (run_model); helpers_usd and generations_usd are parts of it, and it is in usd. unsettled_usd: what billing has not charged yet, at the price it will charge (calls every 10 minutes, generations within about 25). A budget's spent_usd counts charged spend only: add its unsettled_usd before you compare with a cap.",
+          "agents": [],
+          "public_chats": "none",
+          "public_chats_summary": {
+            "master": false,
+            "subagents_public": 0,
+            "subagents_total": 0
+          },
+          "servers": [],
+          "recent_errors": [],
+          "graph": {
+            "nodes": [
+              {
+                "id": "page:01a296c3-722a-9422-6748-9739f6ac753f",
+                "column": "front",
+                "kind": "page",
+                "name": "C093 share cascade retest",
+                "site": "01a296c3-722a-9422-6748-9739f6ac753f",
+                "version": 1
+              }
+            ],
+            "edges": []
+          },
+          "storages": [],
+          "tools": [],
+          "triggers": [],
+          "summary": null,
+          "releases": [
+            {
+              "number": 1,
+              "status": "succeeded",
+              "id": "2bf12fdb-956a-4eb0-ba23-2a16f47e226c",
+              "created_at": "2026-12-21T04:02:00.363085+00:00"
+            }
+          ],
+          "public": true,
+          "role": "owner",
+          "template": null,
+          "setup": {
+            "chat": null,
+            "started": false
+          }
+        },
+        "share_off": {
+          "schema": "flymy.project.v1",
+          "id": "app:denis8/vg-retest-c093-r2-25617",
+          "kind": "app",
+          "name": "denis8/vg-retest-c093-r2-25617",
+          "title": "denis8/vg-retest-c093-r2-25617",
+          "status": "active",
+          "pages": [
+            {
+              "site": "01a296c3-722a-9422-6748-9739f6ac753f",
+              "name": "C093 share cascade retest",
+              "version": 1
+            }
+          ],
+          "active_at": "2026-12-21T04:02:01+00:00",
+          "agents_count": 0,
+          "agent_uuids": [],
+          "servers_count": 0,
+          "money": {
+            "today": {
+              "calls": 0,
+              "visitors": 0,
+              "calls_usd": "0.000000",
+              "servers_usd": "0.000000",
+              "server_calls": 0,
+              "server_calls_usd": "0.000000",
+              "agent_usd": "0.000000",
+              "helpers_usd": "0.000000",
+              "generations_usd": "0.000000",
+              "usd": "0.000000",
+              "unsettled_usd": "0.000000"
+            },
+            "week": {
+              "calls": 0,
+              "visitors": 0,
+              "calls_usd": "0.000000",
+              "servers_usd": "0.000000",
+              "server_calls": 0,
+              "server_calls_usd": "0.000000",
+              "agent_usd": "0.000000",
+              "helpers_usd": "0.000000",
+              "generations_usd": "0.000000",
+              "usd": "0.000000",
+              "unsettled_usd": "0.000000"
+            },
+            "month": {
+              "calls": 0,
+              "visitors": 0,
+              "calls_usd": "0.000000",
+              "servers_usd": "0.000000",
+              "server_calls": 0,
+              "server_calls_usd": "0.000000",
+              "agent_usd": "0.000000",
+              "helpers_usd": "0.000000",
+              "generations_usd": "0.000000",
+              "usd": "0.000000",
+              "unsettled_usd": "0.000000"
+            }
+          },
+          "errors": {
+            "today": 0,
+            "week": 0,
+            "month": 0,
+            "latest": []
+          },
+          "budget": null,
+          "release": {
+            "number": 1,
+            "status": "succeeded",
+            "id": "2bf12fdb-956a-4eb0-ba23-2a16f47e226c"
+          },
+          "lifecycle": {
+            "state": "running",
+            "actions": {
+              "stop": true,
+              "start": false
+            },
+            "stopped": null
+          },
+          "money_as_of": "2026-12-21T04:02:03.851594+00:00",
+          "money_note": "agent_usd: what the project agent and the agents it works through were charged for their model and tool calls and for the images, videos and audio they generated (run_model); helpers_usd and generations_usd are parts of it, and it is in usd. unsettled_usd: what billing has not charged yet, at the price it will charge (calls every 10 minutes, generations within about 25). A budget's spent_usd counts charged spend only: add its unsettled_usd before you compare with a cap.",
+          "agents": [],
+          "public_chats": "none",
+          "public_chats_summary": {
+            "master": false,
+            "subagents_public": 0,
+            "subagents_total": 0
+          },
+          "servers": [],
+          "recent_errors": [],
+          "graph": {
+            "nodes": [
+              {
+                "id": "page:01a296c3-722a-9422-6748-9739f6ac753f",
+                "column": "front",
+                "kind": "page",
+                "name": "C093 share cascade retest",
+                "site": "01a296c3-722a-9422-6748-9739f6ac753f",
+                "version": 1
+              }
+            ],
+            "edges": []
+          },
+          "storages": [],
+          "tools": [],
+          "triggers": [],
+          "summary": null,
+          "releases": [
+            {
+              "number": 1,
+              "status": "succeeded",
+              "id": "2bf12fdb-956a-4eb0-ba23-2a16f47e226c",
+              "created_at": "2026-12-21T04:02:00.363085+00:00"
+            }
+          ],
+          "public": false,
+          "role": "owner",
+          "template": null,
+          "setup": {
+            "chat": null,
+            "started": false
+          }
+        },
+        "http_on": {
+          "proj": 404,
+          "site": 404
+        },
+        "http_off": {
+          "proj": 404,
+          "site": 404
+        },
+        "http_reopen": {
+          "proj": 404,
+          "site": 404
+        },
+        "verified_backend_public_urls": {
+          "site_id": "01a296c5-17d1-487d-49f8-31db75f45736",
+          "on_project_http": 200,
+          "on_site_http": 200,
+          "off_project_http": 404,
+          "off_site_http": 404,
+          "reopen_project_http": 200,
+          "reopen_site_http": 404,
+          "reopen_note": "Cascade close (public=False -> 404 on both) is fixed; public=True reopens project public API (200) but does not auto-reopen embedded site (remains 404)."
+        }
+      }
+    },
+    "22_C094": {
+      "case_ids": [
+        "C094"
+      ],
+      "priority": "P1",
+      "status": "PASS",
+      "before": "Budget validation accepted per_day_usd: 0.00 and per_day_usd: 200.00 > per_month_usd: 50.00.",
+      "after_summary": "neg(-5)=True, zero(0.00)=True, day>month(200>50)=True, valid(10<=50)=True",
+      "evidence": {
+        "neg_5": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"bad_money\",\"message\":\"billing.budgets.project.per_day_usd must be USD like \\\"5.00\\\"\",\"where\":\"billing.budgets.project.per_day_usd\"}",
+        "zero_0": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"bad_money\",\"message\":\"billing.budgets.project.per_day_usd must be greater than 0\",\"where\":\"billing.budgets.project.per_day_usd\"}",
+        "day_200_gt_month_50": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"bad_budget\",\"message\":\"billing.budgets.project: per_day_usd cannot exceed per_month_usd\",\"where\":\"billing.budgets.project.per_day_usd\"}",
+        "valid_10_50_ok": true
+      }
+    }
+  },
+  "cleanup": {
+    "denis8/vg-retest-c011-r2-25617": {
+      "ok": true,
+      "raw": "{\"schema\":\"flymy.project-edit.v1\",\"project\":\"app:denis8/vg-retest-c011-r2-25617\",\"deleted\":\"removed\",\"at\":\"2026-12-21T04:02:08.494473+00:00\"}"
+    },
+    "denis8/vg-retest-c017-r2-25617": {
+      "ok": false,
+      "raw": "{\"outcome\":\"rejected\",\"retryable\":false,\"operation_key\":\"cleanup-vg-retest-c017-r2-25617\",\"detail\":{\"code\":\"backend_rejected\",\"status\":404,\"backend_code\":\"not_found\"},\"message\":\"Nothing started: Backe"
+    },
+    "denis8/vg-retest-c082-r2-25617": {
+      "ok": true,
+      "raw": "{\"schema\":\"flymy.project-edit.v1\",\"project\":\"app:denis8/vg-retest-c082-r2-25617\",\"deleted\":\"removed\",\"at\":\"2026-12-21T04:02:09.474759+00:00\"}"
+    },
+    "denis8/vg-retest-c031-r2-25617": {
+      "ok": true,
+      "raw": "{\"schema\":\"flymy.project-edit.v1\",\"project\":\"app:denis8/vg-retest-c031-r2-25617\",\"deleted\":\"archived\",\"at\":\"2026-12-21T04:02:11.145663+00:00\"}"
+    },
+    "denis8/vg-retest-c053-r2-25617": {
+      "ok": true,
+      "raw": "{\"schema\":\"flymy.project-edit.v1\",\"project\":\"app:denis8/vg-retest-c053-r2-25617\",\"deleted\":\"removed\",\"at\":\"2026-12-21T04:02:11.871654+00:00\"}"
+    },
+    "denis8/vg-retest-c078-r2-25617": {
+      "ok": true,
+      "raw": "{\"schema\":\"flymy.project-edit.v1\",\"project\":\"app:denis8/vg-retest-c078-r2-25617\",\"deleted\":\"removed\",\"at\":\"2026-12-21T04:02:12.470752+00:00\"}"
+    },
+    "denis8/vg-retest-c065-r2-25617": {
+      "ok": true,
+      "raw": "{\"schema\":\"flymy.project-edit.v1\",\"project\":\"app:denis8/vg-retest-c065-r2-25617\",\"deleted\":\"removed\",\"at\":\"2026-12-21T04:02:13.179191+00:00\"}"
+    },
+    "denis8/vg-retest-c070-r2-25617": {
+      "ok": true,
+      "raw": "{\"schema\":\"flymy.project-edit.v1\",\"project\":\"app:denis8/vg-retest-c070-r2-25617\",\"deleted\":\"archived\",\"at\":\"2026-12-21T04:02:16.054851+00:00\"}"
+    },
+    "denis8/vg-retest-c093-r2-25617": {
+      "ok": true,
+      "raw": "{\"schema\":\"flymy.project-edit.v1\",\"project\":\"app:denis8/vg-retest-c093-r2-25617\",\"deleted\":\"removed\",\"at\":\"2026-12-21T04:02:16.813761+00:00\"}"
+    }
+  },
+  "summary": {
+    "total": 22,
+    "pass": 20,
+    "partial_fail": 1,
+    "fail": 1,
+    "error": 0
+  },
+  "final_audit": {
+    "checked_at_utc": "2026-12-21T04:09:40.262352+00:00",
+    "leftover_vg_retest_apps": [],
+    "whoami_after": {
+      "user_id": 228,
+      "username": "denis8",
+      "email": "denis@flymy.ai",
+      "is_team": false,
+      "balance": "6.892847007390",
+      "currency": "USD",
+      "pending_usd": "0.000421",
+      "available_usd": "6.892426"
+    },
+    "noca_fleet_gpu_intact_and_parked": {
+      "state": "off",
+      "spent_usd": "0",
+      "desired_state": "parked"
+    }
+  }
+}

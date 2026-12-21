@@ -1,0 +1,187 @@
+apiVersion: flymy.ai/v1alpha1
+kind: App
+metadata:
+  name: denis8/vg-r2-rag-fullstack
+  title: "RAG Full-Stack AI SaaS (Round 2 Flagship)"
+  description: "7-primitive full-stack AI SaaS combining site-bridge, Vision VLM, TypeSafe Jev typed_decision, private KV storage, files Storage, Python Flow with HMAC webhook, managed secrets, and parked RTX 4090 GPU server ($0/h)."
+  version: "1.0.0"
+  labels:
+    gauntlet: vercel-100-round2
+    tier: flagship
+runtime:
+  compatibility_date: "2026-09-27"
+access:
+  visibility: public
+billing:
+  payer: sponsor
+  sponsor:
+    per_day_usd: "1.00"
+    per_visitor_day_usd: "0.20"
+    then: stop
+  budgets:
+    project:
+      per_day_usd: "10.00"
+      per_month_usd: "50.00"
+secrets:
+  RAG_WEBHOOK_SECRET:
+    description: "HMAC-SHA256 verifier secret for RAG document ingestion webhook"
+    purpose: webhook_verifier
+    required: true
+  RAG_SIGNING_TOKEN:
+    description: "Internal request signing token for audit continuity"
+    purpose: general
+    required: false
+resources:
+  vision_vlm:
+    kind: ModelAccess
+    model: gemini-3.8-flash
+    capabilities:
+      - vision
+  triage_jev:
+    kind: ModelAccess
+    model: typesafe/jev-1.13
+    capabilities:
+      - typed_decision
+  corpus_files:
+    kind: Storage
+    type: files
+    scope: app
+    retention: 30d
+  rag_indexer:
+    kind: Flow
+    engine: flymy/code@1
+    runtime: python-core
+    entry: flows/rag_indexer.py
+    input_schema:
+      type: object
+      properties:
+        corpus_id:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              doc_id:
+                type: string
+              title:
+                type: string
+              body:
+                type: string
+              tags:
+                type: array
+                items:
+                  type: string
+    output_schema:
+      type: object
+      properties:
+        pipeline:
+          type: string
+        doc_count:
+          type: integer
+        chunk_count:
+          type: integer
+        digest_sha256:
+          type: string
+    http:
+      allow_hosts:
+        - api.github.com
+      allow_public_urls: false
+      max_redirects: 2
+      timeout_seconds: 10
+      max_response_bytes: 524288
+    limits:
+      compute_seconds: 30
+      wall_seconds: 60
+      max_output_bytes: 65536
+      max_concurrency: 4
+    budget:
+      per_run_usd: "0.05"
+      per_day_usd: "0.50"
+      on_exhausted: stop
+    triggers:
+      ingest_hook:
+        type: webhook
+        auth: hmac
+        secret: "${secrets.RAG_WEBHOOK_SECRET}"
+        respond: async
+        rate_limit:
+          per_minute: 20
+          per: ip
+          max_total_per_hour: 200
+        budget:
+          per_run_usd: "0.05"
+          per_day_usd: "0.50"
+modules:
+  session_kv:
+    use: flymy/private-storage@^1
+    with:
+      scope: app
+      retention: 30d
+  gpu_srv:
+    use: flymy/rented-server@^1
+    with:
+      type: model_server
+      stack: flymy/stack-vllm@1
+      args: [--model, Qwen/Qwen2.5-VL-7B-Instruct]
+      port: 8000
+      access: private
+      gpu:
+        class: rtx-4090
+        count: 1
+      placement:
+        backend: broker
+      power:
+        policy: manual
+      ttl: 30m
+      idle_stop: 15m
+      max_usd_per_hour: "2.00"
+      budget:
+        per_day_usd: "10.00"
+  web:
+    use: flymy/site-bridge@^1
+    with:
+      path: site
+      settings:
+        app_name: "RAG Full-Stack AI SaaS"
+        release_marker: "RAG-V1"
+        gpu_mode: "parked-manual"
+      calls:
+        inspect_doc:
+          target: ${resources.vision_vlm}
+          max_request_kb: 2048
+          rate_limit:
+            per_minute: 20
+            per: viewer
+          input:
+            inputs:
+              - image_data_url
+              - prompt
+            thinking_level: low
+            max_output_tokens: 256
+            system: "Extract structured document metadata and key findings concisely."
+        triage_query:
+          target: ${resources.triage_jev}
+          rate_limit:
+            per_minute: 20
+            per: viewer
+          input:
+            questions:
+              route:
+                type: choice
+                instructions: "Pick the best retrieval path for this user question."
+                criteria:
+                  kv_cache: "Direct factual lookup from indexed snippets"
+                  vector_rag: "Multi-document semantic synthesis"
+                  gpu_rerank: "Deep long-context reasoning requiring dedicated GPU model"
+              requires_citation:
+                type: noul
+                instructions: "Does the answer require inline source citations?"
+        gpu_chat:
+          target: ${modules.gpu_srv.outputs.server}
+          path: /v1/chat/completions
+          max_request_kb: 64
+          rate_limit:
+            per_minute: 10
+            per: viewer
+          payer: visitor

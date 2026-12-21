@@ -1,0 +1,1031 @@
+{
+  "suite": "vercel_100_gauntlet_round2_perf_stability",
+  "verifier": "Shard C",
+  "executed_at_utc": "2026-12-21T03:52:10.033894+00:00",
+  "finished_at_utc": "2026-12-21T03:55:18.772718+00:00",
+  "gpu_spend_usd": "0.00",
+  "benchmark_1_static_spa_edge": {
+    "benchmark": "benchmark_1_static_spa_edge",
+    "concurrency": 20,
+    "total_requests": 100,
+    "succeeded": 100,
+    "failed": 0,
+    "error_rate_pct": 0.0,
+    "http_status_distribution": {
+      "200": 100
+    },
+    "wall_seconds": 1.711,
+    "rps": 58.44,
+    "latency": {
+      "min_ms": 233.45,
+      "p50_ms": 292.3,
+      "mean_ms": 320.46,
+      "p95_ms": 444.65,
+      "p99_ms": 551.12,
+      "max_ms": 607.29
+    },
+    "by_target": {
+      "s1_root": {
+        "n": 25,
+        "succeeded": 25,
+        "failed": 0,
+        "min_ms": 244.85,
+        "p50_ms": 310.57,
+        "mean_ms": 325.27,
+        "p95_ms": 420.0,
+        "p99_ms": 507.83,
+        "max_ms": 533.6
+      },
+      "s1_deep_spa": {
+        "n": 25,
+        "succeeded": 25,
+        "failed": 0,
+        "min_ms": 241.11,
+        "p50_ms": 316.64,
+        "mean_ms": 333.63,
+        "p95_ms": 442.38,
+        "p99_ms": 448.99,
+        "max_ms": 450.45
+      },
+      "s1_asset_js": {
+        "n": 25,
+        "succeeded": 25,
+        "failed": 0,
+        "min_ms": 243.68,
+        "p50_ms": 278.38,
+        "mean_ms": 301.07,
+        "p95_ms": 402.76,
+        "p99_ms": 410.24,
+        "max_ms": 411.57
+      },
+      "s5_root": {
+        "n": 25,
+        "succeeded": 25,
+        "failed": 0,
+        "min_ms": 233.45,
+        "p50_ms": 278.99,
+        "mean_ms": 321.87,
+        "p95_ms": 545.74,
+        "p99_ms": 593.67,
+        "max_ms": 607.29
+      }
+    },
+    "resolved_sites": {
+      "vg_s1_spa_flagship": {
+        "site_id": "01a29607-8a14-b71e-b662-e8d6486ba3cd",
+        "canonical_url": "https://app.flymy.ai/sites/01a29607-8a14-b71e-b662-e8d6486ba3cd",
+        "live_version": 4
+      },
+      "vg_s5_versioned_flagship": {
+        "site_id": "01a29606-d5de-e9b1-2951-8976677d024a",
+        "canonical_url": "https://app.flymy.ai/sites/01a29606-d5de-e9b1-2951-8976677d024a",
+        "live_version": 5
+      }
+    },
+    "canonical_url_checks": {
+      "s1_canonical": {
+        "url": "https://app.flymy.ai/sites/01a29607-8a14-b71e-b662-e8d6486ba3cd",
+        "status": 200,
+        "latency_ms": 223.82,
+        "bytes": 5170
+      },
+      "s5_canonical": {
+        "url": "https://app.flymy.ai/sites/01a29606-d5de-e9b1-2951-8976677d024a",
+        "status": 200,
+        "latency_ms": 202.02,
+        "bytes": 5170
+      }
+    },
+    "errors_sample": []
+  },
+  "benchmark_2_public_rest_api": {
+    "benchmark": "benchmark_2_public_rest_api",
+    "concurrency": 20,
+    "total_requests": 100,
+    "succeeded": 100,
+    "failed": 0,
+    "error_rate_pct": 0.0,
+    "http_status_distribution": {
+      "200": 100
+    },
+    "wall_seconds": 1.561,
+    "rps": 64.05,
+    "latency": {
+      "min_ms": 210.18,
+      "p50_ms": 268.42,
+      "mean_ms": 288.06,
+      "p95_ms": 447.98,
+      "p99_ms": 532.17,
+      "max_ms": 577.48
+    },
+    "by_endpoint": {
+      "logs": {
+        "n": 25,
+        "succeeded": 25,
+        "failed": 0,
+        "min_ms": 232.57,
+        "p50_ms": 260.21,
+        "mean_ms": 271.06,
+        "p95_ms": 335.85,
+        "p99_ms": 368.06,
+        "max_ms": 377.07
+      },
+      "traces": {
+        "n": 25,
+        "succeeded": 25,
+        "failed": 0,
+        "min_ms": 210.18,
+        "p50_ms": 250.32,
+        "mean_ms": 285.86,
+        "p95_ms": 446.97,
+        "p99_ms": 451.63,
+        "max_ms": 452.86
+      },
+      "health": {
+        "n": 25,
+        "succeeded": 25,
+        "failed": 0,
+        "min_ms": 241.66,
+        "p50_ms": 290.24,
+        "mean_ms": 316.79,
+        "p95_ms": 518.37,
+        "p99_ms": 566.5,
+        "max_ms": 577.48
+      },
+      "resource_gpu_srv": {
+        "n": 25,
+        "succeeded": 25,
+        "failed": 0,
+        "min_ms": 224.31,
+        "p50_ms": 253.36,
+        "mean_ms": 278.53,
+        "p95_ms": 410.72,
+        "p99_ms": 487.37,
+        "max_ms": 507.41
+      }
+    },
+    "errors_sample": []
+  },
+  "benchmark_3_mcp_gateway_mixed_load": {
+    "benchmark": "benchmark_3_mcp_gateway_mixed_load",
+    "concurrency": 16,
+    "sessions_initialized": 16,
+    "session_init_latency": {
+      "min_ms": 234.72,
+      "p50_ms": 284.9,
+      "mean_ms": 285.45,
+      "p95_ms": 338.06,
+      "p99_ms": 343.04,
+      "max_ms": 344.28
+    },
+    "total_requests": 80,
+    "succeeded": 80,
+    "failed": 0,
+    "error_rate_pct": 0.0,
+    "http_status_distribution": {
+      "200": 80
+    },
+    "wall_seconds": 3.012,
+    "rps": 26.56,
+    "latency": {
+      "min_ms": 241.46,
+      "p50_ms": 444.14,
+      "mean_ms": 514.17,
+      "p95_ms": 1020.31,
+      "p99_ms": 1321.83,
+      "max_ms": 1324.31
+    },
+    "by_tool": {
+      "apps_catalog": {
+        "n": 9,
+        "succeeded": 9,
+        "failed": 0,
+        "min_ms": 620.67,
+        "p50_ms": 800.13,
+        "mean_ms": 894.31,
+        "p95_ms": 1257.1,
+        "p99_ms": 1308.36,
+        "max_ms": 1321.17
+      },
+      "compute_catalog": {
+        "n": 9,
+        "succeeded": 9,
+        "failed": 0,
+        "min_ms": 280.4,
+        "p50_ms": 341.48,
+        "mean_ms": 406.6,
+        "p95_ms": 660.26,
+        "p99_ms": 678.88,
+        "max_ms": 683.53
+      },
+      "apps_plan": {
+        "n": 9,
+        "succeeded": 9,
+        "failed": 0,
+        "min_ms": 495.04,
+        "p50_ms": 621.92,
+        "mean_ms": 711.21,
+        "p95_ms": 1170.67,
+        "p99_ms": 1293.58,
+        "max_ms": 1324.31
+      },
+      "projects_get": {
+        "n": 9,
+        "succeeded": 9,
+        "failed": 0,
+        "min_ms": 454.85,
+        "p50_ms": 661.99,
+        "mean_ms": 703.03,
+        "p95_ms": 1019.13,
+        "p99_ms": 1029.76,
+        "max_ms": 1032.42
+      },
+      "projects_health": {
+        "n": 9,
+        "succeeded": 9,
+        "failed": 0,
+        "min_ms": 256.39,
+        "p50_ms": 384.69,
+        "mean_ms": 443.6,
+        "p95_ms": 700.89,
+        "p99_ms": 748.9,
+        "max_ms": 760.9
+      },
+      "projects_logs": {
+        "n": 9,
+        "succeeded": 9,
+        "failed": 0,
+        "min_ms": 241.46,
+        "p50_ms": 324.13,
+        "mean_ms": 331.67,
+        "p95_ms": 528.7,
+        "p99_ms": 597.28,
+        "max_ms": 614.42
+      },
+      "projects_traces": {
+        "n": 9,
+        "succeeded": 9,
+        "failed": 0,
+        "min_ms": 256.02,
+        "p50_ms": 379.6,
+        "mean_ms": 399.48,
+        "p95_ms": 589.73,
+        "p99_ms": 596.15,
+        "max_ms": 597.75
+      },
+      "apps_storage_list": {
+        "n": 9,
+        "succeeded": 9,
+        "failed": 0,
+        "min_ms": 257.39,
+        "p50_ms": 363.77,
+        "mean_ms": 378.41,
+        "p95_ms": 580.1,
+        "p99_ms": 584.36,
+        "max_ms": 585.42
+      },
+      "apps_secrets_list": {
+        "n": 8,
+        "succeeded": 8,
+        "failed": 0,
+        "min_ms": 249.56,
+        "p50_ms": 314.61,
+        "mean_ms": 339.8,
+        "p95_ms": 499.12,
+        "p99_ms": 559.53,
+        "max_ms": 574.63
+      }
+    },
+    "errors_sample": []
+  },
+  "benchmark_4_zero_downtime_promote_rollback": {
+    "benchmark": "benchmark_4_zero_downtime_promote_rollback",
+    "project_id": "app:denis8/vg-s5-versioned-flagship",
+    "site_id": "01a29606-d5de-e9b1-2951-8976677d024a",
+    "read_path": "POST /api/v1/agents/sites/{site_id}/view/ -> GET <signed_live_view_url>",
+    "concurrency": 5,
+    "total_reads": 100,
+    "succeeded_reads": 100,
+    "failed_reads": 0,
+    "error_rate_pct": 0.0,
+    "http_5xx": 0,
+    "http_4xx": 0,
+    "timeouts": 0,
+    "torn_or_corrupted_html": 0,
+    "marker_counts": {
+      "V1-ALPHA": 61,
+      "V2-BETA": 39
+    },
+    "reader_latency": {
+      "min_ms": 449.61,
+      "p50_ms": 490.83,
+      "mean_ms": 496.9,
+      "p95_ms": 561.07,
+      "p99_ms": 629.23,
+      "max_ms": 641.08
+    },
+    "phases": {
+      "before_promote": {
+        "count": 16,
+        "ok": 16,
+        "markers": {
+          "V1-ALPHA": 16
+        }
+      },
+      "during_promote": {
+        "count": 14,
+        "ok": 14,
+        "markers": {
+          "V1-ALPHA": 14
+        }
+      },
+      "between_promote_and_rollback": {
+        "count": 25,
+        "ok": 25,
+        "markers": {
+          "V1-ALPHA": 1,
+          "V2-BETA": 24
+        }
+      },
+      "during_rollback": {
+        "count": 15,
+        "ok": 15,
+        "markers": {
+          "V2-BETA": 15
+        }
+      },
+      "after_rollback": {
+        "count": 30,
+        "ok": 30,
+        "markers": {
+          "V1-ALPHA": 30
+        }
+      }
+    },
+    "cutover_1_promote": {
+      "from_version": 7,
+      "to_version": 8,
+      "from_marker": "V1-ALPHA",
+      "to_marker": "V2-BETA",
+      "activation_kind": "promote",
+      "plan_ms": 645.42,
+      "apply_api_ms": 1986.26,
+      "observed_transition_ms": 2357.98,
+      "immediate_post_check_http": 200,
+      "immediate_post_check_marker": "V2-BETA",
+      "immediate_post_check_site_version": 8
+    },
+    "cutover_2_rollback": {
+      "from_version": 8,
+      "to_version": 7,
+      "from_marker": "V2-BETA",
+      "to_marker": "V1-ALPHA",
+      "activation_kind": "rollback",
+      "plan_ms": 719.05,
+      "apply_api_ms": 2170.7,
+      "observed_transition_ms": 2426.81,
+      "immediate_post_check_http": 200,
+      "immediate_post_check_marker": "V1-ALPHA",
+      "immediate_post_check_site_version": 9
+    },
+    "integrity_checks": {
+      "canonical_url": "https://app.flymy.ai/sites/01a29606-d5de-e9b1-2951-8976677d024a",
+      "canonical_url_unchanged": true,
+      "storage_intact": true,
+      "storage_object_path": "markers/release-continuity.json",
+      "secrets_intact": true,
+      "secrets_set_names": [
+        "FLAGSHIP_SIGNING_KEY",
+        "GAUNTLET_AUDIT_SECRET"
+      ],
+      "gpu_state_after": "off",
+      "gpu_spent_usd": "0"
+    },
+    "unauthenticated_public_endpoint_rate_limit_finding": {
+      "endpoint": "/api/v1/agents/sites/01a29606-d5de-e9b1-2951-8976677d024a/public/",
+      "observed_limit": "60 requests/minute per source IP (HTTP 429 rate_limited, Retry-After: 60)",
+      "run1_ok_before_429": 56,
+      "run1_429_count": 44,
+      "run1_5xx_count": 0,
+      "run1_torn_count": 0,
+      "note": "Intentional SHARING.md anti-enumeration IP throttle on /sites/{id}/public/; rendered static host /sites/v/<token> and authenticated /sites/{id}/view/ have 0 429s under 100-request burst."
+    },
+    "errors_sample": []
+  },
+  "benchmark_5_stability_and_zero_gpu": {
+    "benchmark": "benchmark_5_stability_and_zero_gpu",
+    "cluster_namespaces": {
+      "backend": {
+        "running_pods": 30,
+        "all_ready": true,
+        "total_restarts": 0,
+        "oom_killed_pods": 0,
+        "distinct_images": [
+          "docker.io/library/nginx:latest",
+          "sha256:7ae05f6dd9045484789377bb2946f049a3bccba7560a38d8575df39babdc969c",
+          "us-central1-docker.pkg.dev/fma-project-main/docker/backend-github-mcp-server:v3.10733",
+          "us-central1-docker.pkg.dev/fma-project-main/docker/backend-slack-mcp-server:v3.10733",
+          "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+        ],
+        "pods": [
+          {
+            "name": "backend-569fb64fdb-j5qjg",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "docker.io/library/nginx:latest",
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-569fb64fdb-lbwwh",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "docker.io/library/nginx:latest",
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-569fb64fdb-q2f7k",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "docker.io/library/nginx:latest",
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-callplane-ledger-0",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-callplane-ledger-1",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-callplane-ledger-2",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-callplane-ledger-3",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-callplane-ledger-4",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-callplane-ledger-5",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-callplane-ledger-6",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-callplane-ledger-7",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-celery-agents-578f964555-z6dsz",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-celery-beat-fbb48b7c5-hgwdx",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-celery-channel-events-54fddd9464-2lx86",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-celery-high-845fbd545f-q67mq",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-celery-normal-665f4b4c96-6vv79",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-flow-runtime-proxy-75d9f96fff-4mbzn",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-flow-runtime-proxy-75d9f96fff-dww4z",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-github-mcp-server-979bffb59-msggk",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend-github-mcp-server:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-hooks-86c5b7c558-bfkh9",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-hooks-86c5b7c558-c6n6b",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-llm-dispatcher-66df9546db-jzvkx",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-ops-7cdc59f59d-sn68n",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-pgbouncer-web-7d47fdb66b-4524v",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "sha256:7ae05f6dd9045484789377bb2946f049a3bccba7560a38d8575df39babdc969c"
+            ]
+          },
+          {
+            "name": "backend-pgbouncer-web-7d47fdb66b-twj2r",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "sha256:7ae05f6dd9045484789377bb2946f049a3bccba7560a38d8575df39babdc969c"
+            ]
+          },
+          {
+            "name": "backend-proxy-runtime-8f97b766-8smn5",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-proxy-runtime-8f97b766-xpsb4",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "backend-slack-mcp-server-bf64875f9-xgfsv",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend-slack-mcp-server:v3.10733"
+            ]
+          },
+          {
+            "name": "rpc-gw-consumer-6c58b7dc5f-b5gpw",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          },
+          {
+            "name": "rpc-hw-consumer-664bf58b9d-nhhw8",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/backend:v3.10733"
+            ]
+          }
+        ]
+      },
+      "flymyai-agents-mcp": {
+        "running_pods": 1,
+        "all_ready": true,
+        "total_restarts": 0,
+        "oom_killed_pods": 0,
+        "distinct_images": [
+          "us-central1-docker.pkg.dev/fma-project-main/docker/flymyai-agents-mcp:v3.871"
+        ],
+        "pods": [
+          {
+            "name": "flymyai-agents-mcp-5bb668df97-pwl54",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/flymyai-agents-mcp:v3.871"
+            ]
+          }
+        ]
+      },
+      "web": {
+        "running_pods": 2,
+        "all_ready": true,
+        "total_restarts": 0,
+        "oom_killed_pods": 0,
+        "distinct_images": [
+          "us-central1-docker.pkg.dev/fma-project-main/docker/frontend:v3.2835"
+        ],
+        "pods": [
+          {
+            "name": "frontend-64df8d968-62p6f",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/frontend:v3.2835"
+            ]
+          },
+          {
+            "name": "frontend-64df8d968-th4gs",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "us-central1-docker.pkg.dev/fma-project-main/docker/frontend:v3.2835"
+            ]
+          }
+        ]
+      },
+      "compute-broker": {
+        "running_pods": 2,
+        "all_ready": true,
+        "total_restarts": 0,
+        "oom_killed_pods": 0,
+        "distinct_images": [
+          "sha256:272b724b3a5570c8726031484981fa6f2e4ff73a17ea5462491fccf0bc3f5b4b"
+        ],
+        "pods": [
+          {
+            "name": "compute-broker-556cfb97b-mf4ll",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "sha256:272b724b3a5570c8726031484981fa6f2e4ff73a17ea5462491fccf0bc3f5b4b"
+            ]
+          },
+          {
+            "name": "compute-broker-556cfb97b-xztfq",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "oom_killed": false,
+            "images": [
+              "sha256:272b724b3a5570c8726031484981fa6f2e4ff73a17ea5462491fccf0bc3f5b4b"
+            ]
+          }
+        ]
+      }
+    },
+    "compute_broker_deploy_metadata": "{\"deployment.kubernetes.io/revision\":\"103\",\"meta.helm.sh/release-name\":\"compute-broker\",\"meta.helm.sh/release-namespace\":\"compute-broker\"} {\"app.kubernetes.io/managed-by\":\"Helm\",\"helm.toolkit.fluxcd.io/name\":\"compute-broker\",\"helm.toolkit.fluxcd.io/namespace\":\"compute-broker\"} us-central1-docker.pkg.dev/fma-project-main/docker/compute-broker@sha256:39859174bda2b1e3e0900d2a035433cf7531bf32edaea56f3606c94028790a09",
+    "verified_versions": {
+      "backend": "v3.10733",
+      "flymyai_agents_mcp": "v3.871",
+      "frontend_web": "v3.2835 (newer than expected v3.2833)",
+      "compute_broker": "sha256:39859174bda2b1e3e0900d2a035433cf7531bf32edaea56f3606c94028790a09"
+    },
+    "total_restarts_across_all_4_namespaces": 0,
+    "total_oom_killed_across_all_4_namespaces": 0,
+    "all_running_pods_ready": true,
+    "uptime_probe": {
+      "script": "/Users/denti/Projects/FlyMyAI/backend-slow-res-w01-20261219/ops/uptime-monitor/probe.mjs",
+      "total_checks": 31,
+      "passed": 31,
+      "all_31_ok": true,
+      "latency_min_ms": 195,
+      "latency_max_ms": 358,
+      "checks": [
+        {
+          "name": "landing-home",
+          "status": 200,
+          "latency_ms": 358,
+          "ok": true
+        },
+        {
+          "name": "docs-intro",
+          "status": 200,
+          "latency_ms": 217,
+          "ok": true
+        },
+        {
+          "name": "docs-skill",
+          "status": 200,
+          "latency_ms": 195,
+          "ok": true
+        },
+        {
+          "name": "app-home",
+          "status": 200,
+          "latency_ms": 232,
+          "ok": true
+        },
+        {
+          "name": "mcp-endpoint",
+          "status": 401,
+          "latency_ms": 233,
+          "ok": true
+        },
+        {
+          "name": "backend-health",
+          "status": 200,
+          "latency_ms": 241,
+          "ok": true
+        },
+        {
+          "name": "analytics-relay",
+          "status": 200,
+          "latency_ms": 231,
+          "ok": true
+        },
+        {
+          "name": "landing-mcp-page",
+          "status": 200,
+          "latency_ms": 330,
+          "ok": true
+        },
+        {
+          "name": "landing-pricing",
+          "status": 200,
+          "latency_ms": 283,
+          "ok": true
+        },
+        {
+          "name": "landing-llms",
+          "status": 200,
+          "latency_ms": 338,
+          "ok": true
+        },
+        {
+          "name": "landing-skill",
+          "status": 200,
+          "latency_ms": 343,
+          "ok": true
+        },
+        {
+          "name": "landing-changelog-json",
+          "status": 200,
+          "latency_ms": 341,
+          "ok": true
+        },
+        {
+          "name": "landing-sitemap",
+          "status": 200,
+          "latency_ms": 333,
+          "ok": true
+        },
+        {
+          "name": "app-signup",
+          "status": 200,
+          "latency_ms": 282,
+          "ok": true
+        },
+        {
+          "name": "app-site-page",
+          "status": 200,
+          "latency_ms": 281,
+          "ok": true
+        },
+        {
+          "name": "site-public-read",
+          "status": 404,
+          "latency_ms": 296,
+          "ok": true
+        },
+        {
+          "name": "app-artifact-page",
+          "status": 200,
+          "latency_ms": 281,
+          "ok": true
+        },
+        {
+          "name": "artifact-public-read",
+          "status": 404,
+          "latency_ms": 291,
+          "ok": true
+        },
+        {
+          "name": "mcp-oauth-metadata",
+          "status": 200,
+          "latency_ms": 280,
+          "ok": true
+        },
+        {
+          "name": "docs-llms",
+          "status": 200,
+          "latency_ms": 226,
+          "ok": true
+        },
+        {
+          "name": "docs-sitemap",
+          "status": 200,
+          "latency_ms": 239,
+          "ok": true
+        },
+        {
+          "name": "docs-mcp-page",
+          "status": 200,
+          "latency_ms": 238,
+          "ok": true
+        },
+        {
+          "name": "docs-as-googlebot",
+          "status": 200,
+          "latency_ms": 202,
+          "ok": true
+        },
+        {
+          "name": "docs-as-gptbot",
+          "status": 200,
+          "latency_ms": 229,
+          "ok": true
+        },
+        {
+          "name": "docs-as-claudebot",
+          "status": 200,
+          "latency_ms": 228,
+          "ok": true
+        },
+        {
+          "name": "docs-as-perplexitybot",
+          "status": 200,
+          "latency_ms": 201,
+          "ok": true
+        },
+        {
+          "name": "docs-as-oai-searchbot",
+          "status": 200,
+          "latency_ms": 211,
+          "ok": true
+        },
+        {
+          "name": "landing-as-googlebot",
+          "status": 200,
+          "latency_ms": 346,
+          "ok": true
+        },
+        {
+          "name": "landing-as-gptbot",
+          "status": 200,
+          "latency_ms": 346,
+          "ok": true
+        },
+        {
+          "name": "landing-developers",
+          "status": 200,
+          "latency_ms": 290,
+          "ok": true
+        },
+        {
+          "name": "slack-interactivity",
+          "status": 404,
+          "latency_ms": 290,
+          "ok": true
+        }
+      ]
+    },
+    "compute_list_active_ok": true,
+    "active_paid_gpus_count": 0,
+    "active_paid_gpus": [],
+    "gpu_hourly_burn_usd": "0.00"
+  }
+}
