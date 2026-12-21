@@ -1,0 +1,760 @@
+{
+  "timestamp_utc": "2026-12-21T07:36:28.064801Z",
+  "suite": "Round 4 Custom PyTorch GPU Broker files: E2E (C144-C146 + TTL ceiling)",
+  "app_slug": "denis8/vg-r4-pytorch-c144-38269",
+  "project_id": "app:denis8/vg-r4-pytorch-c144-38269",
+  "mcp_server": {
+    "name": "flymyai-agents-mcp",
+    "version": "0.7.0-rc.125",
+    "title": "FlyMyAI - all AI models, tools & agents in one place"
+  },
+  "catalog_hash": "sha256:293df975c229bcaa582c1b35ee9672de93e9b6c74113e7b45d4d8589114acde1",
+  "modules": {
+    "rented_server": {
+      "version": "1.11.0",
+      "digest": "sha256:17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+      "placement_description": "Optional {backend: broker} explicitly selects the GPU broker; CPU and source file injection are refused. Omit it to retain legacy stack routing. Physical constraints remain in providers/regions/spot/max_usd_per_hour"
+    },
+    "site_bridge": {
+      "version": "1.3.0",
+      "digest": "sha256:ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9"
+    }
+  },
+  "pytorch_stack": {
+    "image": "flymy/stack-pytorch@1",
+    "kind": "gpu",
+    "port": 8000,
+    "description": "PyTorch 2.7.1, CUDA 12.8, cuDNN 9 (Ubuntu; user code UID 10001, no runtime apt-get); put code and /app/start.sh in config_files; pip --user or venv in /home/flymy; serve HTTP on port 8000 and answer GET /health with 200 once ready. On demand: declare readiness: {http: /ping}, implement 204 loading / 200 warm / 503 failed and autoscale: {policy: on_demand, min: 0, max: 1}; a Prometheus counter flymy_requests_total at /metrics keeps idle_stop from stopping a busy server",
+    "on_demand": true,
+    "takes_files": true,
+    "model_server": false,
+    "protected_ingress": true,
+    "qualified_gpu_classes": [],
+    "qualified_gpu_counts": [],
+    "qualified_gpu_profiles": [],
+    "min_cuda_version": null
+  },
+  "gpu_offers_selected": [
+    {
+      "class": "l4",
+      "vram_gb": 24,
+      "usd_per_hour": "0.690000000000",
+      "available": true
+    },
+    {
+      "class": "rtx-4090",
+      "vram_gb": 24,
+      "usd_per_hour": "0.890000000000",
+      "available": true
+    },
+    {
+      "class": "l40s",
+      "vram_gb": 48,
+      "usd_per_hour": "1.090000000000",
+      "available": true
+    }
+  ],
+  "baseline_active_servers": [],
+  "preflights": {
+    "ttl_ceiling": {
+      "status": "PASS",
+      "results": {
+        "ttl_2h": {
+          "ttl": "2h",
+          "is_error": false,
+          "elapsed_ms": 531.2,
+          "code": null,
+          "message": null,
+          "raw_excerpt": "{\"app\":\"denis8/vg-r4-pytorch-c144-38269\",\"compute_mode\":\"parked\",\"compute_limits\":null,\"automation_enabled\":false,\"models\":{},\"release\":1,\"state\":\"running\",\"changes\":[{\"resource\":\"torch_srv\",\"kind\":\"server\",\"action\":\"park\",\"detail\":\"Parked until an isolated preview start.\",\"usd_per_hour\":\"1.100000\",\"usd_at_most\":\"0.000000\",\"image\":{\"ref\":\"flymy/stack-pytorch@1\",\"digest\":\"sha256:fc987b028f658cd1f4a"
+        },
+        "ttl_2h1s": {
+          "ttl": "2h1s",
+          "is_error": true,
+          "elapsed_ms": 389.8,
+          "code": "broker_ttl_limit",
+          "message": "torch_srv: GPU broker leases currently support 30s to 120m; set ttl explicitly",
+          "raw_excerpt": "Error: Backend POST /agents/apps/plan/ failed: 400 {\"code\":\"broker_ttl_limit\",\"message\":\"torch_srv: GPU broker leases currently support 30s to 120m; set ttl explicitly\",\"where\":\"torch_srv\"}"
+        }
+      }
+    }
+  },
+  "cases": {
+    "C146": {
+      "checks": {
+        "torch_valid": {
+          "expected_accept": true,
+          "actual_accept": true,
+          "passed": true,
+          "elapsed_ms": 555.7,
+          "code": null,
+          "message": null,
+          "where": null
+        },
+        "torch_missing_destination": {
+          "expected_accept": false,
+          "actual_accept": false,
+          "passed": true,
+          "elapsed_ms": 320.9,
+          "code": "bad_files",
+          "message": "torch_srv: files entries are {path: /absolute, from: ./relative}",
+          "where": null
+        },
+        "relative_path": {
+          "expected_accept": false,
+          "actual_accept": false,
+          "passed": true,
+          "elapsed_ms": 369.8,
+          "code": "bad_files",
+          "message": "torch_srv: files entries are {path: /absolute, from: ./relative}",
+          "where": null
+        },
+        "parent_segment": {
+          "expected_accept": false,
+          "actual_accept": false,
+          "passed": true,
+          "elapsed_ms": 401.3,
+          "code": "config_invalid",
+          "message": "torch_srv: config_files[0].path: path must be absolute and must not contain ..",
+          "where": "torch_srv"
+        },
+        "disallowed_root": {
+          "expected_accept": false,
+          "actual_accept": false,
+          "passed": true,
+          "elapsed_ms": 396.7,
+          "code": "config_invalid",
+          "message": "torch_srv: config_files[1].path: protected GPU config files must be under /app/ or /home/flymy/",
+          "where": "torch_srv"
+        },
+        "duplicate_destination": {
+          "expected_accept": false,
+          "actual_accept": true,
+          "passed": false,
+          "elapsed_ms": 430.2,
+          "code": null,
+          "message": null,
+          "where": null
+        }
+      },
+      "releases_unchanged": true,
+      "active_servers_unchanged": true,
+      "all_invariants_enforced": false
+    },
+    "C145": {
+      "probes": [
+        {
+          "label": "exact_b64_24576_packed_18432",
+          "layout": "2-file (/app/start.sh, /app/app.py)",
+          "packed_tar_gz_bytes": 18432,
+          "base64_env_bytes": 24576,
+          "raw_total_bytes": 24881,
+          "accepted": true,
+          "elapsed_ms": 845.4,
+          "code": null,
+          "message": null
+        },
+        {
+          "label": "over_b64_24580_packed_18433",
+          "layout": "2-file (/app/start.sh, /app/app.py)",
+          "packed_tar_gz_bytes": 18433,
+          "base64_env_bytes": 24580,
+          "raw_total_bytes": 24892,
+          "accepted": false,
+          "elapsed_ms": 665.6,
+          "code": "broker_files_too_large",
+          "message": "torch_srv: config_files compress to 24580 bytes, above the 24 KiB portable GPU broker limit; reduce file size or build a custom image"
+        },
+        {
+          "label": "exact_packed_24576_b64_32768",
+          "layout": "2-file (/app/start.sh, /app/app.py)",
+          "packed_tar_gz_bytes": 24576,
+          "base64_env_bytes": 32768,
+          "raw_total_bytes": 33231,
+          "accepted": false,
+          "elapsed_ms": 600.2,
+          "code": "broker_files_too_large",
+          "message": "torch_srv: config_files compress to 32768 bytes, above the 24 KiB portable GPU broker limit; reduce file size or build a custom image"
+        },
+        {
+          "label": "over_packed_24577_b64_32772",
+          "layout": "2-file (/app/start.sh, /app/app.py)",
+          "packed_tar_gz_bytes": 24577,
+          "base64_env_bytes": 32772,
+          "raw_total_bytes": 33241,
+          "accepted": false,
+          "elapsed_ms": 574.9,
+          "code": "broker_files_too_large",
+          "message": "torch_srv: config_files compress to 32772 bytes, above the 24 KiB portable GPU broker limit; reduce file size or build a custom image"
+        },
+        {
+          "label": "spec_96kib_packed_98304_split",
+          "layout": "3-file (/app/start.sh, /app/app.py, /app/pad.dat) keeping each file < 66 KiB raw",
+          "packed_tar_gz_bytes": 98304,
+          "base64_env_bytes": 131072,
+          "raw_total_bytes": 131373,
+          "accepted": false,
+          "elapsed_ms": 819.2,
+          "code": "config_invalid",
+          "message": "torch_srv: Invalid configuration syntax or field value"
+        },
+        {
+          "label": "spec_96kib_plus1_packed_98305_split",
+          "layout": "3-file (/app/start.sh, /app/app.py, /app/pad.dat) keeping each file < 66 KiB raw",
+          "packed_tar_gz_bytes": 98305,
+          "base64_env_bytes": 131076,
+          "raw_total_bytes": 131360,
+          "accepted": false,
+          "elapsed_ms": 933.3,
+          "code": "config_invalid",
+          "message": "torch_srv: Invalid configuration syntax or field value"
+        }
+      ],
+      "effective_inclusive_limit_packed_bytes": 18432,
+      "effective_inclusive_limit_base64_bytes": 24576,
+      "spec_expected_packed_bytes": 98304,
+      "early_plan_rejection_verified": true,
+      "releases_unchanged": true,
+      "active_servers_unchanged": true
+    },
+    "C144": {
+      "fixture": {
+        "packed_tar_gz_bytes": 18432,
+        "base64_env_bytes": 24576,
+        "start_sh_bytes": 361,
+        "app_py_bytes": 28170,
+        "start_sh_sha256": "a88e5b346fee162626af493eed605ea44ea8b138efb34233a0887ae946e8ff99",
+        "app_py_sha256": "4e6134922c62928ded16a24a87873efaf729ac664dc09ce6c30df6e833eaa963"
+      },
+      "plan": {
+        "elapsed_ms": 743.4,
+        "compute_mode": "parked",
+        "usd_per_hour": "0.000000",
+        "changes": [
+          {
+            "resource": "torch_srv",
+            "kind": "server",
+            "action": "park",
+            "detail": "Parked until an isolated preview start.",
+            "usd_per_hour": "1.100000",
+            "usd_at_most": "0.000000",
+            "image": {
+              "ref": "flymy/stack-pytorch@1",
+              "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+            }
+          },
+          {
+            "resource": "web",
+            "kind": "site",
+            "action": "create",
+            "detail": "1 files; infer (server), ping (server)"
+          }
+        ],
+        "has_plan_token": true
+      },
+      "apply": {
+        "elapsed_ms": 2962.8,
+        "release_id": "f2d4a736-a9c8-4181-a0b8-4707d14ec6a4",
+        "status": "succeeded"
+      },
+      "release_status": {
+        "status": "succeeded",
+        "version_number": 1,
+        "state": "running",
+        "usd_per_hour": "0.000000",
+        "changes": [
+          {
+            "kind": "server",
+            "image": {
+              "ref": "flymy/stack-pytorch@1",
+              "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+            },
+            "action": "park",
+            "detail": "Parked until an isolated preview start.",
+            "resource": "torch_srv",
+            "usd_at_most": "0.000000",
+            "usd_per_hour": "1.100000"
+          },
+          {
+            "kind": "site",
+            "action": "create",
+            "detail": "1 files; infer (server), ping (server)",
+            "resource": "web"
+          }
+        ],
+        "steps": [
+          {
+            "at": "2026-12-21T07:33:16.223892+00:00",
+            "step": "budget project denis8/vg-r4-pytorch-c144-38269: holds $5.00/day, $20.00/month"
+          },
+          {
+            "at": "2026-12-21T07:33:16.302167+00:00",
+            "step": "server torch_srv: parked (off, $0/h until woken)"
+          },
+          {
+            "at": "2026-12-21T07:33:16.871854+00:00",
+            "step": "done"
+          }
+        ]
+      },
+      "preview_view": {
+        "site_id": "01a29784-dd7c-54ba-1b3e-3a79fe5d80b3",
+        "version": 1,
+        "calls": [
+          "infer",
+          "ping"
+        ],
+        "parked_calls": [
+          "infer",
+          "ping"
+        ],
+        "token_obtained": true
+      },
+      "parked_call_check": {
+        "http_status": 409,
+        "elapsed_ms": 247.3,
+        "trace_id": "ba2fc34044004d798c011dd70de686c7",
+        "body": {
+          "code": "preview_compute_parked",
+          "message": "Start an isolated preview lease first."
+        }
+      },
+      "start_receipt": {
+        "is_error": false,
+        "elapsed_ms": 810.6,
+        "data": {
+          "status": "resource_waking",
+          "project": "app:denis8/vg-r4-pytorch-c144-38269",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-pytorch-c144-38269",
+          "environment": "preview",
+          "operation_id": "reswake:60:g3",
+          "retry_after_seconds": 5,
+          "resource": {
+            "resource": "torch_srv",
+            "app": "denis8/vg-r4-pytorch-c144-38269",
+            "project": "app:denis8/vg-r4-pytorch-c144-38269",
+            "url": "https://app.flymy.ai/projects/denis8/vg-r4-pytorch-c144-38269",
+            "environment": "preview",
+            "binding_id": 60,
+            "binding_generation": 3,
+            "head_generation": 1,
+            "policy_epoch": 0,
+            "power_policy": "manual",
+            "desired_state": "waking",
+            "observed_state": "waking",
+            "state": "waking",
+            "phase": "provisioning",
+            "eta_seconds": null,
+            "elapsed_seconds": 0,
+            "retry_after_seconds": 5,
+            "server_id": "bcd2922d-14f4-4cec-81a3-aa9843c8443c",
+            "provider": "broker",
+            "usd_per_hour": "1.100000000000",
+            "spent_usd": "0",
+            "wake_operation_key": "reswake:60:g3",
+            "readiness": {
+              "state": "waking",
+              "phase": "provisioning",
+              "phase_started_at": "2026-12-21T07:34:38.616986+00:00",
+              "wake_started_at": "2026-12-21T07:34:38.616986+00:00",
+              "observed_at": "2026-12-21T07:34:38.452016+00:00",
+              "elapsed_seconds": 0,
+              "attempt": 1,
+              "eta_seconds": null,
+              "retry_after_seconds": 5,
+              "progress": null
+            },
+            "lease": {
+              "mode": "finite",
+              "extendable": false,
+              "max_ttl_seconds": 7200,
+              "expires_at": "2026-12-21T07:49:38.615972+00:00",
+              "remaining_seconds": 900,
+              "extension_refusal": "finite_lease"
+            }
+          }
+        }
+      },
+      "server_id": "bcd2922d-14f4-4cec-81a3-aa9843c8443c",
+      "poll_timeline": [
+        {
+          "at": "2026-12-21T07:34:39.256333Z",
+          "elapsed_s": 1.0,
+          "status": "failed",
+          "readiness_state": "failed",
+          "readiness_phase": "failed",
+          "provider": "broker",
+          "gpu": {
+            "sku": "runpod-NVIDIA_GeForce_RTX_4090-POD",
+            "class": "rtx-4090",
+            "count": 1,
+            "vram_gb": 24,
+            "physical_gpu": "RTX_4090",
+            "physical_provider": "runpod"
+          },
+          "usd_per_hour": "1.100000000000"
+        }
+      ],
+      "pre_warm_infer_check": null,
+      "compute_get_running": null,
+      "cold_boot_seconds": null,
+      "logs_after_ready": {
+        "schema": "flymy.compute-logs.v1",
+        "server_id": "bcd2922d-14f4-4cec-81a3-aa9843c8443c",
+        "status": "failed",
+        "availability": "unavailable",
+        "ready_code": null,
+        "health": null,
+        "health_observed_at": null,
+        "logs": {
+          "lines": [],
+          "bytes": 0,
+          "truncated": false,
+          "retention": "provider_tail"
+        },
+        "error": {
+          "code": "broker_workload_required",
+          "message": "A portable workload without injected files is required"
+        }
+      },
+      "site_bridge_ping": null,
+      "site_bridge_infer": null,
+      "logs_after_infer": null,
+      "trace_receipt": null,
+      "stop_receipt": {
+        "method": "projects_stop",
+        "is_error": false,
+        "data": {
+          "project": "app:denis8/vg-r4-pytorch-c144-38269",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-pytorch-c144-38269",
+          "environment": "preview",
+          "stopped_server_id": "bcd2922d-14f4-4cec-81a3-aa9843c8443c",
+          "resource": {
+            "resource": "torch_srv",
+            "app": "denis8/vg-r4-pytorch-c144-38269",
+            "project": "app:denis8/vg-r4-pytorch-c144-38269",
+            "url": "https://app.flymy.ai/projects/denis8/vg-r4-pytorch-c144-38269",
+            "environment": "preview",
+            "binding_id": 60,
+            "binding_generation": 4,
+            "head_generation": 1,
+            "policy_epoch": 0,
+            "power_policy": "manual",
+            "desired_state": "parked",
+            "observed_state": "parked",
+            "state": "off",
+            "phase": null,
+            "eta_seconds": null,
+            "elapsed_seconds": null,
+            "retry_after_seconds": null,
+            "server_id": null,
+            "provider": null,
+            "usd_per_hour": "1.100000",
+            "spent_usd": "0",
+            "wake_operation_key": "reswake:60:g3",
+            "readiness": {
+              "state": "off"
+            },
+            "lease": null
+          }
+        }
+      },
+      "compute_get_stopped": {
+        "id": "bcd2922d-14f4-4cec-81a3-aa9843c8443c",
+        "name": "denis8/vg-r4-pytorch-c144-38269-torch_srv",
+        "kind": "gpu",
+        "status": "failed",
+        "provider": "broker",
+        "region": "global",
+        "version": 1,
+        "gpu": {
+          "sku": "runpod-NVIDIA_GeForce_RTX_4090-POD",
+          "class": "rtx-4090",
+          "count": 1,
+          "vram_gb": 24,
+          "physical_gpu": "RTX_4090",
+          "physical_provider": "runpod"
+        },
+        "image": "flymy/stack-pytorch@1",
+        "usd_per_hour": "1.100000000000",
+        "spent_usd": "0E-12",
+        "held_usd": "0E-12",
+        "billing": {
+          "schema": "flymy.compute-billing.v1",
+          "basis": "running_seconds",
+          "billed_seconds": "0",
+          "billed_until": null,
+          "rounding": "cumulative_usd_12dp"
+        },
+        "lease": {
+          "mode": "finite",
+          "extendable": false,
+          "max_ttl_seconds": 7200,
+          "expires_at": "2026-12-21T07:49:38.615972+00:00",
+          "remaining_seconds": null,
+          "extension_refusal": "finite_lease"
+        },
+        "readiness": {
+          "state": "failed",
+          "phase": "failed",
+          "phase_started_at": "2026-12-21T07:34:39.068351+00:00",
+          "wake_started_at": "2026-12-21T07:34:38.616986+00:00",
+          "observed_at": "2026-12-21T07:34:40.090325+00:00",
+          "elapsed_seconds": null,
+          "attempt": 1,
+          "eta_seconds": null,
+          "retry_after_seconds": null,
+          "progress": null
+        },
+        "idle_stop_seconds": 900,
+        "started_at": null,
+        "running_at": null,
+        "stopped_at": "2026-12-21T07:34:39.068351+00:00",
+        "expires_at": "2026-12-21T07:49:38.615972+00:00",
+        "error": {
+          "code": "broker_workload_required",
+          "message": "A portable workload without injected files is required"
+        },
+        "has_access_key": false
+      },
+      "assertions": {
+        "effective_max_archive_accepted_18432_packed_24576_b64": true,
+        "spec_98304_packed_accepted": false,
+        "infer_http_200": false,
+        "cuda_result_49": false,
+        "cuda_true": false,
+        "start_sh_sha256_match_response": false,
+        "app_py_sha256_match_response": false,
+        "start_sh_sha256_match_logs": false,
+        "app_py_sha256_match_logs": false,
+        "ping_204_observed_while_loading": false,
+        "ping_200_observed_when_warm": false,
+        "no_infer_before_warm": false,
+        "clean_stop_zero_active": false
+      },
+      "error": "Server terminated unexpectedly: status=failed error={'code': 'broker_workload_required', 'message': 'A portable workload without injected files is required'}",
+      "compute_get_failed_full_fixture": {
+        "id": "bcd2922d-14f4-4cec-81a3-aa9843c8443c",
+        "name": "denis8/vg-r4-pytorch-c144-38269-torch_srv",
+        "kind": "gpu",
+        "status": "failed",
+        "provider": "broker",
+        "region": "global",
+        "version": 1,
+        "gpu": {
+          "sku": "runpod-NVIDIA_GeForce_RTX_4090-POD",
+          "class": "rtx-4090",
+          "count": 1,
+          "vram_gb": 24,
+          "physical_gpu": "RTX_4090",
+          "physical_provider": "runpod"
+        },
+        "image": "flymy/stack-pytorch@1",
+        "usd_per_hour": "1.100000000000",
+        "spent_usd": "0E-12",
+        "held_usd": "0E-12",
+        "billing": {
+          "schema": "flymy.compute-billing.v1",
+          "basis": "running_seconds",
+          "billed_seconds": "0",
+          "billed_until": null,
+          "rounding": "cumulative_usd_12dp"
+        },
+        "lease": {
+          "mode": "finite",
+          "extendable": false,
+          "max_ttl_seconds": 7200,
+          "expires_at": "2026-12-21T07:49:38.615972+00:00",
+          "remaining_seconds": null,
+          "extension_refusal": "finite_lease"
+        },
+        "readiness": {
+          "state": "failed",
+          "phase": "failed",
+          "phase_started_at": "2026-12-21T07:34:39.068351+00:00",
+          "wake_started_at": "2026-12-21T07:34:38.616986+00:00",
+          "observed_at": "2026-12-21T07:36:27.565015+00:00",
+          "elapsed_seconds": null,
+          "attempt": 1,
+          "eta_seconds": null,
+          "retry_after_seconds": null,
+          "progress": null
+        },
+        "idle_stop_seconds": 900,
+        "started_at": null,
+        "running_at": null,
+        "stopped_at": "2026-12-21T07:34:39.068351+00:00",
+        "expires_at": "2026-12-21T07:49:38.615972+00:00",
+        "error": {
+          "code": "broker_workload_required",
+          "message": "A portable workload without injected files is required"
+        },
+        "has_access_key": false
+      },
+      "tiny_files_control_check": {
+        "description": "Control wake on same app (v2) with 46-byte /app/start.sh + /app/app.py to rule out payload-size cause",
+        "server": {
+          "id": "b6dbcaad-a351-4ae2-946c-aaf73babb823",
+          "name": "denis8/vg-r4-pytorch-c144-38269-torch_srv",
+          "kind": "gpu",
+          "status": "failed",
+          "provider": "broker",
+          "region": "global",
+          "version": 1,
+          "gpu": {
+            "sku": "runpod-NVIDIA_GeForce_RTX_4090-POD",
+            "class": "rtx-4090",
+            "count": 1,
+            "vram_gb": 24,
+            "physical_gpu": "RTX_4090",
+            "physical_provider": "runpod"
+          },
+          "image": "flymy/stack-pytorch@1",
+          "usd_per_hour": "1.100000000000",
+          "spent_usd": "0E-12",
+          "held_usd": "0E-12",
+          "billing": {
+            "schema": "flymy.compute-billing.v1",
+            "basis": "running_seconds",
+            "billed_seconds": "0",
+            "billed_until": null,
+            "rounding": "cumulative_usd_12dp"
+          },
+          "lease": {
+            "mode": "finite",
+            "extendable": false,
+            "max_ttl_seconds": 7200,
+            "expires_at": "2026-12-21T07:50:49.183042+00:00",
+            "remaining_seconds": null,
+            "extension_refusal": "finite_lease"
+          },
+          "readiness": {
+            "state": "failed",
+            "phase": "failed",
+            "phase_started_at": "2026-12-21T07:35:49.686526+00:00",
+            "wake_started_at": "2026-12-21T07:35:49.184268+00:00",
+            "observed_at": "2026-12-21T07:36:28.039318+00:00",
+            "elapsed_seconds": null,
+            "attempt": 1,
+            "eta_seconds": null,
+            "retry_after_seconds": null,
+            "progress": null
+          },
+          "idle_stop_seconds": 900,
+          "started_at": null,
+          "running_at": null,
+          "stopped_at": "2026-12-21T07:35:49.686526+00:00",
+          "expires_at": "2026-12-21T07:50:49.183042+00:00",
+          "error": {
+            "code": "broker_workload_required",
+            "message": "A portable workload without injected files is required"
+          },
+          "has_access_key": false
+        },
+        "reproduces_broker_workload_required": true
+      },
+      "secondary_observation_ttl_lt_idle_stop": {
+        "description": "projects_start(ttl_minutes=10) on manifest with idle_stop=15m returned opaque 400 config_invalid ('the config has errors') instead of naming ttl < idle_stop; passing ttl_minutes=15 succeeded at projects_start.",
+        "control_app_slug": "denis8/vg-r4-pytorch-tiny-38494"
+      }
+    }
+  },
+  "bugs": [
+    {
+      "id": "BUG-R4-PYTORCH-00",
+      "severity": "P0",
+      "cases": [
+        "C144"
+      ],
+      "title": "LIVE GPU broker provisioning fails unconditionally on any flymy/stack-pytorch@1 workload with files: (broker_workload_required)",
+      "details": "apps_plan, apps_apply, and projects_start all ACCEPT placement={backend: broker} + stack=flymy/stack-pytorch@1 + files: (up to 18,432 B packed / 24,576 B base64), and projects_start creates a GPU lease (rtx-4090 on runpod, $1.10/h). However, within ~0.45s the async provisioning worker terminates the lease with status='failed' and error={'code': 'broker_workload_required', 'message': 'A portable workload without injected files is required'}. Reproduced on BOTH the 18,432 B packed C144 fixture (server bcd2922d-14f4-4cec-81a3-aa9843c8443c) AND a 46-byte control fixture (server b6dbcaad-a351-4ae2-946c-aaf73babb823). Both settled at $0.00 (spent_usd=0E-12). Plan/admission was updated to accept broker files:, but the broker runtime launcher (or worker rollout) still rejects injected files."
+    },
+    {
+      "id": "BUG-R4-PYTORCH-01",
+      "severity": "P1",
+      "cases": [
+        "C144",
+        "C145"
+      ],
+      "title": "Portable GPU broker files: enforces 24 KiB (24,576 B) BASE64 cap (= 18,432 B packed tar.gz), not 96 KiB (98,304 B) or 24 KiB compressed, and mislabels base64 size as compressed size",
+      "details": "Measured exact byte boundaries via live apps_plan: 18,432 B packed tar.gz (24,576 B base64) is ACCEPTED, while 18,433 B packed tar.gz (24,580 B base64) is REJECTED with 400 broker_files_too_large ('config_files compress to 24580 bytes, above the 24 KiB portable GPU broker limit'). 24,576 B packed (32,768 B b64) and 24,577 B packed (32,772 B b64) are both REJECTED with broker_files_too_large. 98,304 B and 98,305 B packed (131,373 B / 131,360 B raw split across 3 files) hit opaque 400 config_invalid ('torch_srv: Invalid configuration syntax or field value'). Error message also misreports the base64 FLYMY_CONFIG_FILES length (24,580 B) as the compressed size (18,433 B)."
+    },
+    {
+      "id": "BUG-R4-PYTORCH-02",
+      "severity": "P2",
+      "cases": [
+        "C146"
+      ],
+      "title": "Duplicate files: destination paths (two entries targeting /app/app.py) are accepted by apps_plan",
+      "details": "C146 requires absolute, allowed-root, no-parent-segment, and unique destination validation. Live apps_plan rejected missing destination (400 bad_files), relative path (400 bad_files), parent segment '..' (400 config_invalid), and disallowed root /etc/app.py (400 config_invalid), but ACCEPTED two files: entries sharing path: /app/app.py with zero error."
+    },
+    {
+      "id": "BUG-R4-PYTORCH-03",
+      "severity": "P3",
+      "cases": [
+        "C144",
+        "C145",
+        "C146"
+      ],
+      "title": "Stale apps_catalog description for flymy/rented-server.placement claims broker source file injection is refused",
+      "details": "apps_catalog (module:flymy/rented-server v1.11.0) still states: 'Optional {backend: broker} explicitly selects the GPU broker; CPU and source file injection are refused.', contradicting apps_plan which now accepts broker files: up to 24 KiB base64."
+    }
+  ],
+  "scorecard": [
+    {
+      "id": "PREFLIGHT-TTL",
+      "name": "GPU broker TTL ceiling (2h accepted vs 2h1s rejected)",
+      "status": "PASS",
+      "reason": "ttl=2h (7,200s) accepted by apps_plan; ttl=2h1s (7,201s) rejected early with 400 broker_ttl_limit ('GPU broker leases currently support 30s to 120m; set ttl explicitly').",
+      "bugs": []
+    },
+    {
+      "id": "C144",
+      "name": "Inclusive limit and delayed CUDA readiness | External PyTorch endpoint",
+      "status": "FAIL",
+      "reason": "Plan/apply/preview-frame/parked-409/projects_start all succeeded for the live 18,432 B packed (24,576 B b64) PyTorch fixture, but the async broker launcher failed the GPU lease in 0.45s with broker_workload_required ('A portable workload without injected files is required') on BOTH the full fixture (bcd2922d) and a 46-byte control (b6dbcaad). Zero CUDA execution or /ping 204->200 readiness possible until BUG-R4-PYTORCH-00 is fixed. Also 98,304 B packed archive is blocked by BUG-R4-PYTORCH-01. Total spend $0.00, 0 active servers.",
+      "bugs": [
+        "BUG-R4-PYTORCH-00",
+        "BUG-R4-PYTORCH-01",
+        "BUG-R4-PYTORCH-03"
+      ]
+    },
+    {
+      "id": "C145",
+      "name": "One compressed byte over | Vercel build-size rejection",
+      "status": "PARTIAL",
+      "reason": "Early pre-provisioning refusal at apps_plan (zero releases, zero active GPUs, zero debit) IS enforced with exact 1-byte precision at the live cap: 18,432 B packed (24,576 B b64) ACCEPTED vs 18,433 B packed (24,580 B b64) REJECTED with 400 broker_files_too_large. Marked PARTIAL vs strict C145 spec because 24,576 B packed (32,768 B b64) is rejected with broker_files_too_large and 98,304 B packed is rejected with config_invalid (BUG-R4-PYTORCH-01).",
+      "bugs": [
+        "BUG-R4-PYTORCH-01"
+      ]
+    },
+    {
+      "id": "C146",
+      "name": "File destination contract | Deployment bundle path validation",
+      "status": "PARTIAL",
+      "reason": "5/6 path checks passed at apps_plan with zero release/server changes: valid accepted, missing destination rejected (400 bad_files), relative path rejected (400 bad_files), parent '..' rejected (400 config_invalid), disallowed root /etc/app.py rejected (400 config_invalid). Duplicate destination (/app/app.py twice) was NOT rejected (BUG-R4-PYTORCH-02).",
+      "bugs": [
+        "BUG-R4-PYTORCH-02"
+      ]
+    }
+  ],
+  "cleanup_verification": {
+    "our_servers_tested": [
+      {
+        "id": "bcd2922d-14f4-4cec-81a3-aa9843c8443c",
+        "status": "failed",
+        "spent_usd": "0E-12",
+        "held_usd": "0E-12"
+      },
+      {
+        "id": "b6dbcaad-a351-4ae2-946c-aaf73babb823",
+        "status": "failed",
+        "spent_usd": "0E-12",
+        "held_usd": "0E-12"
+      }
+    ],
+    "our_active_servers_after_count": 0,
+    "total_active_servers_after_count": 0,
+    "active_servers_after": []
+  },
+  "total_gpu_spend_usd": 0.0
+}

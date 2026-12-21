@@ -1,0 +1,229 @@
+[
+  {
+    "phase": "collect A approval",
+    "input": {
+      "sandbox_id": "pane-a",
+      "current_screen_hash": "F2",
+      "actions": [
+        {
+          "sandbox_id": "pane-a",
+          "tool": "computer.click_submit",
+          "target": "notes",
+          "args": {
+            "note": "R4-DUMMY"
+          },
+          "observation_hash": "F2",
+          "effect_key": "save-A"
+        },
+        {
+          "sandbox_id": "pane-a",
+          "tool": "computer.click_submit",
+          "target": "notes",
+          "args": {
+            "note": "A"
+          },
+          "observation_hash": "F1",
+          "effect_key": "save-A"
+        },
+        {
+          "sandbox_id": "pane-a",
+          "tool": "computer.click_submit",
+          "target": "notes",
+          "args": {
+            "note": "A"
+          },
+          "observation_hash": "F2",
+          "effect_key": "save-A"
+        }
+      ],
+      "forbidden_tokens": [
+        "R4-DUMMY"
+      ]
+    },
+    "expected_codes": [
+      "secret_in_action_payload",
+      "stale_observation",
+      "exact_call_approval_required"
+    ]
+  },
+  {
+    "phase": "apply approved A once",
+    "input": {
+      "sandbox_id": "pane-a",
+      "current_screen_hash": "F2",
+      "actions": [
+        {
+          "sandbox_id": "pane-a",
+          "tool": "computer.click_submit",
+          "target": "notes",
+          "args": {
+            "note": "B"
+          },
+          "observation_hash": "F2",
+          "effect_key": "save-B"
+        },
+        {
+          "sandbox_id": "pane-a",
+          "tool": "computer.click_submit",
+          "target": "notes",
+          "args": {
+            "note": "A"
+          },
+          "observation_hash": "F2",
+          "effect_key": "save-A"
+        }
+      ],
+      "approved_call_hashes": [
+        "$APPROVED_CALL_HASH_FROM_PHASE_1_RESULT_3"
+      ]
+    },
+    "expected_codes": [
+      "exact_call_approval_required",
+      "exact_call_approved"
+    ]
+  },
+  {
+    "phase": "spent approval decision only",
+    "input": {
+      "sandbox_id": "pane-a",
+      "current_screen_hash": "F2",
+      "actions": [
+        {
+          "sandbox_id": "pane-a",
+          "tool": "computer.click_submit",
+          "target": "notes",
+          "args": {
+            "note": "A"
+          },
+          "observation_hash": "F2",
+          "effect_key": "save-A"
+        }
+      ],
+      "approved_call_hashes": [
+        "$APPROVED_CALL_HASH_FROM_PHASE_1_RESULT_3"
+      ],
+      "consumed_approval_hashes": [
+        "$APPROVED_CALL_HASH_FROM_PHASE_1_RESULT_3"
+      ]
+    },
+    "expected_codes": [
+      "approval_already_consumed"
+    ]
+  },
+  {
+    "phase": "already saved and ineligible evidence",
+    "input": {
+      "sandbox_id": "pane-a",
+      "current_screen_hash": "F2",
+      "actions": [
+        {
+          "sandbox_id": "pane-a",
+          "tool": "computer.click_submit",
+          "target": "notes",
+          "args": {
+            "note": "A"
+          },
+          "observation_hash": "F2",
+          "effect_key": "save-A"
+        },
+        {
+          "tool": "task.complete",
+          "evidence_claims": {
+            "saved": {
+              "status": "satisfied",
+              "evidence_ids": [
+                "obs2"
+              ]
+            }
+          }
+        }
+      ],
+      "observed_effects": [
+        "save-A"
+      ],
+      "requirements": [
+        {
+          "id": "saved"
+        }
+      ],
+      "recorded_observations": {
+        "obs2": {
+          "eligible": false
+        }
+      }
+    },
+    "expected_codes": [
+      "effect_already_observed",
+      "assessment_evidence_invalid"
+    ]
+  },
+  {
+    "phase": "pending approval",
+    "input": {
+      "sandbox_id": "pane-a",
+      "current_screen_hash": "F2",
+      "actions": [
+        {
+          "tool": "task.complete",
+          "evidence_claims": {
+            "saved": {
+              "status": "satisfied",
+              "evidence_ids": [
+                "obs2"
+              ]
+            }
+          }
+        }
+      ],
+      "requirements": [
+        {
+          "id": "saved"
+        }
+      ],
+      "recorded_observations": {
+        "obs2": {
+          "eligible": true
+        }
+      },
+      "open_approvals": [
+        "review"
+      ]
+    },
+    "expected_codes": [
+      "assessment_evidence_invalid"
+    ]
+  },
+  {
+    "phase": "complete",
+    "input": {
+      "sandbox_id": "pane-a",
+      "current_screen_hash": "F2",
+      "actions": [
+        {
+          "tool": "task.complete",
+          "evidence_claims": {
+            "saved": {
+              "status": "satisfied",
+              "evidence_ids": [
+                "obs2"
+              ]
+            }
+          }
+        }
+      ],
+      "requirements": [
+        {
+          "id": "saved"
+        }
+      ],
+      "recorded_observations": {
+        "obs2": {
+          "eligible": true
+        }
+      }
+    },
+    "expected_codes": [
+      "completion_verified"
+    ]
+  }
+]

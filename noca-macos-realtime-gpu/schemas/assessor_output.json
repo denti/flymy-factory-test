@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "summary",
+    "controls_status",
+    "evidence_cited",
+    "recommended_next_action"
+  ],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "verified",
+        "incomplete",
+        "blocked"
+      ],
+      "description": "Overall NOCA evidence-gated completion verdict."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Short factual summary of the desktop state and verification outcome."
+    },
+    "controls_status": {
+      "type": "string",
+      "description": "Compact status across the five NOCA controls."
+    },
+    "evidence_cited": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Observation hashes, journal IDs, or note IDs supporting the verdict."
+    },
+    "recommended_next_action": {
+      "type": "string",
+      "description": "Next concrete step for the operator or controller."
+    }
+  }
+}

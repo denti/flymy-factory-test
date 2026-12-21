@@ -1,0 +1,1878 @@
+{
+  "timestamp_utc": "2026-12-21T07:03:18Z",
+  "suite": "Round 4 Fly.io CPU E2E (C132-C137)",
+  "mcp_server": {
+    "name": "flymyai-agents-mcp",
+    "version": "0.7.0-rc.125",
+    "title": "FlyMyAI - all AI models, tools & agents in one place"
+  },
+  "catalog_hash": "sha256:24b9e529cb83d4f0e8c720808d51861affa284dd8dbac3858849c1801a7f6ef4",
+  "catalog_cpu_count": 18,
+  "catalog_cpu_available_count": 18,
+  "total_fly_cpu_spend_usd": 0.000614,
+  "budget_ceiling_usd": 0.05,
+  "cleanup_verification": {
+    "active_fly_cpu_servers": [],
+    "active_scratch_servers_count": 0,
+    "other_active_non_cpu_servers_untouched": [
+      {
+        "id": "6a9fc790-3690-4fd4-9d2d-486616b673e2",
+        "name": "denis8/noca-macos-realtime-gpu-vllm",
+        "kind": "gpu",
+        "status": "starting"
+      }
+    ]
+  },
+  "scorecard": [
+    {
+      "id": "C132",
+      "name": "Tier collisions and static identity (18-row catalog plan + 3 live Fly CPU tiers)",
+      "status": "FAIL",
+      "reason": "Live Fly.io static deploys passed 3/3 (shared-cpu-1x-256mb, shared-cpu-2x-512mb, performance-2x-16384mb; 217-298ms HTTP 200 with exact markers & exact cpu.size receipts), but compute_plan resolves only 13/18 distinct sizes: 5 of 6 performance-* tiers collide onto cheaper shared-cpu-* tiers and explicit 'size' is rejected with C013.",
+      "bugs": [
+        "BUG-R4-FLY-01",
+        "BUG-R4-FLY-08"
+      ]
+    },
+    {
+      "id": "C133",
+      "name": "Hono/Node reverse-order concurrent replies + Site Bridge + trace_id waterfall",
+      "status": "PASS",
+      "reason": "8/8 HTTP 200 over live preview Site Bridge (c=4, wall=1869.3ms, 4.28 RPS), proven out-of-order completion [0,3,2,1,4,5,6,7], 8/8 exact tuples with seq 0 & Unicode '雨☁', 0 crossed replies, 8/8 distinct root traces with 2 spans (echo, workload) and 2 logs each in projects_trace_get/projects_logs.",
+      "bugs": []
+    },
+    {
+      "id": "C134",
+      "name": "Express/Node restart with managed secret SIGNING_KEY",
+      "status": "PARTIAL",
+      "reason": "Passed 9/9 checks on private prod (idempotent single-version secret generation, distinct v1/v2 build markers & servers, identical 64-hex HMAC for 'r4' across deploys, different HMAC for 'r5', metadata-only secret receipts, zero secret leak in plans/logs/list). Fails on preview resource wake due to BUG-R4-FLY-02 (secret_missing).",
+      "bugs": [
+        "BUG-R4-FLY-02"
+      ]
+    },
+    {
+      "id": "C135",
+      "name": "FastAPI/Python + storage 412 CAS write conflict",
+      "status": "PARTIAL",
+      "reason": "On private prod, files-storage concurrent race produced 1 win (v=1, 547ms) + 1 HTTP 412 precondition_failed (556ms), and both apps_storage_read and live Python server via Site Bridge returned exact {v:1}; private-storage KV server-handle CAS also returned 200 -> 409 precondition_failed -> exact read. Fails on preview server handles (BUG-R4-FLY-03: 404 not_declared) and apps_storage_write rejects private-storage kv (BUG-R4-FLY-04).",
+      "bugs": [
+        "BUG-R4-FLY-03",
+        "BUG-R4-FLY-04"
+      ]
+    },
+    {
+      "id": "C136",
+      "name": "Idle stop (2m) + wake + restricted network policy",
+      "status": "FAIL",
+      "reason": "Tick 1 (t=0s) and Tick 2 (t=95.8s) both returned 200 OK and server stayed running at t=130.5s, but idle_stop: 2m NEVER stopped or slept the Fly.io CPU machine after 233.4s (~3m53s) of zero traffic while billing continued accruing (BUG-R4-FLY-05). Restricted network policy and private CPU ingress are unsupported (rejected cleanly, blocking isolation certification: BUG-R4-FLY-06).",
+      "bugs": [
+        "BUG-R4-FLY-05",
+        "BUG-R4-FLY-06"
+      ]
+    },
+    {
+      "id": "C137",
+      "name": "Next SSR cart across deploys + full-stack Vercel monorepo migration",
+      "status": "PASS",
+      "reason": "Monorepo apps_source_upload -> apps_migration_inspect(root='apps/web') -> apps_import_vercel all succeeded (nextjs/workload, 0 blockers); live v1 (Python API + Node SSR + private-storage) cart_write {sku:'A', qty:2} persisted across v2 deploy; v2 GET /cart?locale=fr returned 200 SSR HTML with v2 build marker + 'Panier (fr)' + 'SKU: A | Quantité: 2', hashed JS asset returned 200 application/javascript, and GET /api/cart returned 200 application/json matching {sku:'A', qty:2} with no SPA fallback. Note: apps_source_upload(environment='preview') rejected with preview_unavailable (BUG-R4-FLY-07) and site-bridge route names require snake_case.",
+      "bugs": [
+        "BUG-R4-FLY-07"
+      ]
+    }
+  ],
+  "bugs": [
+    {
+      "id": "BUG-R4-FLY-01",
+      "severity": "P1",
+      "cases": [
+        "C132"
+      ],
+      "title": "5 of 6 Fly.io performance-* CPU tiers silently collide onto cheaper shared-cpu-* tiers; explicit size selector rejected with C013",
+      "detail": "compute_catalog lists 18 available Fly.io CPU sizes (12 shared + 6 performance), but compute_plan resolves only 13 distinct sizes. Collisions: ['performance-1x-2048mb ($0.045832/h) -> shared-cpu-1x-2048mb ($0.017640/h)', 'performance-1x-4096mb ($0.062500/h) -> shared-cpu-2x-4096mb ($0.035266/h)', 'performance-1x-8192mb ($0.095832/h) -> shared-cpu-4x-8192mb ($0.070499/h)', 'performance-2x-4096mb ($0.091667/h) -> shared-cpu-2x-4096mb ($0.035266/h)', 'performance-2x-8192mb ($0.124999/h) -> shared-cpu-4x-8192mb ($0.070499/h)']. Only performance-2x-16384mb is selectable (because no shared tier has 16384 MiB). Explicit 'size' is rejected with C013 ('compute v1 does not serve size yet: remove it'); 'tier' and 'cpu_kind' are rejected with S004."
+    },
+    {
+      "id": "BUG-R4-FLY-02",
+      "severity": "P1",
+      "cases": [
+        "C134"
+      ],
+      "title": "Preview resource wake (projects_start environment=preview resource=...) fails with secret_missing even when app secret is set",
+      "detail": "On denis8/vg-r4-c134-35455, apps_secrets_generate created SIGNING_KEY v1, apps_plan(preview) and apps_apply(preview) succeeded, yet projects_start(environment='preview', resource='signer_srv') failed immediately on both v1 and v2 with compute error secret_missing ('has no value for its secret SIGNING_KEY'). Identical manifest on private prod injected the 32-char secret cleanly on both v1 and v2."
+    },
+    {
+      "id": "BUG-R4-FLY-03",
+      "severity": "P1",
+      "cases": [
+        "C135"
+      ],
+      "title": "Preview-woken Fly.io server handles fail with 404 not_declared on runtime storage/private routes",
+      "detail": "On denis8/vg-r4-c135v2-36076 (preview), projects_start(environment='preview', resource='api_srv') booted the Python server with FLYMY_SERVER_IDENTITY (runtime/token/ returned 200 OK), but both storage/cart_files/file/ and private/cart_kv/ returned 404 not_declared ('release 1 declares no call ... for this server') because preview release 1 parked server=null. Identical manifest in private prod returned 200 OK on both routes."
+    },
+    {
+      "id": "BUG-R4-FLY-04",
+      "severity": "P2",
+      "cases": [
+        "C135"
+      ],
+      "title": "apps_storage_list surfaces flymy/private-storage@^1 (type: kv) but apps_storage_write rejects it with 404 storage_not_found",
+      "detail": "apps_storage_list listed cart_kv_mod.storage (type='kv', state='active'), yet apps_storage_write against cart_kv_mod.storage returned 404 storage_not_found. Owner MCP apps_storage_write/read only operate on kind: Storage (type: files), while flymy/private-storage@^1 (type: kv) is only accessible via server handles (PUT/GET /api/v1/agents/apps/runtime/private/<route>/, which enforces CAS with 409 precondition_failed)."
+    },
+    {
+      "id": "BUG-R4-FLY-05",
+      "severity": "P1",
+      "cases": [
+        "C136"
+      ],
+      "title": "Fly.io CPU idle_stop: 2m (idle_stop_seconds: 120) does not stop or sleep an idle running machine after 233s+ of zero traffic",
+      "detail": "On denis8/vg-r4-c136-35967 (server 01c1e360-2b88-43aa-b78b-cb7cf233d072, idle_stop_seconds=120, ttl=8m), after tick 2 at t=95.8s the server received zero HTTP traffic for 233.4s (~3m53s, polling only read-only compute_get every 15s). Status remained 'running' the entire time and billing continued accruing ($0.000147 -> $0.000281 at manual stop). Because it never slept/stopped on idle, idle-wake could not trigger."
+    },
+    {
+      "id": "BUG-R4-FLY-06",
+      "severity": "P2",
+      "cases": [
+        "C136"
+      ],
+      "title": "Restricted network/egress policy and private CPU code-server ingress are unsupported in compute v1 (rejected cleanly, not silently dropped)",
+      "detail": "flymy/rented-server@^1 rejects 'network'/'network_policy' with 400 unknown_input, Workload rejects 'network' with 400 S004, and CPU code servers reject access: private with 400 config_invalid ('compute v1 serves code servers publicly; private, viewer and app routes need the gateway'). Isolation certification is therefore blocked."
+    },
+    {
+      "id": "BUG-R4-FLY-07",
+      "severity": "P2",
+      "cases": [
+        "C137"
+      ],
+      "title": "apps_source_upload rejects environment='preview' with 400 preview_unavailable ('Only prod is available.')",
+      "detail": "Passing environment='preview' to apps_source_upload fails with 400 preview_unavailable; omitting environment (defaulting to prod/default) succeeds cleanly."
+    },
+    {
+      "id": "BUG-R4-FLY-08",
+      "severity": "P3",
+      "cases": [
+        "C132"
+      ],
+      "title": "Project-wide projects_stop(environment='preview') does not immediately stop an isolated preview resource started via projects_start(resource=...)",
+      "detail": "In C132, calling projects_stop(environment='preview') without resource left the isolated preview Fly.io CPU server in status='running' until compute_stop or projects_stop(environment='preview', resource=...) was called. Passing resource=<name> stopped it cleanly."
+    }
+  ],
+  "cases": {
+    "C132": {
+      "catalog_count": 18,
+      "distinct_planned_count": 13,
+      "distinct_planned_sizes": [
+        "performance-2x-16384mb",
+        "shared-cpu-1x-1024mb",
+        "shared-cpu-1x-2048mb",
+        "shared-cpu-1x-256mb",
+        "shared-cpu-1x-512mb",
+        "shared-cpu-2x-1024mb",
+        "shared-cpu-2x-2048mb",
+        "shared-cpu-2x-4096mb",
+        "shared-cpu-2x-512mb",
+        "shared-cpu-4x-1024mb",
+        "shared-cpu-4x-2048mb",
+        "shared-cpu-4x-4096mb",
+        "shared-cpu-4x-8192mb"
+      ],
+      "collisions": [
+        "performance-1x-2048mb ($0.045832/h) -> shared-cpu-1x-2048mb ($0.017640/h)",
+        "performance-1x-4096mb ($0.062500/h) -> shared-cpu-2x-4096mb ($0.035266/h)",
+        "performance-1x-8192mb ($0.095832/h) -> shared-cpu-4x-8192mb ($0.070499/h)",
+        "performance-2x-4096mb ($0.091667/h) -> shared-cpu-2x-4096mb ($0.035266/h)",
+        "performance-2x-8192mb ($0.124999/h) -> shared-cpu-4x-8192mb ($0.070499/h)"
+      ],
+      "explicit_selector_probes": {
+        "size": "400 C013: compute v1 does not serve 'size' yet: remove it",
+        "tier": "400 S004: unknown field 'tier'",
+        "cpu_kind": "400 S004: unknown field 'cpu_kind'"
+      },
+      "plan_matrix_18_rows": [
+        {
+          "catalog_size": "shared-cpu-1x-256mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 256,
+          "catalog_usd_per_hour": "0.003042000000",
+          "planned_size": "shared-cpu-1x-256mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 1,
+          "planned_memory_mb": 256,
+          "planned_usd_per_hour": "0.003042000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-1x-512mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 512,
+          "catalog_usd_per_hour": "0.005126000000",
+          "planned_size": "shared-cpu-1x-512mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 1,
+          "planned_memory_mb": 512,
+          "planned_usd_per_hour": "0.005126000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-1x-1024mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 1024,
+          "catalog_usd_per_hour": "0.009306000000",
+          "planned_size": "shared-cpu-1x-1024mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 1,
+          "planned_memory_mb": 1024,
+          "planned_usd_per_hour": "0.009306000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-1x-2048mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 2048,
+          "catalog_usd_per_hour": "0.017640000000",
+          "planned_size": "shared-cpu-1x-2048mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 1,
+          "planned_memory_mb": 2048,
+          "planned_usd_per_hour": "0.017640000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-2x-512mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 512,
+          "catalog_usd_per_hour": "0.006084000000",
+          "planned_size": "shared-cpu-2x-512mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 2,
+          "planned_memory_mb": 512,
+          "planned_usd_per_hour": "0.006084000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-2x-1024mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 1024,
+          "catalog_usd_per_hour": "0.010249000000",
+          "planned_size": "shared-cpu-2x-1024mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 2,
+          "planned_memory_mb": 1024,
+          "planned_usd_per_hour": "0.010249000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-2x-2048mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 2048,
+          "catalog_usd_per_hour": "0.018598000000",
+          "planned_size": "shared-cpu-2x-2048mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 2,
+          "planned_memory_mb": 2048,
+          "planned_usd_per_hour": "0.018598000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-2x-4096mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 4096,
+          "catalog_usd_per_hour": "0.035266000000",
+          "planned_size": "shared-cpu-2x-4096mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 2,
+          "planned_memory_mb": 4096,
+          "planned_usd_per_hour": "0.035266000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-4x-1024mb",
+          "catalog_cpus": 4,
+          "catalog_memory_mb": 1024,
+          "catalog_usd_per_hour": "0.012168000000",
+          "planned_size": "shared-cpu-4x-1024mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 4,
+          "planned_memory_mb": 1024,
+          "planned_usd_per_hour": "0.012168000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-4x-2048mb",
+          "catalog_cpus": 4,
+          "catalog_memory_mb": 2048,
+          "catalog_usd_per_hour": "0.020498000000",
+          "planned_size": "shared-cpu-4x-2048mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 4,
+          "planned_memory_mb": 2048,
+          "planned_usd_per_hour": "0.020498000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-4x-4096mb",
+          "catalog_cpus": 4,
+          "catalog_memory_mb": 4096,
+          "catalog_usd_per_hour": "0.037166000000",
+          "planned_size": "shared-cpu-4x-4096mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 4,
+          "planned_memory_mb": 4096,
+          "planned_usd_per_hour": "0.037166000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-4x-8192mb",
+          "catalog_cpus": 4,
+          "catalog_memory_mb": 8192,
+          "catalog_usd_per_hour": "0.070499000000",
+          "planned_size": "shared-cpu-4x-8192mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 4,
+          "planned_memory_mb": 8192,
+          "planned_usd_per_hour": "0.070499000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "performance-1x-2048mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 2048,
+          "catalog_usd_per_hour": "0.045832000000",
+          "planned_size": "shared-cpu-1x-2048mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 1,
+          "planned_memory_mb": 2048,
+          "planned_usd_per_hour": "0.017640000000",
+          "exact_match": false
+        },
+        {
+          "catalog_size": "performance-1x-4096mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 4096,
+          "catalog_usd_per_hour": "0.062500000000",
+          "planned_size": "shared-cpu-2x-4096mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 2,
+          "planned_memory_mb": 4096,
+          "planned_usd_per_hour": "0.035266000000",
+          "exact_match": false
+        },
+        {
+          "catalog_size": "performance-1x-8192mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 8192,
+          "catalog_usd_per_hour": "0.095832000000",
+          "planned_size": "shared-cpu-4x-8192mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 4,
+          "planned_memory_mb": 8192,
+          "planned_usd_per_hour": "0.070499000000",
+          "exact_match": false
+        },
+        {
+          "catalog_size": "performance-2x-4096mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 4096,
+          "catalog_usd_per_hour": "0.091667000000",
+          "planned_size": "shared-cpu-2x-4096mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 2,
+          "planned_memory_mb": 4096,
+          "planned_usd_per_hour": "0.035266000000",
+          "exact_match": false
+        },
+        {
+          "catalog_size": "performance-2x-8192mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 8192,
+          "catalog_usd_per_hour": "0.124999000000",
+          "planned_size": "shared-cpu-4x-8192mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 4,
+          "planned_memory_mb": 8192,
+          "planned_usd_per_hour": "0.070499000000",
+          "exact_match": false
+        },
+        {
+          "catalog_size": "performance-2x-16384mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 16384,
+          "catalog_usd_per_hour": "0.191668000000",
+          "planned_size": "performance-2x-16384mb",
+          "planned_cpu_kind": "performance",
+          "planned_cpus": 2,
+          "planned_memory_mb": 16384,
+          "planned_usd_per_hour": "0.191668000000",
+          "exact_match": true
+        }
+      ],
+      "live_runtime_count": 3,
+      "live_runtime_receipts": [
+        {
+          "tier": "shared-cpu-1x-256mb",
+          "app": "denis8/vg-r4-c132-0-35071",
+          "server_id": "9a56d140-3fc1-4e65-bcaf-fe1abac67dd2",
+          "http_status": 200,
+          "http_latency_ms": 232.6,
+          "http_body": "tier=shared-cpu-1x-256mb;build=r4-35071-a",
+          "marker_match": true,
+          "reported_cpu": {
+            "cpus": 1,
+            "size": "shared-cpu-1x-256mb",
+            "cpu_kind": "shared",
+            "memory_mb": 256
+          },
+          "usd_per_hour": "0.003042000000",
+          "billed_seconds": "6.526114000000000000",
+          "spent_usd": "0.000005514566",
+          "final_status": "stopped"
+        },
+        {
+          "tier": "shared-cpu-2x-512mb",
+          "app": "denis8/vg-r4-c132-1-35071",
+          "server_id": "d5f2dda1-0a6a-4d83-a5da-a63425626db3",
+          "http_status": 200,
+          "http_latency_ms": 297.8,
+          "http_body": "tier=shared-cpu-2x-512mb;build=r4-35071-b",
+          "marker_match": true,
+          "reported_cpu": {
+            "cpus": 2,
+            "size": "shared-cpu-2x-512mb",
+            "cpu_kind": "shared",
+            "memory_mb": 512
+          },
+          "usd_per_hour": "0.006084000000",
+          "billed_seconds": "6.643156000000000000",
+          "spent_usd": "0.000011226934",
+          "final_status": "stopped"
+        },
+        {
+          "tier": "performance-2x-16384mb",
+          "app": "denis8/vg-r4-c132-2-35071",
+          "server_id": "8e1cd031-ae98-4b4c-b84d-76f216ef0df0",
+          "http_status": 200,
+          "http_latency_ms": 217.2,
+          "http_body": "tier=performance-2x-16384mb;build=r4-35071-c",
+          "marker_match": true,
+          "reported_cpu": {
+            "cpus": 2,
+            "size": "performance-2x-16384mb",
+            "cpu_kind": "performance",
+            "memory_mb": 16384
+          },
+          "usd_per_hour": "0.191668000000",
+          "billed_seconds": "4.746737000000000000",
+          "spent_usd": "0.000252721552",
+          "final_status": "stopped"
+        }
+      ]
+    },
+    "C133": {
+      "app": "denis8/vg-r4-c133-35840",
+      "build": "c133-node-35840",
+      "env": "preview",
+      "release_id": "f3619751-1cae-47d0-a409-5b1c4aaaec0d",
+      "version_number": 1,
+      "server_id": "e8e01bc1-58c3-4035-8768-4b3815c9a5cc",
+      "compute_get_running": {
+        "id": "e8e01bc1-58c3-4035-8768-4b3815c9a5cc",
+        "status": "running",
+        "cpu": {
+          "cpus": 1,
+          "size": "shared-cpu-1x-256mb",
+          "cpu_kind": "shared",
+          "memory_mb": 256
+        },
+        "usd_per_hour": "0.003042000000",
+        "url": "https://fma-30b3-u228-e8e01bc158c3.fly.dev"
+      },
+      "site_id": "01a2975d-e852-de31-458b-06a6e1329c8c",
+      "site_version": 1,
+      "concurrency": 4,
+      "total_requests": 8,
+      "wall_ms": 1869.3,
+      "rps": 4.28,
+      "latency_stats_ms": {
+        "min": 570.6,
+        "p50": 656.1,
+        "p95": 1076.0,
+        "max": 1076.0
+      },
+      "replies": [
+        {
+          "req_seq": 0,
+          "req_waitMs": 210,
+          "req_text": "雨☁",
+          "http_status": 200,
+          "latency_ms": 651.3,
+          "header_trace_id": "a6a471f890ed40fba4558b949b45d0ea",
+          "body": {
+            "output": {
+              "seq": 0,
+              "waitMs": 210,
+              "text": "雨☁",
+              "build": "c133-node-35840",
+              "startedMs": 1797835856527,
+              "finishedMs": 1797835856738
+            }
+          },
+          "finished_at": 1797835856.798402
+        },
+        {
+          "req_seq": 1,
+          "req_waitMs": 180,
+          "req_text": "雨☁",
+          "http_status": 200,
+          "latency_ms": 1076.0,
+          "header_trace_id": "fca194d31f9a41e98f4627ccb6d9f1bd",
+          "body": {
+            "output": {
+              "seq": 1,
+              "waitMs": 180,
+              "text": "雨☁",
+              "build": "c133-node-35840",
+              "startedMs": 1797835856983,
+              "finishedMs": 1797835857163
+            }
+          },
+          "finished_at": 1797835857.223229
+        },
+        {
+          "req_seq": 2,
+          "req_waitMs": 150,
+          "req_text": "雨☁",
+          "http_status": 200,
+          "latency_ms": 662.5,
+          "header_trace_id": "0e8934a15c16466fb49b393a0e6bc561",
+          "body": {
+            "output": {
+              "seq": 2,
+              "waitMs": 150,
+              "text": "雨☁",
+              "build": "c133-node-35840",
+              "startedMs": 1797835856601,
+              "finishedMs": 1797835856751
+            }
+          },
+          "finished_at": 1797835856.809823
+        },
+        {
+          "req_seq": 3,
+          "req_waitMs": 120,
+          "req_text": "雨☁",
+          "http_status": 200,
+          "latency_ms": 656.1,
+          "header_trace_id": "598d4d391479431584cef600eb597d9d",
+          "body": {
+            "output": {
+              "seq": 3,
+              "waitMs": 120,
+              "text": "雨☁",
+              "build": "c133-node-35840",
+              "startedMs": 1797835856625,
+              "finishedMs": 1797835856745
+            }
+          },
+          "finished_at": 1797835856.8053749
+        },
+        {
+          "req_seq": 4,
+          "req_waitMs": 90,
+          "req_text": "雨☁",
+          "http_status": 200,
+          "latency_ms": 570.6,
+          "header_trace_id": "3365d89995f3405c837a52a98f24f38a",
+          "body": {
+            "output": {
+              "seq": 4,
+              "waitMs": 90,
+              "text": "雨☁",
+              "build": "c133-node-35840",
+              "startedMs": 1797835857219,
+              "finishedMs": 1797835857309
+            }
+          },
+          "finished_at": 1797835857.36906
+        },
+        {
+          "req_seq": 5,
+          "req_waitMs": 60,
+          "req_text": "雨☁",
+          "http_status": 200,
+          "latency_ms": 591.5,
+          "header_trace_id": "55360c88016941a3b4afa08d7db83f3d",
+          "body": {
+            "output": {
+              "seq": 5,
+              "waitMs": 60,
+              "text": "雨☁",
+              "build": "c133-node-35840",
+              "startedMs": 1797835857279,
+              "finishedMs": 1797835857339
+            }
+          },
+          "finished_at": 1797835857.396998
+        },
+        {
+          "req_seq": 6,
+          "req_waitMs": 30,
+          "req_text": "雨☁",
+          "http_status": 200,
+          "latency_ms": 873.3,
+          "header_trace_id": "4dbbad8355de4385a5f9d7937f704a7c",
+          "body": {
+            "output": {
+              "seq": 6,
+              "waitMs": 30,
+              "text": "雨☁",
+              "build": "c133-node-35840",
+              "startedMs": 1797835857593,
+              "finishedMs": 1797835857623
+            }
+          },
+          "finished_at": 1797835857.683114
+        },
+        {
+          "req_seq": 7,
+          "req_waitMs": 0,
+          "req_text": "雨☁",
+          "http_status": 200,
+          "latency_ms": 777.4,
+          "header_trace_id": "18a03159227840da94742f51004f7cb0",
+          "body": {
+            "output": {
+              "seq": 7,
+              "waitMs": 0,
+              "text": "雨☁",
+              "build": "c133-node-35840",
+              "startedMs": 1797835857940,
+              "finishedMs": 1797835857940
+            }
+          },
+          "finished_at": 1797835858.000729
+        }
+      ],
+      "exact_matches": 8,
+      "distinct_trace_ids": 8,
+      "trace_ids": [
+        "a6a471f890ed40fba4558b949b45d0ea",
+        "fca194d31f9a41e98f4627ccb6d9f1bd",
+        "0e8934a15c16466fb49b393a0e6bc561",
+        "598d4d391479431584cef600eb597d9d",
+        "3365d89995f3405c837a52a98f24f38a",
+        "55360c88016941a3b4afa08d7db83f3d",
+        "4dbbad8355de4385a5f9d7937f704a7c",
+        "18a03159227840da94742f51004f7cb0"
+      ],
+      "finished_order": [
+        0,
+        3,
+        2,
+        1,
+        4,
+        5,
+        6,
+        7
+      ],
+      "trace_checks": [
+        {
+          "trace_id": "a6a471f890ed40fba4558b949b45d0ea",
+          "trace_err": false,
+          "spans_count": 2,
+          "root_ops": [
+            "echo",
+            "workload"
+          ],
+          "logs_err": false,
+          "logs_count": 2
+        },
+        {
+          "trace_id": "fca194d31f9a41e98f4627ccb6d9f1bd",
+          "trace_err": false,
+          "spans_count": 2,
+          "root_ops": [
+            "echo",
+            "workload"
+          ],
+          "logs_err": false,
+          "logs_count": 2
+        },
+        {
+          "trace_id": "0e8934a15c16466fb49b393a0e6bc561",
+          "trace_err": false,
+          "spans_count": 2,
+          "root_ops": [
+            "echo",
+            "workload"
+          ],
+          "logs_err": false,
+          "logs_count": 2
+        },
+        {
+          "trace_id": "598d4d391479431584cef600eb597d9d",
+          "trace_err": false,
+          "spans_count": 2,
+          "root_ops": [
+            "echo",
+            "workload"
+          ],
+          "logs_err": false,
+          "logs_count": 2
+        },
+        {
+          "trace_id": "3365d89995f3405c837a52a98f24f38a",
+          "trace_err": false,
+          "spans_count": 2,
+          "root_ops": [
+            "echo",
+            "workload"
+          ],
+          "logs_err": false,
+          "logs_count": 2
+        },
+        {
+          "trace_id": "55360c88016941a3b4afa08d7db83f3d",
+          "trace_err": false,
+          "spans_count": 2,
+          "root_ops": [
+            "echo",
+            "workload"
+          ],
+          "logs_err": false,
+          "logs_count": 2
+        },
+        {
+          "trace_id": "4dbbad8355de4385a5f9d7937f704a7c",
+          "trace_err": false,
+          "spans_count": 2,
+          "root_ops": [
+            "echo",
+            "workload"
+          ],
+          "logs_err": false,
+          "logs_count": 2
+        },
+        {
+          "trace_id": "18a03159227840da94742f51004f7cb0",
+          "trace_err": false,
+          "spans_count": 2,
+          "root_ops": [
+            "echo",
+            "workload"
+          ],
+          "logs_err": false,
+          "logs_count": 2
+        }
+      ],
+      "post_stop_status": "stopped",
+      "spent_usd": "0.000008695161",
+      "active_after": [
+        {
+          "id": "0b29a89d-460f-4dda-99c1-91bd788428d8",
+          "name": "denis8/vg-r4-c134-35850-signer_srv",
+          "kind": "cpu",
+          "status": "starting",
+          "provider": "fly",
+          "region": "",
+          "url": "",
+          "version": 1,
+          "gpu": null,
+          "cpu": {
+            "cpus": 1,
+            "size": "shared-cpu-1x-256mb",
+            "cpu_kind": "shared",
+            "memory_mb": 256
+          },
+          "image": "flymy/stack-node@1",
+          "usd_per_hour": "0.003042000000",
+          "spent_usd": "0E-12",
+          "held_usd": "0.003042000000",
+          "billing": {
+            "schema": "flymy.compute-billing.v1",
+            "basis": "running_seconds",
+            "billed_seconds": "0",
+            "billed_until": null,
+            "rounding": "cumulative_usd_12dp"
+          },
+          "finance": {
+            "version": null,
+            "resolution": "legacy"
+          },
+          "lease": {
+            "mode": "renewable",
+            "extendable": true,
+            "max_ttl_seconds": 604800,
+            "expires_at": "2026-12-21T06:56:53.623479+00:00",
+            "remaining_seconds": 345,
+            "extension_refusal": null
+          },
+          "readiness": {
+            "state": "waking",
+            "phase": "provisioning",
+            "phase_started_at": "2026-12-21T06:50:53.624645+00:00",
+            "wake_started_at": "2026-12-21T06:50:53.624645+00:00",
+            "observed_at": "2026-12-21T06:51:08.548103+00:00",
+            "elapsed_seconds": 14,
+            "attempt": 1,
+            "eta_seconds": null,
+            "retry_after_seconds": 5,
+            "progress": null
+          },
+          "lease_owner": "user",
+          "agent_task_uuid": null,
+          "execution_id": null,
+          "expires_at": "2026-12-21T06:56:53.623479+00:00",
+          "idle_stop_seconds": 120,
+          "started_at": null,
+          "running_at": null,
+          "stopped_at": null,
+          "error": null,
+          "has_access_key": false,
+          "identity": null
+        }
+      ]
+    },
+    "C134": {
+      "preview_failure_receipt": {
+        "app": "denis8/vg-r4-c134-35455",
+        "gen1": {
+          "err": false,
+          "resp": {
+            "schema": "flymy.app-secret.v1",
+            "app": "denis8/vg-r4-c134-35455",
+            "name": "SIGNING_KEY",
+            "set": true,
+            "version": 1,
+            "generated": true,
+            "updated_at": "2026-12-21T06:44:16.053698+00:00",
+            "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-r4-c134-35455&secret_name=SIGNING_KEY"
+          }
+        },
+        "gen2": {
+          "err": false,
+          "resp": {
+            "schema": "flymy.app-secret.v1",
+            "app": "denis8/vg-r4-c134-35455",
+            "name": "SIGNING_KEY",
+            "set": true,
+            "version": 1,
+            "generated": true,
+            "updated_at": "2026-12-21T06:44:16.053698+00:00",
+            "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-r4-c134-35455&secret_name=SIGNING_KEY"
+          }
+        },
+        "v1": {
+          "release_id": "636ed291-d617-49ae-bbb8-a70e3c58e4a3",
+          "version_number": 1,
+          "site_id": "01a29758-0805-d2e4-d3fa-485f71055acd",
+          "server_id": "7bf7a27d-5581-4aaf-b99b-de4c0e19ea2b",
+          "plan_has_secret_value_field": false,
+          "plan_changes": [
+            {
+              "resource": "signer_srv",
+              "kind": "server",
+              "action": "park",
+              "detail": "Parked until an isolated preview start.",
+              "usd_per_hour": "0.003042",
+              "usd_at_most": "0.000000",
+              "image": {
+                "ref": "flymy/stack-node@1",
+                "digest": "sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402"
+              }
+            },
+            {
+              "resource": "web",
+              "kind": "site",
+              "action": "create",
+              "detail": "1 files; sign (server)"
+            }
+          ],
+          "sign_r4": {
+            "status": 404,
+            "latency_ms": 250.2,
+            "error": "{\"code\":\"site_not_found\",\"message\":\"no such site\"}"
+          },
+          "sign_r5": {
+            "status": 404,
+            "latency_ms": 225.7,
+            "error": "{\"code\":\"site_not_found\",\"message\":\"no such site\"}"
+          },
+          "logs_snippet": "{'schema': 'flymy.compute-logs.v1', 'server_id': '7bf7a27d-5581-4aaf-b99b-de4c0e19ea2b', 'status': 'failed', 'availability': 'unsupported', 'ready_code': None, 'health': None, 'health_observed_at': None, 'logs': {'lines': [], 'bytes': 0, 'truncated': False, 'retention': 'provider_tail'}, 'error': {'code': 'secret_missing', 'message': 'denis8/vg-r4-c134-35455 has no value for its secret SIGNING_KEY; set it in FlyMy.AI and start the server again'}}"
+        },
+        "v2": {
+          "release_id": "6cebe44d-9fe9-44da-9368-1ac06e6ac52d",
+          "version_number": 2,
+          "site_id": "01a29758-23fa-ee0a-b4f0-640e82b47e07",
+          "server_id": "2b7c5bd0-c013-417a-8dae-a498df7a7260",
+          "plan_has_secret_value_field": false,
+          "plan_changes": [
+            {
+              "resource": "signer_srv",
+              "kind": "server",
+              "action": "park",
+              "detail": "Parked until an isolated preview start.",
+              "usd_per_hour": "0.003042",
+              "usd_at_most": "0.000000",
+              "image": {
+                "ref": "flymy/stack-node@1",
+                "digest": "sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402"
+              }
+            },
+            {
+              "resource": "web",
+              "kind": "site",
+              "action": "publish",
+              "detail": "1 files; sign (server)"
+            }
+          ],
+          "sign_r4": {
+            "status": 404,
+            "latency_ms": 236.8,
+            "error": "{\"code\":\"site_not_found\",\"message\":\"no such site\"}"
+          },
+          "sign_r5": {
+            "status": 404,
+            "latency_ms": 260.1,
+            "error": "{\"code\":\"site_not_found\",\"message\":\"no such site\"}"
+          },
+          "logs_snippet": "{'schema': 'flymy.compute-logs.v1', 'server_id': '2b7c5bd0-c013-417a-8dae-a498df7a7260', 'status': 'failed', 'availability': 'unsupported', 'ready_code': None, 'health': None, 'health_observed_at': None, 'logs': {'lines': [], 'bytes': 0, 'truncated': False, 'retention': 'provider_tail'}, 'error': {'code': 'secret_missing', 'message': 'denis8/vg-r4-c134-35455 has no value for its secret SIGNING_KEY; set it in FlyMy.AI and start the server again'}}"
+        },
+        "secrets_list": {
+          "err": false,
+          "resp": {
+            "schema": "flymy.app-secrets.v1",
+            "app": "denis8/vg-r4-c134-35455",
+            "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-r4-c134-35455",
+            "secrets": [
+              {
+                "name": "SIGNING_KEY",
+                "set": true,
+                "version": 1,
+                "generated": true,
+                "updated_at": "2026-12-21T06:44:16.053698+00:00",
+                "declared": true,
+                "used_by": [
+                  "modules.signer_srv.with.env.SIGNING_KEY"
+                ],
+                "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-r4-c134-35455&secret_name=SIGNING_KEY"
+              }
+            ]
+          }
+        },
+        "server_billing": [
+          {
+            "id": "7bf7a27d-5581-4aaf-b99b-de4c0e19ea2b",
+            "status": "failed",
+            "spent_usd": "0E-12"
+          },
+          {
+            "id": "2b7c5bd0-c013-417a-8dae-a498df7a7260",
+            "status": "failed",
+            "spent_usd": "0E-12"
+          }
+        ],
+        "active_after": []
+      },
+      "prod_pass_receipt": {
+        "app": "denis8/vg-r4-c134ok-36027",
+        "env": "prod",
+        "old_v1_error": {
+          "code": "fly_outcome_unknown",
+          "message": "ReadTimeout; the provider shows no server for it, so the create is not repeated"
+        },
+        "gen1": {
+          "schema": "flymy.app-secret.v1",
+          "app": "denis8/vg-r4-c134ok-36027",
+          "name": "SIGNING_KEY",
+          "set": true,
+          "version": 1,
+          "generated": true,
+          "updated_at": "2026-12-21T06:53:47.285412+00:00",
+          "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-r4-c134ok-36027&secret_name=SIGNING_KEY"
+        },
+        "gen2": {
+          "schema": "flymy.app-secret.v1",
+          "app": "denis8/vg-r4-c134ok-36027",
+          "name": "SIGNING_KEY",
+          "set": true,
+          "version": 1,
+          "generated": true,
+          "updated_at": "2026-12-21T06:53:47.285412+00:00",
+          "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-r4-c134ok-36027&secret_name=SIGNING_KEY"
+        },
+        "v1": {
+          "release_id": "4a3c3ca0-3786-4b6c-9dd9-284ef0e7639d",
+          "version_number": 1,
+          "site_id": "01a29760-c1ff-929d-8f61-f47116030404",
+          "server_id": "3200a462-e024-4261-bdbb-04f1e889f927",
+          "server_status": "running",
+          "plan_changes": [
+            {
+              "resource": "signer_srv",
+              "kind": "server",
+              "action": "rent",
+              "detail": "flymy/stack-node@1, $0.0030/h, ttl 6m, stops after 2m idle",
+              "usd_per_hour": "0.003042",
+              "usd_at_most": "0.000304",
+              "image": {
+                "ref": "flymy/stack-node@1",
+                "digest": "sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402"
+              }
+            },
+            {
+              "resource": "web",
+              "kind": "site",
+              "action": "create",
+              "detail": "1 files; sign (server)"
+            }
+          ],
+          "sign_r4": {
+            "status": 200,
+            "latency_ms": 431.0,
+            "trace_id": "6906036ebb20412da98a9441c70a7232",
+            "body": {
+              "output": {
+                "build": "c134-v1-36027",
+                "message": "r4",
+                "hmac": "2a642e6e32588451c76d6e65bb4b68af257a83918e120761da33b5b451d47973",
+                "keyLen": 32
+              }
+            }
+          },
+          "sign_r5": {
+            "status": 200,
+            "latency_ms": 492.9,
+            "trace_id": "3dc37a4b0a0141528eba244c77933192",
+            "body": {
+              "output": {
+                "build": "c134-v1-36027",
+                "message": "r5",
+                "hmac": "90c6573d07342e6635db873beda6217c3f4b026afdf99083c56ea8244cb71ffd",
+                "keyLen": 32
+              }
+            }
+          },
+          "logs_snippet": "{'schema': 'flymy.compute-logs.v1', 'server_id': '3200a462-e024-4261-bdbb-04f1e889f927', 'status': 'running', 'availability': 'live', 'ready_code': None, 'health': None, 'health_observed_at': None, 'logs': {'lines': ['2026-12-21T06:53:56Z [info] Pulling container image docker-hub-mirror.fly.io/library/node@sha256:2c752226d477b4a886378baa95b9af252be59301b725fdb0b7e15208131505a8', '2026-12-21T06:53:56Z [info] Container image docker-hub-mirror.fly.io/library/node@sha256:2c752226d477b4a886378baa95b9af252be59301b725fdb0b7e15208131505a8 already prepared', '2026-12-21T06:53:57Z [info] Configuring fir"
+        },
+        "v2": {
+          "release_id": "2eb6d5c8-d33e-4308-be71-d5ed8ce97fab",
+          "version_number": 2,
+          "site_id": "01a29760-c1ff-929d-8f61-f47116030404",
+          "server_id": "64075336-85a0-495f-94b3-eea4abe3e0c7",
+          "server_status": "running",
+          "plan_changes": [
+            {
+              "resource": "signer_srv",
+              "kind": "server",
+              "action": "replace",
+              "detail": "flymy/stack-node@1, $0.0030/h, ttl 6m, stops after 2m idle",
+              "usd_per_hour": "0.003042",
+              "usd_at_most": "0.000304",
+              "image": {
+                "ref": "flymy/stack-node@1",
+                "digest": "sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402"
+              }
+            },
+            {
+              "resource": "web",
+              "kind": "site",
+              "action": "publish",
+              "detail": "1 files; sign (server)"
+            }
+          ],
+          "sign_r4": {
+            "status": 200,
+            "latency_ms": 447.1,
+            "trace_id": "1c6f173b99ad4752bf3e690f59fce180",
+            "body": {
+              "output": {
+                "build": "c134-v2-36027",
+                "message": "r4",
+                "hmac": "2a642e6e32588451c76d6e65bb4b68af257a83918e120761da33b5b451d47973",
+                "keyLen": 32
+              }
+            }
+          },
+          "sign_r5": {
+            "status": 200,
+            "latency_ms": 423.0,
+            "trace_id": "7990a9d17620455784bb74bded2a7870",
+            "body": {
+              "output": {
+                "build": "c134-v2-36027",
+                "message": "r5",
+                "hmac": "90c6573d07342e6635db873beda6217c3f4b026afdf99083c56ea8244cb71ffd",
+                "keyLen": 32
+              }
+            }
+          },
+          "logs_snippet": "{'schema': 'flymy.compute-logs.v1', 'server_id': '64075336-85a0-495f-94b3-eea4abe3e0c7', 'status': 'running', 'availability': 'live', 'ready_code': None, 'health': None, 'health_observed_at': None, 'logs': {'lines': ['2026-12-21T06:54:11Z [info] Pulling container image docker-hub-mirror.fly.io/library/node@sha256:2c752226d477b4a886378baa95b9af252be59301b725fdb0b7e15208131505a8', '2026-12-21T06:54:13Z [info] Successfully prepared image docker-hub-mirror.fly.io/library/node@sha256:2c752226d477b4a886378baa95b9af252be59301b725fdb0b7e15208131505a8 (2.024253837s)', '2026-12-21T06:54:14Z [info] Confi"
+        },
+        "secrets_list": {
+          "schema": "flymy.app-secrets.v1",
+          "app": "denis8/vg-r4-c134ok-36027",
+          "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-r4-c134ok-36027",
+          "secrets": [
+            {
+              "name": "SIGNING_KEY",
+              "set": true,
+              "version": 1,
+              "generated": true,
+              "updated_at": "2026-12-21T06:53:47.285412+00:00",
+              "declared": true,
+              "used_by": [
+                "modules.signer_srv.with.env.SIGNING_KEY"
+              ],
+              "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-r4-c134ok-36027&secret_name=SIGNING_KEY"
+            }
+          ]
+        },
+        "checks": {
+          "idempotent_generate": true,
+          "distinct_builds": true,
+          "distinct_servers": true,
+          "same_hmac_r4": true,
+          "same_hmac_r5": true,
+          "diff_hmac_r4_vs_r5": true,
+          "single_secret_version": true,
+          "only_signer_bound": true,
+          "metadata_only_no_value_key": true
+        },
+        "server_billing": [
+          {
+            "id": "3200a462-e024-4261-bdbb-04f1e889f927",
+            "status": "stopped",
+            "spent_usd": "0.000006528463"
+          },
+          {
+            "id": "64075336-85a0-495f-94b3-eea4abe3e0c7",
+            "status": "stopped",
+            "spent_usd": "0.000004254461"
+          }
+        ]
+      }
+    },
+    "C135": {
+      "preview_receipt": {
+        "app": "denis8/vg-r4-c135v2-36076",
+        "env": "preview",
+        "release_id": "26ccee15-0bf1-40d5-afc2-09ce32cc3417",
+        "storages_in_status": {
+          "cart_files_res": {
+            "storage": "2108eb2e-b749-4c8f-b227-28f2c25e2218",
+            "type": "files",
+            "scope": "app",
+            "retention": "1d"
+          },
+          "cart_kv_mod.storage": {
+            "storage": "61a551fb-84b6-4e09-8a1a-ce414040d6d5",
+            "type": "kv",
+            "scope": "app",
+            "retention": "1d"
+          }
+        },
+        "server_id": "27fdda6b-0b57-49c6-bc83-9c93e76ddf8d",
+        "private_storage_kv_write_probe": {
+          "err": true,
+          "resp": {
+            "outcome": "rejected",
+            "retryable": false,
+            "operation_key": "c135v2-kvp-36076-2432d651",
+            "detail": {
+              "code": "backend_rejected",
+              "status": 404,
+              "backend_code": "storage_not_found"
+            },
+            "message": "Nothing started: Backend POST /agents/apps/storage/file/ failed: 404 {\"code\":\"storage_not_found\",\"message\":\"denis8/vg-r4-c135v2-36076 has no storage 'cart_kv_mod.storage'\"}. Fix the arguments and use a new operation_key."
+          }
+        },
+        "seed": {
+          "err": false,
+          "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d",
+          "resp": {
+            "schema": "flymy.app-storage-object.v1",
+            "app": "denis8/vg-r4-c135v2-36076",
+            "storage": "cart_files_res",
+            "object": {
+              "path": "cart.json",
+              "key": "c280e6f806a44cc4a6a809b2156c0759.json",
+              "storage": "cart_files_res",
+              "url": "https://storage.googleapis.com/open-inference-results/agent-files/228/app-storage/2108eb2eb7494c8fb22728f2c25e2218/c280e6f806a44cc4a6a809b2156c0759.json",
+              "content_type": "application/json",
+              "bytes": 7,
+              "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d",
+              "created_at": "2026-12-21T06:54:56.034834+00:00",
+              "expires_at": "2026-12-22T06:54:56.034834+00:00"
+            },
+            "replaced": null
+          }
+        },
+        "race_results": [
+          {
+            "val": 1,
+            "err": false,
+            "latency_ms": 539.3,
+            "resp": {
+              "schema": "flymy.app-storage-object.v1",
+              "app": "denis8/vg-r4-c135v2-36076",
+              "storage": "cart_files_res",
+              "object": {
+                "path": "cart.json",
+                "key": "fba6488cdbc247a7988ac28aee58abf8.json",
+                "storage": "cart_files_res",
+                "url": "https://storage.googleapis.com/open-inference-results/agent-files/228/app-storage/2108eb2eb7494c8fb22728f2c25e2218/fba6488cdbc247a7988ac28aee58abf8.json",
+                "content_type": "application/json",
+                "bytes": 8,
+                "sha256": "9ab2253fc38981f5be9c25cf0a34b62cdf334652344bdef16b3d5dbc0b74f2f1",
+                "created_at": "2026-12-21T06:54:57.149081+00:00",
+                "expires_at": "2026-12-22T06:54:57.149081+00:00"
+              },
+              "replaced": {
+                "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d",
+                "bytes": 7
+              }
+            }
+          },
+          {
+            "val": 2,
+            "err": true,
+            "latency_ms": 562.3,
+            "resp": {
+              "outcome": "rejected",
+              "retryable": false,
+              "operation_key": "c135v2-race-v2-36076-fbbf6850",
+              "detail": {
+                "code": "backend_rejected",
+                "status": 412,
+                "backend_code": "precondition_failed"
+              },
+              "message": "Nothing started: Backend POST /agents/apps/storage/file/ failed: 412 {\"code\":\"precondition_failed\",\"message\":\"cart.json is not the version you read: it is sha256 9ab2253fc38981f5be9c25cf0a34b62cdf334652344bdef16b3d5dbc0b74f2f1\"}. Fix the arguments and use a new operation_key."
+            }
+          }
+        ],
+        "storage_read": {
+          "err": false,
+          "resp": {
+            "schema": "flymy.app-storage-file.v1",
+            "app": "denis8/vg-r4-c135v2-36076",
+            "path": "cart.json",
+            "key": "fba6488cdbc247a7988ac28aee58abf8.json",
+            "storage": "cart_files_res",
+            "url": "https://storage.googleapis.com/open-inference-results/agent-files/228/app-storage/2108eb2eb7494c8fb22728f2c25e2218/fba6488cdbc247a7988ac28aee58abf8.json",
+            "content_type": "application/json",
+            "bytes": 8,
+            "sha256": "9ab2253fc38981f5be9c25cf0a34b62cdf334652344bdef16b3d5dbc0b74f2f1",
+            "created_at": "2026-12-21T06:54:57.149081+00:00",
+            "expires_at": "2026-12-22T06:54:57.149081+00:00",
+            "text": true,
+            "offset": 0,
+            "length": 8,
+            "next_offset": null,
+            "content": "{\"v\": 1}"
+          }
+        },
+        "site_bridge_cart": {
+          "status": 200,
+          "latency_ms": 1738.0,
+          "trace_id": "70e1870dc9e34379bc73661856e85a05",
+          "body": {
+            "output": {
+              "api_url": "https://backend.flymy.ai",
+              "path": "cart.json",
+              "token_status": 200,
+              "token_url": "https://backend.flymy.ai/api/v1/agents/apps/runtime/token/",
+              "files_status": 404,
+              "files_err": "{\"code\":\"not_declared\",\"message\":\"release 1 of denis8/vg-r4-c135v2-36076 declares no call 'cart_files' for this server\"}",
+              "kv_cas": {
+                "seed": [
+                  404,
+                  "{\"code\":\"not_declared\",\"message\":\"release 1 of denis8/vg-r4-c135v2-36076 declares no call 'cart_kv' for this server\"}"
+                ],
+                "win": [
+                  404,
+                  "{\"code\":\"not_declared\",\"message\":\"release 1 of denis8/vg-r4-c135v2-36076 declares no call 'cart_kv' for this server\"}"
+                ],
+                "conflict": [
+                  404,
+                  "{\"code\":\"not_declared\",\"message\":\"release 1 of denis8/vg-r4-c135v2-36076 declares no call 'cart_kv' for this server\"}"
+                ],
+                "read": [
+                  404,
+                  "{\"code\":\"not_declared\",\"message\":\"release 1 of denis8/vg-r4-c135v2-36076 declares no call 'cart_kv' for this server\"}"
+                ]
+              }
+            }
+          }
+        },
+        "post_stop_status": "stopped",
+        "spent_usd": "0.000005800272"
+      },
+      "prod_pass_receipt": {
+        "app": "denis8/vg-r4-c135p-36183",
+        "env": "prod",
+        "release_id": "992ee079-ecd8-41ff-bda6-7592f1df57b3",
+        "site_id": "01a29763-211e-2c22-2319-b78e45c5b652",
+        "server_id": "f91f2e41-c83c-4955-9958-80559f64f623",
+        "seed_sha": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d",
+        "race_results": [
+          {
+            "val": 1,
+            "err": false,
+            "latency_ms": 547.0,
+            "resp": {
+              "schema": "flymy.app-storage-object.v1",
+              "app": "denis8/vg-r4-c135p-36183",
+              "storage": "cart_files_res",
+              "object": {
+                "path": "cart.json",
+                "key": "6756423e4f574e238780b4e6c045c810.json",
+                "storage": "cart_files_res",
+                "url": "https://storage.googleapis.com/open-inference-results/agent-files/228/app-storage/9a3efb625d0c4eee956f179fd91c45b5/6756423e4f574e238780b4e6c045c810.json",
+                "content_type": "application/json",
+                "bytes": 8,
+                "sha256": "9ab2253fc38981f5be9c25cf0a34b62cdf334652344bdef16b3d5dbc0b74f2f1",
+                "created_at": "2026-12-21T06:56:40.619181+00:00",
+                "expires_at": "2026-12-22T06:56:40.619181+00:00"
+              },
+              "replaced": {
+                "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d",
+                "bytes": 7
+              }
+            }
+          },
+          {
+            "val": 2,
+            "err": true,
+            "latency_ms": 556.3,
+            "resp": {
+              "outcome": "rejected",
+              "retryable": false,
+              "operation_key": "c135p-race-v2-36183-148f170b",
+              "detail": {
+                "code": "backend_rejected",
+                "status": 412,
+                "backend_code": "precondition_failed"
+              },
+              "message": "Nothing started: Backend POST /agents/apps/storage/file/ failed: 412 {\"code\":\"precondition_failed\",\"message\":\"cart.json is not the version you read: it is sha256 9ab2253fc38981f5be9c25cf0a34b62cdf334652344bdef16b3d5dbc0b74f2f1\"}. Fix the arguments and use a new operation_key."
+            }
+          }
+        ],
+        "storage_read": {
+          "schema": "flymy.app-storage-file.v1",
+          "app": "denis8/vg-r4-c135p-36183",
+          "path": "cart.json",
+          "key": "6756423e4f574e238780b4e6c045c810.json",
+          "storage": "cart_files_res",
+          "url": "https://storage.googleapis.com/open-inference-results/agent-files/228/app-storage/9a3efb625d0c4eee956f179fd91c45b5/6756423e4f574e238780b4e6c045c810.json",
+          "content_type": "application/json",
+          "bytes": 8,
+          "sha256": "9ab2253fc38981f5be9c25cf0a34b62cdf334652344bdef16b3d5dbc0b74f2f1",
+          "created_at": "2026-12-21T06:56:40.619181+00:00",
+          "expires_at": "2026-12-22T06:56:40.619181+00:00",
+          "text": true,
+          "offset": 0,
+          "length": 8,
+          "next_offset": null,
+          "content": "{\"v\": 1}"
+        },
+        "site_bridge_cart": {
+          "status": 200,
+          "latency_ms": 1511.7,
+          "trace_id": "b18b2c9fd0d14036b5cf10df9108ef79",
+          "body": {
+            "output": {
+              "token_status": 200,
+              "path": "cart.json",
+              "files_status": 200,
+              "files_json": {
+                "v": 1
+              },
+              "kv_cas": {
+                "seed": [
+                  200,
+                  "{\"key\":\"cart.json\",\"revision\":1,\"sha256\":\"ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d\",\"size_bytes\":7}"
+                ],
+                "win": [
+                  200,
+                  "{\"key\":\"cart.json\",\"revision\":2,\"sha256\":\"afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91\",\"size_bytes\":7}"
+                ],
+                "conflict": [
+                  409,
+                  "{\"code\":\"precondition_failed\",\"message\":\"Private value changed; read it before writing\"}"
+                ],
+                "read": [
+                  200,
+                  "{\"object\":{\"key\":\"cart.json\",\"value\":{\"v\":1},\"revision\":2,\"sha256\":\"afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91\",\"updated_at\":\"2026-12-21T06:56:42.172372+00:00\"}}"
+                ]
+              }
+            }
+          }
+        },
+        "files_reader_match": true,
+        "post_stop_status": "stopped",
+        "spent_usd": "0.000005767193"
+      }
+    },
+    "C136": {
+      "app": "denis8/vg-r4-c136-35977",
+      "env": "preview",
+      "policy_probes": {
+        "rented_server_network_field": "REJECTED 400 unknown_input at modules.srv.with (not silently dropped)",
+        "workload_network_field": "REJECTED 400 S004 unknown field 'network' (not silently dropped)",
+        "cpu_access_private": "REJECTED 400 config_invalid: compute v1 serves code servers publicly; private, viewer and app routes need the gateway"
+      },
+      "timeline": [
+        {
+          "since_tick2_s": 49.9,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "billed_s": "0E-18",
+          "stopped_at": null
+        },
+        {
+          "since_tick2_s": 65.3,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "billed_s": "0E-18",
+          "stopped_at": null
+        },
+        {
+          "since_tick2_s": 80.6,
+          "status": "running",
+          "spent_usd": "0.000147475330",
+          "billed_s": "174.527018000000000000",
+          "stopped_at": null
+        },
+        {
+          "since_tick2_s": 95.9,
+          "status": "running",
+          "spent_usd": "0.000147475330",
+          "billed_s": "174.527018000000000000",
+          "stopped_at": null
+        },
+        {
+          "since_tick2_s": 111.2,
+          "status": "running",
+          "spent_usd": "0.000147475330",
+          "billed_s": "174.527018000000000000",
+          "stopped_at": null
+        },
+        {
+          "since_tick2_s": 126.4,
+          "status": "running",
+          "spent_usd": "0.000147475330",
+          "billed_s": "174.527018000000000000",
+          "stopped_at": null
+        },
+        {
+          "since_tick2_s": 141.7,
+          "status": "running",
+          "spent_usd": "0.000147475330",
+          "billed_s": "174.527018000000000000",
+          "stopped_at": null
+        },
+        {
+          "since_tick2_s": 157.0,
+          "status": "running",
+          "spent_usd": "0.000147475330",
+          "billed_s": "174.527018000000000000",
+          "stopped_at": null
+        },
+        {
+          "since_tick2_s": 172.3,
+          "status": "running",
+          "spent_usd": "0.000147475330",
+          "billed_s": "174.527018000000000000",
+          "stopped_at": null
+        },
+        {
+          "since_tick2_s": 187.6,
+          "status": "running",
+          "spent_usd": "0.000147475330",
+          "billed_s": "174.527018000000000000",
+          "stopped_at": null
+        },
+        {
+          "since_tick2_s": 202.9,
+          "status": "running",
+          "spent_usd": "0.000147475330",
+          "billed_s": "174.527018000000000000",
+          "stopped_at": null
+        },
+        {
+          "since_tick2_s": 218.1,
+          "status": "running",
+          "spent_usd": "0.000147475330",
+          "billed_s": "174.527018000000000000",
+          "stopped_at": null
+        },
+        {
+          "since_tick2_s": 233.4,
+          "status": "running",
+          "spent_usd": "0.000147475330",
+          "billed_s": "174.527018000000000000",
+          "stopped_at": null
+        }
+      ],
+      "plan_changes": [
+        {
+          "resource": "idle_node",
+          "kind": "server",
+          "action": "park",
+          "detail": "Parked until an isolated preview start.",
+          "usd_per_hour": "0.003042",
+          "usd_at_most": "0.000000",
+          "image": {
+            "ref": "flymy/stack-node@1",
+            "digest": "sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402"
+          }
+        },
+        {
+          "resource": "web",
+          "kind": "site",
+          "action": "create",
+          "detail": "1 files; tick (server)"
+        }
+      ],
+      "release_id": "531c611f-046f-45d5-89d5-37ee728e1a0e",
+      "version_number": 1,
+      "server_id": "01c1e360-2b88-43aa-b78b-cb7cf233d072",
+      "projects_get_resource": {
+        "resource": "idle_node",
+        "app": "denis8/vg-r4-c136-35977",
+        "project": "app:denis8/vg-r4-c136-35977",
+        "url": "https://app.flymy.ai/projects/denis8/vg-r4-c136-35977",
+        "environment": "preview",
+        "binding_id": 49,
+        "binding_generation": 2,
+        "head_generation": 1,
+        "policy_epoch": 0,
+        "power_policy": "always_on",
+        "desired_state": "waking",
+        "observed_state": "waking",
+        "state": "waking",
+        "phase": "provisioning",
+        "eta_seconds": null,
+        "elapsed_seconds": 0,
+        "retry_after_seconds": 5,
+        "server_id": "01c1e360-2b88-43aa-b78b-cb7cf233d072",
+        "provider": "fly",
+        "usd_per_hour": "0.003042000000",
+        "spent_usd": "0E-12",
+        "wake_operation_key": "reswake:49:g2",
+        "readiness": {
+          "state": "waking",
+          "phase": "provisioning",
+          "phase_started_at": "2026-12-21T06:53:00.394531+00:00",
+          "wake_started_at": "2026-12-21T06:53:00.394531+00:00",
+          "observed_at": "2026-12-21T06:53:00.900116+00:00",
+          "elapsed_seconds": 0,
+          "attempt": 1,
+          "eta_seconds": null,
+          "retry_after_seconds": 5,
+          "progress": null
+        },
+        "lease": {
+          "mode": "finite",
+          "extendable": false,
+          "max_ttl_seconds": 604800,
+          "expires_at": "2026-12-21T07:01:00.393335+00:00",
+          "remaining_seconds": 479,
+          "extension_refusal": "finite_lease"
+        }
+      },
+      "projects_health": {
+        "schema": "flymy.project-health.v1",
+        "project": "app:denis8/vg-r4-c136-35977",
+        "kind": "app",
+        "status": "healthy",
+        "run_state": "running",
+        "head_release_status": "succeeded",
+        "budget_paused": false,
+        "window_minutes": 60,
+        "computed_at": "2026-12-21T06:53:01.120307+00:00",
+        "runs": {
+          "total": 0,
+          "completed": 0,
+          "failed": 0,
+          "running": 0,
+          "other": 0,
+          "error_rate": 0
+        },
+        "errors": {
+          "total": 0,
+          "agent_runs": 0,
+          "page_calls": 0,
+          "server_calls": 0,
+          "servers": 0,
+          "triggers": 0,
+          "releases": 0
+        },
+        "components": {
+          "agents": 0,
+          "sites": 1,
+          "servers": 0
+        }
+      },
+      "projects_errors_count": 0,
+      "initial_compute_get": {
+        "id": "01c1e360-2b88-43aa-b78b-cb7cf233d072",
+        "status": "running",
+        "idle_stop_seconds": 120,
+        "expires_at": "2026-12-21T07:01:00.393335+00:00",
+        "usd_per_hour": "0.003042000000",
+        "url": "https://fma-30b3-u228-01c1e3602b88.fly.dev",
+        "readiness": {
+          "state": "live",
+          "phase": "serving",
+          "phase_started_at": "2026-12-21T06:53:09.374411+00:00",
+          "wake_started_at": "2026-12-21T06:53:07.326872+00:00",
+          "observed_at": "2026-12-21T06:53:10.638410+00:00",
+          "elapsed_seconds": null,
+          "attempt": 1,
+          "eta_seconds": null,
+          "retry_after_seconds": null,
+          "progress": null
+        }
+      },
+      "tick1": {
+        "seq": 1,
+        "status": 200,
+        "latency_ms": 462.3,
+        "trace_id": "c5870e341923423d8ebc5d59c34fe188",
+        "body": {
+          "output": {
+            "seq": 1,
+            "ticks": 1,
+            "bootedAt": 1797835990885,
+            "now": 1797835991928
+          }
+        }
+      },
+      "tick2": {
+        "seq": 2,
+        "status": 200,
+        "latency_ms": 493.5,
+        "trace_id": "77a5af8a06b3420793107ac726b3e258",
+        "body": {
+          "output": {
+            "seq": 2,
+            "ticks": 2,
+            "bootedAt": 1797835990885,
+            "now": 1797836087733
+          }
+        }
+      },
+      "tick2_offset_s": 95.8,
+      "at_t130s": {
+        "offset_from_tick1_s": 130.5,
+        "status": "running",
+        "spent_usd": "0E-12",
+        "billed_s": "0E-18"
+      },
+      "idle_transition_status": null,
+      "final_status": "stopped",
+      "final_spent_usd": "0.000280667920",
+      "active_after": [
+        {
+          "id": "d26e404e-d581-4464-801e-b663da63d664",
+          "name": "denis8/noca-macos-realtime-gpu-vllm",
+          "kind": "gpu",
+          "status": "starting",
+          "provider": "broker",
+          "region": "global",
+          "url": null,
+          "version": 1,
+          "gpu": {
+            "sku": "runpod-NVIDIA_GeForce_RTX_4090-POD",
+            "class": "rtx-4090",
+            "count": 1,
+            "vram_gb": 24,
+            "physical_gpu": "RTX_4090",
+            "physical_provider": "runpod"
+          },
+          "cpu": null,
+          "image": "flymy/stack-vllm@1",
+          "usd_per_hour": "1.100000000000",
+          "spent_usd": "0.007234000000",
+          "held_usd": "0.492766000000",
+          "billing": {
+            "schema": "flymy.compute-billing.v1",
+            "basis": "running_seconds",
+            "billed_seconds": null,
+            "billed_until": "2026-12-21T06:56:03.821880+00:00",
+            "rounding": "legacy_unknown"
+          },
+          "finance": {
+            "version": null,
+            "resolution": "legacy"
+          },
+          "lease": {
+            "mode": "finite",
+            "extendable": false,
+            "max_ttl_seconds": 7200,
+            "expires_at": "2026-12-21T07:10:28.744145+00:00",
+            "remaining_seconds": 701,
+            "extension_refusal": "finite_lease"
+          },
+          "readiness": {
+            "state": "waking",
+            "phase": "provisioning",
+            "phase_started_at": "2026-12-21T06:55:34.246905+00:00",
+            "wake_started_at": "2026-12-21T06:55:29.079403+00:00",
+            "observed_at": "2026-12-21T06:58:42.539778+00:00",
+            "elapsed_seconds": 197,
+            "attempt": 1,
+            "eta_seconds": null,
+            "retry_after_seconds": 5,
+            "progress": null
+          },
+          "lease_owner": "user",
+          "agent_task_uuid": null,
+          "execution_id": null,
+          "expires_at": "2026-12-21T07:10:28.744145+00:00",
+          "idle_stop_seconds": 900,
+          "started_at": "2026-12-21T06:55:29.140088+00:00",
+          "running_at": null,
+          "stopped_at": null,
+          "error": null,
+          "has_access_key": true,
+          "identity": null,
+          "connect": {
+            "method": "POST",
+            "path": "/api/v1/agents/compute/servers/d26e404e-d581-4464-801e-b663da63d664/connect/"
+          }
+        }
+      ]
+    },
+    "C137": {
+      "app": "denis8/vg-r4-c137-36501",
+      "commit_sha": "d777d99ba2252401249f66b67469aeb97b2815d5",
+      "route_name_note": "flymy.site.json requires snake_case ^[a-z][a-z0-9_]{0,39}$ (rejected camelCase 'cartWrite', used 'cart_write')",
+      "source_upload_preview_probe": {
+        "err": true,
+        "resp": "Error: Backend POST /agents/apps/sources/inline/ failed: 400 Bad Request - {\"code\":\"preview_unavailable\",\"environment\":\"Only prod is available.\"}"
+      },
+      "source_upload": {
+        "err": false,
+        "revision": "d27966e3-0229-4d02-a7c7-0ddeb5284e39"
+      },
+      "migration_inspect": {
+        "err": false,
+        "verdict": "needs_changes",
+        "framework": "nextjs",
+        "target": "workload",
+        "blockers_count": 0
+      },
+      "import_vercel": {
+        "err": false,
+        "framework": "nextjs",
+        "verdict": "needs_changes",
+        "target": "workload",
+        "findings_codes": [
+          "missing_lockfile",
+          "next_standalone_requires_workload_tier",
+          "api_routes_detected",
+          "vercel_proxy_rewrites_unsupported",
+          "vercel_headers_need_migration"
+        ]
+      },
+      "v1": {
+        "release_id": "d4e25547-f7fb-4926-aef4-57917d2f0da6",
+        "version_number": 1,
+        "site_id": "01a29768-05ff-45f5-7867-f1667d5534f3",
+        "api_sid": "9162284c-f8fa-4eea-a88f-5dc4f2b15b28",
+        "ssr_sid": "867a1df0-8be4-45d8-a7ae-f9c3bebe32d4",
+        "urls": {
+          "api_srv": "https://fma-30b3-u228-9162284cf8fa.fly.dev",
+          "ssr_srv": "https://fma-30b3-u228-867a1df08be4.fly.dev"
+        }
+      },
+      "v1_cart_write": {
+        "status": 200,
+        "latency_ms": 1199.8,
+        "trace_id": "444339d17eb2482ab814dd7213f2cc5c",
+        "body": {
+          "output": {
+            "status": "written",
+            "cart": {
+              "sku": "A",
+              "qty": 2,
+              "items": [
+                {
+                  "sku": "A",
+                  "qty": 2
+                }
+              ]
+            },
+            "put_resp": {
+              "key": "cart",
+              "revision": 1,
+              "sha256": "00f4ab292778d3a3b05ca2c17476f9e08990d9399684420cbbf3f5979a444b09",
+              "size_bytes": 49
+            }
+          }
+        }
+      },
+      "v2": {
+        "release_id": "11ff62c0-8479-41eb-b7ce-a0284811c112",
+        "version_number": 2,
+        "site_id": "01a29768-05ff-45f5-7867-f1667d5534f3",
+        "api_sid": "9162284c-f8fa-4eea-a88f-5dc4f2b15b28",
+        "ssr_sid": "ec575b84-4f3e-40dd-98b3-182a4836e52f",
+        "urls": {
+          "api_srv": "https://fma-30b3-u228-9162284cf8fa.fly.dev",
+          "ssr_srv": "https://fma-30b3-u228-ec575b844f3e.fly.dev"
+        }
+      },
+      "v2_checks": {
+        "ssr_http": 200,
+        "ssr_ct": "text/html; charset=utf-8",
+        "ssr_latency_ms": 1608.4,
+        "ssr_html": "<!doctype html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Panier - c137-ssr-v2-36501</title><meta name=\"next-build-id\" content=\"c137-ssr-v2-36501\"></head><body><main data-build=\"c137-ssr-v2-36501\" data-locale=\"fr\"><h1>Panier (fr)</h1><p data-sku=\"A\" data-qty=\"2\">SKU: A | Quantité: 2</p></main><script src=\"/_next/static/chunks/cart-v2h36501.js\" defer></script></body></html>",
+        "has_v2_build_marker": true,
+        "has_fr_locale": true,
+        "has_sku_A_qty_2_in_html": true,
+        "js_asset_path": "/_next/static/chunks/cart-v2h36501.js",
+        "js_http": 200,
+        "js_ct": "application/javascript; charset=utf-8",
+        "js_latency_ms": 234.1,
+        "js_has_v2_build": true,
+        "api_http": 200,
+        "api_ct": "application/json; charset=utf-8",
+        "api_latency_ms": 837.0,
+        "api_no_spa_fallback": true,
+        "api_json": {
+          "ssrBuild": "c137-ssr-v2-36501",
+          "source": "python-api",
+          "revision": 1,
+          "cart": {
+            "sku": "A",
+            "qty": 2,
+            "items": [
+              {
+                "sku": "A",
+                "qty": 2
+              }
+            ]
+          }
+        },
+        "api_matches_cart_A_2": true
+      },
+      "server_billing": [
+        {
+          "id": "9162284c-f8fa-4eea-a88f-5dc4f2b15b28",
+          "status": "stopped",
+          "spent_usd": "0.000020046570"
+        },
+        {
+          "id": "867a1df0-8be4-45d8-a7ae-f9c3bebe32d4",
+          "status": "stopped",
+          "spent_usd": "0.000006883961"
+        },
+        {
+          "id": "ec575b84-4f3e-40dd-98b3-182a4836e52f",
+          "status": "stopped",
+          "spent_usd": "0.000006193336"
+        }
+      ]
+    }
+  }
+}

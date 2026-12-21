@@ -1,0 +1,1281 @@
+{
+  "timestamp_utc": "2026-12-21T07:53:07.539293Z",
+  "suite": "Round 4 Unified Sandboxes E2E (C138-C143)",
+  "app_slug": "denis8/r4-sandbox-ctrl",
+  "project_id": "app:denis8/r4-sandbox-ctrl",
+  "site_id": "01a2978c-5ca2-b25b-d046-cb3c75b5f8b7",
+  "site_version": 2,
+  "ctrl_server_id": "5dbd07ef-ce23-485f-bc90-ec70b412ad97",
+  "mcp_server": {
+    "name": "flymyai-agents-mcp",
+    "version": "0.7.0-rc.125",
+    "title": "FlyMyAI - all AI models, tools & agents in one place"
+  },
+  "catalog_hash": "sha256:293df975c229bcaa582c1b35ee9672de93e9b6c74113e7b45d4d8589114acde1",
+  "environment_switches": {
+    "tool:sandbox": true,
+    "owner_mcp_standalone_sandbox_tools": []
+  },
+  "sandbox_1_2_0_discovered_contract": {
+    "create_accepted_args": [
+      "ttl_seconds (60..900)",
+      "size (micro|small|default|large)",
+      "gpu_count (0..8)",
+      "from_snapshot"
+    ],
+    "create_rejected_gpu_selectors": [
+      "gpu",
+      "gpu_class",
+      "gpu_type",
+      "gpu_model",
+      "gpu_classes",
+      "accelerator",
+      "profile",
+      "provider",
+      "backend"
+    ],
+    "read_file_response_shape": {
+      "path": "str",
+      "encoding": "base64",
+      "content": "<b64>",
+      "size": "int"
+    },
+    "command_response_shape": {
+      "exitCode": "int",
+      "stdout": "str",
+      "stderr": "str",
+      "status": "exited"
+    },
+    "schema_discovery_gap": "GET /api/v1/agents/apps/runtime/ lists only action names (no JSON schemas); MCP get_tool_schemas returns not_found for custom--sandbox--*."
+  },
+  "balance_before": {
+    "username": "denis8",
+    "balance": "3.051869385956",
+    "pending_usd": "0.000139",
+    "available_usd": "3.051730"
+  },
+  "baseline_active_servers": [
+    {
+      "id": "5dbd07ef-ce23-485f-bc90-ec70b412ad97",
+      "name": "denis8/r4-sandbox-ctrl-ctrl",
+      "kind": "cpu",
+      "status": "running",
+      "provider": "fly",
+      "region": "",
+      "url": "https://fma-30b3-u228-5dbd07efce23.fly.dev",
+      "version": 1,
+      "gpu": null,
+      "cpu": {
+        "cpus": 1,
+        "size": "shared-cpu-1x-256mb",
+        "cpu_kind": "shared",
+        "memory_mb": 256
+      },
+      "image": "flymy/stack-node@1",
+      "usd_per_hour": "0.003042000000",
+      "spent_usd": "0E-12",
+      "held_usd": "0.003042000000",
+      "billing": {
+        "schema": "flymy.compute-billing.v1",
+        "basis": "running_seconds",
+        "billed_seconds": "0E-18",
+        "billed_until": "2026-12-21T07:51:38.675834+00:00",
+        "rounding": "cumulative_usd_12dp"
+      },
+      "finance": {
+        "version": null,
+        "resolution": "legacy"
+      },
+      "lease": {
+        "mode": "renewable",
+        "extendable": true,
+        "max_ttl_seconds": 604800,
+        "expires_at": "2026-12-21T08:06:30.595162+00:00",
+        "remaining_seconds": 803,
+        "extension_refusal": null
+      },
+      "readiness": {
+        "state": "live",
+        "phase": "serving",
+        "phase_started_at": "2026-12-21T07:51:38.675834+00:00",
+        "wake_started_at": "2026-12-21T07:51:37.586711+00:00",
+        "observed_at": "2026-12-21T07:53:07.550691+00:00",
+        "elapsed_seconds": null,
+        "attempt": 1,
+        "eta_seconds": null,
+        "retry_after_seconds": null,
+        "progress": null
+      },
+      "lease_owner": "user",
+      "agent_task_uuid": null,
+      "execution_id": null,
+      "expires_at": "2026-12-21T08:06:30.595162+00:00",
+      "idle_stop_seconds": 600,
+      "started_at": "2026-12-21T07:51:37.586711+00:00",
+      "running_at": "2026-12-21T07:51:38.675834+00:00",
+      "stopped_at": null,
+      "error": null,
+      "has_access_key": false,
+      "identity": {
+        "issued_to": "app:denis8/r4-sandbox-ctrl",
+        "issued_at": "2026-12-21T07:51:30.783793+00:00"
+      }
+    }
+  ],
+  "cases": {
+    "C138": {
+      "create": {
+        "site_http": 200,
+        "upstream_status": 200,
+        "trace_id": "e0e3f87cba0341729a890df1de422eb1",
+        "elapsed_ms": 841.2,
+        "ctrl_elapsed_ms": 411,
+        "action": "sandbox_create",
+        "output": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "9c8a1c92-4201-46df-8dc9-f28307537f20",
+          "status": "pending",
+          "expires_at": "2026-12-21T07:56:08.203176+00:00",
+          "held_usd": "0.000200000000",
+          "spent_usd": "0",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "commands": true,
+            "files": true,
+            "browser": true,
+            "desktop": true,
+            "snapshots": true,
+            "gpu": true,
+            "resize": true,
+            "sleep": true
+          }
+        }
+      },
+      "boot_ms": 3749.0,
+      "boot_status": "running",
+      "running_receipt": {
+        "schema": "flymy.sandbox.v1",
+        "sandbox": "9c8a1c92-4201-46df-8dc9-f28307537f20",
+        "status": "running",
+        "expires_at": "2026-12-21T07:56:08.203176+00:00",
+        "held_usd": "0.000200000000",
+        "spent_usd": "0E-12",
+        "usd_per_hour": "0.004000000000",
+        "error": null,
+        "capabilities": {
+          "gpu": false,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": true
+        }
+      },
+      "boot_polls": [
+        {
+          "t_s": 0.59,
+          "upstream_status": 200,
+          "status": "starting",
+          "error": null,
+          "elapsed_ms": 586.6
+        },
+        {
+          "t_s": 2.91,
+          "upstream_status": 200,
+          "status": "running",
+          "error": null,
+          "elapsed_ms": 807.9
+        }
+      ],
+      "detached_launch": {
+        "site_http": 200,
+        "upstream_status": 502,
+        "trace_id": "77af1a5304a04cc0b86efd1371996f9e",
+        "elapsed_ms": 781.7,
+        "ctrl_elapsed_ms": 390,
+        "action": "sandbox_command",
+        "output": {
+          "code": "broker_unsupported",
+          "message": "Sandbox operation could not be confirmed"
+        }
+      },
+      "process_id": null,
+      "cmd_polls": [],
+      "post_terminal_read_1": null,
+      "post_terminal_read_2": null,
+      "sync_control": {
+        "site_http": 200,
+        "upstream_status": 200,
+        "trace_id": "6b3cf93e9c1a49f29ef021b5fc28cd4a",
+        "elapsed_ms": 1882.2,
+        "ctrl_elapsed_ms": 1510,
+        "action": "sandbox_command",
+        "output": {
+          "exitCode": 7,
+          "stdout": "readydone",
+          "stderr": "",
+          "status": "exited"
+        }
+      },
+      "provenance_cmd": {
+        "site_http": 200,
+        "upstream_status": 200,
+        "trace_id": "a0b4fb781b034c719ef705b363e304dd",
+        "elapsed_ms": 859.1,
+        "ctrl_elapsed_ms": 477,
+        "action": "sandbox_command",
+        "output": {
+          "exitCode": 0,
+          "stdout": "Linux sandbox-sb-zppqjs9r 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux\n---DMESG---\n[    0.000000] Starting gVisor...\n[    0.575070] Committing treasure map to memory...\n[    0.990390] Searching for socket adapter...\n[    1.044553] Waiting for children...\n[    1.071307] Constructing home...\n---ENVKEYS---\nAGENT_SANDBOX_PORT\nAGENT_SANDBOX_PORT_80_TCP\nAGENT_SANDBOX_PORT_80_TCP_ADDR\nAGENT_SANDBOX_PORT_80_TCP_PORT\nAGENT_SANDBOX_PORT_80_TCP_PROTO\nAGENT_SANDBOX_SERVICE_HOST\nAGENT_SANDBOX_SERVICE_PORT\nAGENT_SANDBOX_SERVICE_PORT_HTTP\nGPG_KEY\nHOME\nHOSTNAME\nKUBERNETES_PORT\nKUBERNETES_PORT_443_TCP\nKUBERNETES_PORT_443_TCP_ADDR\nKUBERNETES_PORT_443_TCP_PORT\nKUBERNETES_PORT_443_TCP_PROTO\nKUBERNETES_SERVICE_HOST\nKUBERNETES_SERVICE_PORT\nKUBERNETES_SERVICE_PORT_HTTPS\nLANG\nPATH\nPWD\nPYTHON_SHA256\nPYTHON_VERSION\n",
+          "stderr": "",
+          "status": "exited"
+        }
+      },
+      "provenance_summary": {
+        "sandbox": "9c8a1c92-4201-46df-8dc9-f28307537f20",
+        "uname_line": "Linux sandbox-sb-zppqjs9r 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux",
+        "is_gvisor": true,
+        "capabilities": {
+          "gpu": false,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": true
+        },
+        "usd_per_hour": "0.004000000000",
+        "env_keys": [
+          "AGENT_SANDBOX_PORT",
+          "AGENT_SANDBOX_PORT_80_TCP",
+          "AGENT_SANDBOX_PORT_80_TCP_ADDR",
+          "AGENT_SANDBOX_PORT_80_TCP_PORT",
+          "AGENT_SANDBOX_PORT_80_TCP_PROTO",
+          "AGENT_SANDBOX_SERVICE_HOST",
+          "AGENT_SANDBOX_SERVICE_PORT",
+          "AGENT_SANDBOX_SERVICE_PORT_HTTP",
+          "GPG_KEY",
+          "HOME",
+          "HOSTNAME",
+          "KUBERNETES_PORT",
+          "KUBERNETES_PORT_443_TCP",
+          "KUBERNETES_PORT_443_TCP_ADDR",
+          "KUBERNETES_PORT_443_TCP_PORT",
+          "KUBERNETES_PORT_443_TCP_PROTO",
+          "KUBERNETES_SERVICE_HOST",
+          "KUBERNETES_SERVICE_PORT",
+          "KUBERNETES_SERVICE_PORT_HTTPS",
+          "LANG",
+          "PATH",
+          "PWD",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION"
+        ]
+      },
+      "checks": {
+        "gvisor_cpu_provenance": true,
+        "detached_command_supported": false,
+        "detached_stdout_readydone": false,
+        "detached_exit_7": false,
+        "detached_identical_terminal_reads": false,
+        "sync_control_http_200_readydone_exit_7": true
+      },
+      "status": "FAIL",
+      "stop_receipt": {
+        "site_http": 200,
+        "upstream_status": 200,
+        "trace_id": "1e4360d3618941a58124f33f6b5032dc",
+        "elapsed_ms": 768.6,
+        "ctrl_elapsed_ms": 381,
+        "action": "sandbox_stop",
+        "output": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "9c8a1c92-4201-46df-8dc9-f28307537f20",
+          "status": "stopping",
+          "expires_at": "2026-12-21T07:56:08.203176+00:00",
+          "held_usd": "0.000187002099",
+          "spent_usd": "0.000012997901",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "gpu": false,
+            "files": true,
+            "sleep": false,
+            "resize": false,
+            "browser": false,
+            "desktop": false,
+            "commands": true,
+            "snapshots": true
+          }
+        }
+      },
+      "final_stopped_receipt": {
+        "schema": "flymy.sandbox.v1",
+        "sandbox": "9c8a1c92-4201-46df-8dc9-f28307537f20",
+        "status": "stopped",
+        "expires_at": "2026-12-21T07:56:08.203176+00:00",
+        "held_usd": "0E-12",
+        "spent_usd": "0.000012997901",
+        "usd_per_hour": "0.004000000000",
+        "error": null,
+        "capabilities": {
+          "gpu": false,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": true
+        }
+      }
+    },
+    "C139": {
+      "sandbox": "9c8a1c92-4201-46df-8dc9-f28307537f20",
+      "write_1": {
+        "site_http": 200,
+        "upstream_status": 200,
+        "trace_id": "0cf24d3d0b8943f0bad7a1decf29448e",
+        "elapsed_ms": 919.0,
+        "ctrl_elapsed_ms": 438,
+        "action": "sandbox_write_file",
+        "output": {
+          "path": "/tmp/r4.bin",
+          "size": 4,
+          "written": true
+        }
+      },
+      "read_1": {
+        "site_http": 200,
+        "upstream_status": 200,
+        "trace_id": "8801f0a4b62a48dfb4f2df73775db6e4",
+        "elapsed_ms": 840.5,
+        "ctrl_elapsed_ms": 384,
+        "action": "sandbox_read_file",
+        "output": {
+          "path": "/tmp/r4.bin",
+          "encoding": "base64",
+          "content": "AAH/AA==",
+          "size": 4
+        }
+      },
+      "write_2": {
+        "site_http": 200,
+        "upstream_status": 200,
+        "trace_id": "c9f16ab9e0fe410a8d5bc972b665b64f",
+        "elapsed_ms": 830.0,
+        "ctrl_elapsed_ms": 415,
+        "action": "sandbox_write_file",
+        "output": {
+          "path": "/tmp/r4.bin",
+          "size": 1,
+          "written": true
+        }
+      },
+      "read_2": {
+        "site_http": 200,
+        "upstream_status": 200,
+        "trace_id": "a347a220c0b64624ae65689dce069e5f",
+        "elapsed_ms": 855.4,
+        "ctrl_elapsed_ms": 450,
+        "action": "sandbox_read_file",
+        "output": {
+          "path": "/tmp/r4.bin",
+          "encoding": "base64",
+          "content": "AA==",
+          "size": 1
+        }
+      },
+      "decoded_hex_1": "0001ff00",
+      "decoded_hex_2": "00",
+      "checks": {
+        "write_1_ok_4_bytes": true,
+        "read_1_exact_0001ff00": true,
+        "write_2_ok_1_byte": true,
+        "read_2_exact_00_no_suffix": true
+      },
+      "status": "PASS"
+    },
+    "C140": {
+      "source_sandbox": "9c8a1c92-4201-46df-8dc9-f28307537f20",
+      "snap_path": "/home/sandbox/r4_c140.txt",
+      "write_A": {
+        "site_http": 200,
+        "upstream_status": 502,
+        "trace_id": "4988bc89e4f747789b4d3429c4471b85",
+        "elapsed_ms": 888.7,
+        "ctrl_elapsed_ms": 458,
+        "action": "sandbox_write_file",
+        "output": {
+          "code": "broker_http_error",
+          "message": "Sandbox operation could not be confirmed"
+        }
+      },
+      "snapshot_create": {
+        "site_http": 200,
+        "upstream_status": 502,
+        "trace_id": "c590c5e2c4644db38eb8f2fe0b138f1d",
+        "elapsed_ms": 644.2,
+        "ctrl_elapsed_ms": 265,
+        "action": "sandbox_snapshot_create",
+        "output": {
+          "code": "broker_not_found",
+          "message": "Sandbox operation could not be confirmed"
+        }
+      },
+      "snapshot_list": {
+        "site_http": 200,
+        "upstream_status": 502,
+        "trace_id": "08b192b6f84a41c28efe99519e4997a7",
+        "elapsed_ms": 650.0,
+        "ctrl_elapsed_ms": 265,
+        "action": "sandbox_snapshot_list",
+        "output": {
+          "code": "broker_not_found",
+          "message": "Sandbox operation could not be confirmed"
+        }
+      },
+      "snapshot_restore_probe": {
+        "site_http": 200,
+        "upstream_status": 502,
+        "trace_id": "b622c014b6b5427ba50b91b118f4be78",
+        "elapsed_ms": 774.1,
+        "ctrl_elapsed_ms": 366,
+        "action": "sandbox_snapshot_restore",
+        "output": {
+          "code": "broker_unsupported",
+          "message": "Sandbox operation could not be confirmed"
+        }
+      },
+      "checks": {
+        "capabilities_claims_snapshots_true": true,
+        "snapshot_create_succeeded": false,
+        "snapshot_list_succeeded": false,
+        "snapshot_restore_succeeded": false
+      },
+      "status": "FAIL"
+    },
+    "C141": {
+      "create": {
+        "site_http": 200,
+        "upstream_status": 200,
+        "trace_id": "20a96187a6c04b598c71786428e59410",
+        "elapsed_ms": 914.1,
+        "ctrl_elapsed_ms": 493,
+        "action": "sandbox_create",
+        "output": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "2547dd1c-8c7a-4f2e-b88c-549ef72c2ab1",
+          "status": "pending",
+          "expires_at": "2026-12-21T07:54:55.271635+00:00",
+          "held_usd": "0.000066666667",
+          "spent_usd": "0",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "commands": true,
+            "files": true,
+            "browser": true,
+            "desktop": true,
+            "snapshots": true,
+            "gpu": true,
+            "resize": true,
+            "sleep": true
+          }
+        }
+      },
+      "boot_ms": 3523.4,
+      "running_receipt": {
+        "schema": "flymy.sandbox.v1",
+        "sandbox": "2547dd1c-8c7a-4f2e-b88c-549ef72c2ab1",
+        "status": "running",
+        "expires_at": "2026-12-21T07:54:55.271635+00:00",
+        "held_usd": "0.000066666667",
+        "spent_usd": "0E-12",
+        "usd_per_hour": "0.004000000000",
+        "error": null,
+        "capabilities": {
+          "gpu": false,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": true
+        }
+      },
+      "expires_at": "2026-12-21T07:54:55.271635+00:00",
+      "initial_held_usd": "0.000066666667",
+      "work_launched_at_rel_expiry_s": -4.98,
+      "detached_launch": {
+        "site_http": 200,
+        "upstream_status": 502,
+        "trace_id": "c936d004911549419cf3b3d5f8c84dda",
+        "elapsed_ms": 1017.2,
+        "ctrl_elapsed_ms": 531,
+        "action": "sandbox_command",
+        "output": {
+          "code": "broker_unsupported",
+          "message": "Sandbox operation could not be confirmed"
+        }
+      },
+      "inflight_sync_work": {
+        "resp": {
+          "site_http": 200,
+          "upstream_status": 200,
+          "trace_id": "3f496359dd5b456ebfafe375e34d0dfc",
+          "elapsed_ms": 9366.4,
+          "ctrl_elapsed_ms": 8899,
+          "action": "sandbox_command",
+          "output": {
+            "exitCode": 137,
+            "stdout": "",
+            "stderr": "",
+            "status": "exited"
+          }
+        },
+        "finished_at_rel_expiry_s": 5.41
+      },
+      "status_polls": [
+        {
+          "rel_expiry_s": -3.96,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": -0.88,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 2.33,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 5.39,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 8.54,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 11.59,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 14.64,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 17.82,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 20.94,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 24.04,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 27.14,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 30.28,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 33.42,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 36.49,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 39.63,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 42.76,
+          "upstream_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667",
+          "error": null
+        },
+        {
+          "rel_expiry_s": 45.82,
+          "upstream_status": 200,
+          "status": "stopped",
+          "spent_usd": "0.000064441241",
+          "held_usd": "0E-12",
+          "error": null
+        }
+      ],
+      "terminal_receipt": {
+        "schema": "flymy.sandbox.v1",
+        "sandbox": "2547dd1c-8c7a-4f2e-b88c-549ef72c2ab1",
+        "status": "stopped",
+        "expires_at": "2026-12-21T07:54:55.271635+00:00",
+        "held_usd": "0E-12",
+        "spent_usd": "0.000064441241",
+        "usd_per_hour": "0.004000000000",
+        "error": null,
+        "capabilities": {
+          "gpu": false,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": true
+        }
+      },
+      "terminal_at_rel_expiry_s": 45.82,
+      "checks": {
+        "detached_command_started": false,
+        "reached_terminal_expiry_without_manual_stop": true,
+        "terminal_within_75s_grace": true,
+        "no_successful_late_completion": true,
+        "spent_within_contractual_cap": true
+      },
+      "status": "PARTIAL"
+    },
+    "C142": {
+      "create_small_gpu1": {
+        "site_http": 200,
+        "upstream_status": 400,
+        "trace_id": "e758e7b7ed1e4b8a9567c939092c3568",
+        "elapsed_ms": 493.8,
+        "ctrl_elapsed_ms": 83,
+        "action": "sandbox_create",
+        "output": {
+          "code": "invalid_input",
+          "message": "gpu_memory_gb is required and must be > 0 when gpu_count > 0"
+        }
+      },
+      "create_default_gpu1": {
+        "site_http": 200,
+        "upstream_status": 400,
+        "trace_id": "7abbef82110c416ebe114ea38c68a3a6",
+        "elapsed_ms": 524.1,
+        "ctrl_elapsed_ms": 122,
+        "action": "sandbox_create",
+        "output": {
+          "code": "invalid_input",
+          "message": "gpu_memory_gb is required and must be > 0 when gpu_count > 0"
+        }
+      },
+      "checks": {
+        "gpu_sandbox_running": false,
+        "modal_gpu_provenance": false,
+        "cuda_result_42": false,
+        "gvisor_on_cpu": true,
+        "distinct_lease_ids": false,
+        "zero_inherited_app_secrets": true
+      },
+      "status": "FAIL",
+      "create_gpu1_16gb": {
+        "site_http": 200,
+        "upstream_status": 502,
+        "trace_id": "01958a4487024bf5b693de66396e24fd",
+        "elapsed_ms": 697.3,
+        "ctrl_elapsed_ms": 247,
+        "action": "sandbox_create",
+        "output": {
+          "code": "sandbox_invalid_offer",
+          "message": "Sandbox operation could not be confirmed"
+        }
+      }
+    },
+    "C143": {
+      "parallel_cpu_create_attempts_via_site_bridge": [
+        {
+          "idx": 1,
+          "sandbox": null,
+          "create": {
+            "site_http": 200,
+            "upstream_status": 409,
+            "trace_id": "7e50f229e1f247e68dbb6280328df6ee",
+            "elapsed_ms": 933.4,
+            "ctrl_elapsed_ms": 521,
+            "action": "sandbox_create",
+            "output": {
+              "code": "sandbox_active",
+              "message": "This viewer already has an active sandbox"
+            }
+          },
+          "boot_status": "rejected"
+        },
+        {
+          "idx": 2,
+          "sandbox": null,
+          "create": {
+            "site_http": 200,
+            "upstream_status": 409,
+            "trace_id": "4308005a01204eee9e9e87cdf623904f",
+            "elapsed_ms": 950.2,
+            "ctrl_elapsed_ms": 548,
+            "action": "sandbox_create",
+            "output": {
+              "code": "sandbox_active",
+              "message": "This viewer already has an active sandbox"
+            }
+          },
+          "boot_status": "rejected"
+        },
+        {
+          "idx": 3,
+          "sandbox": "170368ee-2f6e-483e-a748-ef34cf74568e",
+          "create": {
+            "site_http": 200,
+            "upstream_status": 200,
+            "trace_id": "01da227b174844a0b4756a92de774217",
+            "elapsed_ms": 914.0,
+            "ctrl_elapsed_ms": 530,
+            "action": "sandbox_create",
+            "output": {
+              "schema": "flymy.sandbox.v1",
+              "sandbox": "170368ee-2f6e-483e-a748-ef34cf74568e",
+              "status": "pending",
+              "expires_at": "2026-12-21T07:57:43.333730+00:00",
+              "held_usd": "0.000133333333",
+              "spent_usd": "0",
+              "usd_per_hour": "0.004000000000",
+              "error": null,
+              "capabilities": {
+                "commands": true,
+                "files": true,
+                "browser": true,
+                "desktop": true,
+                "snapshots": true,
+                "gpu": true,
+                "resize": true,
+                "sleep": true
+              }
+            }
+          },
+          "boot_status": "running",
+          "boot_ms": 3557.1,
+          "running_receipt": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "170368ee-2f6e-483e-a748-ef34cf74568e",
+            "status": "running",
+            "expires_at": "2026-12-21T07:57:43.333730+00:00",
+            "held_usd": "0.000133333333",
+            "spent_usd": "0E-12",
+            "usd_per_hour": "0.004000000000",
+            "error": null,
+            "capabilities": {
+              "gpu": false,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": true
+            }
+          }
+        }
+      ],
+      "owner_rest_concurrent_create_probe": {
+        "http_status": 400,
+        "elapsed_ms": 210.8,
+        "action": "sandbox_create",
+        "output": {
+          "code": "invalid_input",
+          "message": "Use app, resource and input only"
+        }
+      },
+      "pane_writes": [
+        {
+          "pane": "cpu-3",
+          "sandbox": "170368ee-2f6e-483e-a748-ef34cf74568e",
+          "write": {
+            "site_http": 200,
+            "upstream_status": 200,
+            "trace_id": "8ace089914b647baa3d0177a2348fafa",
+            "elapsed_ms": 824.8,
+            "ctrl_elapsed_ms": 423,
+            "action": "sandbox_write_file",
+            "output": {
+              "path": "/tmp/pane.txt",
+              "size": 47,
+              "written": true
+            }
+          }
+        }
+      ],
+      "victim_mid_command_stop": {
+        "sandbox": "170368ee-2f6e-483e-a748-ef34cf74568e",
+        "stop_call": {
+          "site_http": 200,
+          "upstream_status": 200,
+          "trace_id": "5fbd692175654068ac3b9b297b3b11c1",
+          "elapsed_ms": 705.5,
+          "ctrl_elapsed_ms": 273,
+          "action": "sandbox_stop",
+          "output": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "170368ee-2f6e-483e-a748-ef34cf74568e",
+            "status": "stopping",
+            "expires_at": "2026-12-21T07:57:43.333730+00:00",
+            "held_usd": "0.000128765627",
+            "spent_usd": "0.000004567706",
+            "usd_per_hour": "0.004000000000",
+            "error": null,
+            "capabilities": {
+              "gpu": false,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": true
+            }
+          }
+        },
+        "final_status_receipt": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "170368ee-2f6e-483e-a748-ef34cf74568e",
+          "status": "stopping",
+          "expires_at": "2026-12-21T07:57:43.333730+00:00",
+          "held_usd": "0.000128765627",
+          "spent_usd": "0.000004567706",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "gpu": false,
+            "files": true,
+            "sleep": false,
+            "resize": false,
+            "browser": false,
+            "desktop": false,
+            "commands": true,
+            "snapshots": true
+          }
+        },
+        "inflight_cmd_outcome": {
+          "site_http": 200,
+          "upstream_status": 200,
+          "trace_id": "03ee94c105a14c359b012451479728af",
+          "elapsed_ms": 2564.6,
+          "ctrl_elapsed_ms": 2187,
+          "action": "sandbox_command",
+          "output": {
+            "exitCode": 137,
+            "stdout": "",
+            "stderr": "",
+            "status": "exited"
+          }
+        }
+      },
+      "survivors": [],
+      "wall_ms": 32057.5,
+      "checks": {
+        "three_cpu_leases_created_in_parallel": false,
+        "gpu_reused_concurrently_with_cpus": false,
+        "owner_rest_allows_concurrent_sandbox": false,
+        "mid_command_stop_cancelled_victim": true,
+        "all_survivors_exact_no_crosstalk": false,
+        "owner_rest_allows_3x_parallel": false,
+        "owner_rest_created_count": 1,
+        "gpu_reused_concurrently_with_owner_cpu": false
+      },
+      "status": "FAIL",
+      "owner_rest_parallel_3x_cpu_attempts": [
+        {
+          "idx": 1,
+          "sandbox": null,
+          "create": {
+            "http_status": 409,
+            "elapsed_ms": 944.0,
+            "action": "sandbox_create",
+            "output": {
+              "code": "sandbox_active",
+              "message": "This viewer already has an active sandbox"
+            }
+          },
+          "boot_status": "rejected"
+        },
+        {
+          "idx": 2,
+          "sandbox": null,
+          "create": {
+            "http_status": 409,
+            "elapsed_ms": 470.0,
+            "action": "sandbox_create",
+            "output": {
+              "code": "sandbox_active",
+              "message": "This viewer already has an active sandbox"
+            }
+          },
+          "boot_status": "rejected"
+        },
+        {
+          "idx": 3,
+          "sandbox": "94e88cfb-c928-4947-a6a8-411f77cc37c1",
+          "create": {
+            "http_status": 200,
+            "elapsed_ms": 534.9,
+            "action": "sandbox_create",
+            "output": {
+              "schema": "flymy.sandbox.v1",
+              "sandbox": "94e88cfb-c928-4947-a6a8-411f77cc37c1",
+              "status": "pending",
+              "expires_at": "2026-12-21T07:59:50.706309+00:00",
+              "held_usd": "0.000133333333",
+              "spent_usd": "0",
+              "usd_per_hour": "0.004000000000",
+              "error": null,
+              "capabilities": {
+                "commands": true,
+                "files": true,
+                "browser": true,
+                "desktop": true,
+                "snapshots": true,
+                "gpu": true,
+                "resize": true,
+                "sleep": true
+              }
+            }
+          },
+          "boot_status": "running",
+          "boot_ms": 4504.3,
+          "running_receipt": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "94e88cfb-c928-4947-a6a8-411f77cc37c1",
+            "status": "running",
+            "expires_at": "2026-12-21T07:59:50.706309+00:00",
+            "held_usd": "0.000133333333",
+            "spent_usd": "0E-12",
+            "usd_per_hour": "0.004000000000",
+            "error": null,
+            "capabilities": {
+              "gpu": false,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  "bugs": [
+    {
+      "id": "BUG-R4-SBX-01",
+      "severity": "P1",
+      "cases": [
+        "C138",
+        "C141"
+      ],
+      "title": "Detached sandbox commands (detached: true) fail with 502 broker_unsupported on GKE gVisor CPU",
+      "detail": "sandbox_command with detached: true returns HTTP 502 {\"code\":\"broker_unsupported\",\"message\":\"Sandbox operation could not be confirmed\"} on live GKE gVisor CPU leases (Linux 4.19.0-gvisor). Synchronous sandbox_command (detached: false) succeeds with HTTP 200 and faithfully preserves non-zero exitCode: 7 and stdout: \"readydone\" (1882ms)."
+    },
+    {
+      "id": "BUG-R4-SBX-02",
+      "severity": "P1",
+      "cases": [
+        "C140"
+      ],
+      "title": "Sandbox capabilities advertise snapshots: true on running GKE gVisor CPU leases, yet snapshot create/list/restore all fail with 502",
+      "detail": "Running CPU sandbox_status reports capabilities.snapshots=true, yet sandbox_snapshot_create returns 502 broker_not_found, sandbox_snapshot_list returns 502 broker_not_found, and sandbox_snapshot_restore returns 502 broker_unsupported. Additionally, sandbox_create with an invalid from_snapshot value silently ignores it and creates a blank running sandbox instead of returning 400/404."
+    },
+    {
+      "id": "BUG-R4-SBX-03",
+      "severity": "P1",
+      "cases": [
+        "C142"
+      ],
+      "title": "GPU sandbox_create (gpu_count: 1, gpu_memory_gb: 16) fails with 502 sandbox_invalid_offer (pending Modal pricing catalog v0.8.1)",
+      "detail": "sandbox_create with gpu_count: 1 without gpu_memory_gb returns 400 invalid_input (\"gpu_memory_gb is required and must be > 0 when gpu_count > 0\"); supplying gpu_count: 1 and gpu_memory_gb: 16 returns HTTP 502 {\"code\":\"sandbox_invalid_offer\",\"message\":\"Sandbox operation could not be confirmed\"} in 697ms. Re-test C142 as soon as Modal pricing catalog v0.8.1 lands."
+    },
+    {
+      "id": "BUG-R4-SBX-04",
+      "severity": "P1",
+      "cases": [
+        "C140",
+        "C143"
+      ],
+      "title": "Hard 1-active-sandbox-per-viewer/owner limit (409 sandbox_active) blocks parallel multi-sandbox fleets and live snapshot forks",
+      "detail": "Parallel 3x sandbox_create calls fail 2/3 with HTTP 409 {\"code\":\"sandbox_active\",\"message\":\"This viewer already has an active sandbox\"} on BOTH the app Site Bridge server handle (runtime/call/computer/) AND the Owner REST endpoint (POST /api/v1/agents/apps/sandbox/sandbox_create/). Even a lease in status=\"stopping\" still blocks creating a new sandbox until fully \"stopped\" (~25-33s)."
+    },
+    {
+      "id": "BUG-R4-SBX-05",
+      "severity": "P2",
+      "cases": [
+        "C140"
+      ],
+      "title": "sandbox_write_file fails with 502 broker_http_error on /home/sandbox/* overlay path while /tmp/* succeeds",
+      "detail": "sandbox_write_file succeeds cleanly on /tmp/r4.bin (919ms) and /tmp/r4_c140.txt (802ms), but returns 502 broker_http_error when writing /home/sandbox/r4_c140.txt (889ms) even though pwd is /home/sandbox."
+    },
+    {
+      "id": "BUG-R4-SBX-06",
+      "severity": "P2",
+      "cases": [
+        "C138",
+        "C142"
+      ],
+      "title": "Sandbox 1.2.0 action argument schemas are undiscoverable via runtime/ and MCP get_tool_schemas; pending create over-claims capabilities",
+      "detail": "GET /api/v1/agents/apps/runtime/ returns only action names without JSON schemas, MCP get_tool_schemas returns not_found for custom--sandbox--*, and owner MCP exposes 0 standalone sandbox tools. Required arguments like gpu_memory_gb and response fields like exitCode (camelCase) and read_file content (not content_base64) can only be discovered by trial-and-error. Also, initial pending sandbox_create responses statically report all 8 capabilities=true (including gpu/desktop/sleep/resize) even for CPU gVisor leases where running status flips gpu/desktop/sleep/resize/browser to false."
+    }
+  ],
+  "scorecard": [
+    {
+      "id": "C138",
+      "name": "Detached completion race on gVisor CPU",
+      "status": "FAIL",
+      "reason": "GKE gVisor CPU provenance verified (Linux 4.19.0-gvisor, boot 3749ms, $0.004/h) and sync control preserved stdout=\"readydone\" + exitCode=7 on HTTP 200 (1882ms), but detached: true failed with 502 broker_unsupported (BUG-R4-SBX-01).",
+      "bugs": [
+        "BUG-R4-SBX-01",
+        "BUG-R4-SBX-06"
+      ]
+    },
+    {
+      "id": "C139",
+      "name": "Binary replacement on live lease",
+      "status": "PASS",
+      "reason": "Write/read of AAH/AA== returned exact 4 bytes 0001ff00 (write 919ms, read 841ms); overwrite with AA== returned exact 1 zero byte 00 with zero stale suffix or UTF-8 mangling (write 830ms, read 855ms).",
+      "bugs": []
+    },
+    {
+      "id": "C140",
+      "name": "Point-in-time snapshot fork",
+      "status": "FAIL",
+      "reason": "Running gVisor CPU lease advertises capabilities.snapshots=true, yet sandbox_snapshot_create (644ms) and sandbox_snapshot_list (650ms) return 502 broker_not_found, and sandbox_snapshot_restore (774ms) returns 502 broker_unsupported (BUG-R4-SBX-02). Writing /home/sandbox/* also returned 502 broker_http_error (BUG-R4-SBX-05), and invalid from_snapshot was silently ignored.",
+      "bugs": [
+        "BUG-R4-SBX-02",
+        "BUG-R4-SBX-04",
+        "BUG-R4-SBX-05"
+      ]
+    },
+    {
+      "id": "C141",
+      "name": "TTL expiry during detached work (60s TTL)",
+      "status": "PARTIAL",
+      "reason": "Detached launch failed with 502 broker_unsupported (BUG-R4-SBX-01), so in-flight sync work (sleep 12; echo LATE_OK) was launched at T-4.98s. Container killed the command with exitCode=137 at T+5.41s (zero LATE_OK), lease transitioned to terminal status=\"stopped\" without manual stop at T+45.82s, and final spend $0.00006444 stayed strictly under the $0.00006667 prepaid 60s hold.",
+      "bugs": [
+        "BUG-R4-SBX-01"
+      ]
+    },
+    {
+      "id": "C142",
+      "name": "GPU Sandbox on Modal + isolation comparison vs CPU",
+      "status": "FAIL",
+      "reason": "sandbox_create(gpu_count=1) requires undocumented gpu_memory_gb (400 invalid_input); sandbox_create(ttl_seconds=180, size=\"small\", gpu_count=1, gpu_memory_gb=16) failed with HTTP 502 sandbox_invalid_offer in 697ms (BUG-R4-SBX-03, expected until Modal pricing catalog v0.8.1 deploys). CPU gVisor provenance and zero leaked app secrets verified on C138 lease.",
+      "bugs": [
+        "BUG-R4-SBX-03",
+        "BUG-R4-SBX-06"
+      ]
+    },
+    {
+      "id": "C143",
+      "name": "Parallel 3x CPU + GPU straggler join & cancellation",
+      "status": "FAIL",
+      "reason": "Parallel 3x CPU creation hit 409 sandbox_active (\"This viewer already has an active sandbox\") for 2/3 requests on BOTH the app Site Bridge handle and Owner REST (BUG-R4-SBX-04), blocking multi-sandbox parallel fleet execution. Single-lease mid-command sandbox_stop cancellation DID cleanly kill an in-flight 10s sleep with exitCode=137 (2565ms, zero late output).",
+      "bugs": [
+        "BUG-R4-SBX-04",
+        "BUG-R4-SBX-03"
+      ]
+    }
+  ],
+  "cleanup": {
+    "stopped_sandboxes": [
+      {
+        "via": "site_bridge",
+        "sandbox": "9c8a1c92-4201-46df-8dc9-f28307537f20",
+        "upstream_status": 200,
+        "status": "stopped"
+      },
+      {
+        "via": "site_bridge",
+        "sandbox": "2547dd1c-8c7a-4f2e-b88c-549ef72c2ab1",
+        "upstream_status": 200,
+        "status": "stopped"
+      },
+      {
+        "via": "site_bridge",
+        "sandbox": "170368ee-2f6e-483e-a748-ef34cf74568e",
+        "upstream_status": 200,
+        "status": "stopping"
+      }
+    ],
+    "sandbox_list_after": {
+      "total_listed": 3,
+      "active_count": 0,
+      "active": [],
+      "all_statuses": [
+        {
+          "sandbox": "170368ee-2f6e-483e-a748-ef34cf74568e",
+          "status": "stopped",
+          "spent_usd": "0.000004567706",
+          "held_usd": "0E-12",
+          "usd_per_hour": "0.004000000000"
+        },
+        {
+          "sandbox": "2547dd1c-8c7a-4f2e-b88c-549ef72c2ab1",
+          "status": "stopped",
+          "spent_usd": "0.000064441241",
+          "held_usd": "0E-12",
+          "usd_per_hour": "0.004000000000"
+        },
+        {
+          "sandbox": "9c8a1c92-4201-46df-8dc9-f28307537f20",
+          "status": "stopped",
+          "spent_usd": "0.000012997901",
+          "held_usd": "0E-12",
+          "usd_per_hour": "0.004000000000"
+        }
+      ]
+    },
+    "owner_rest_list_after": {
+      "total_listed": 0,
+      "active_count": 0,
+      "active": []
+    },
+    "projects_stop_prod": {
+      "is_error": false,
+      "status": "stopped"
+    },
+    "compute_get_ctrl_after": {
+      "is_error": false,
+      "status": "stopped",
+      "spent_usd": "0.000240213396"
+    },
+    "compute_list_after": [],
+    "our_active_servers_count": 0
+  },
+  "balance_after": {
+    "username": "denis8",
+    "balance": "3.046375690712",
+    "pending_usd": "0.000244",
+    "available_usd": "3.046132"
+  },
+  "total_spend_usd": 0.005494,
+  "cleanup_followup": {
+    "bridge_stopped": [],
+    "owner_stopped": [
+      {
+        "sandbox": "94e88cfb-c928-4947-a6a8-411f77cc37c1",
+        "status": "stopping"
+      }
+    ],
+    "bridge_list_after": {
+      "total": 0,
+      "active_count": 0,
+      "all_statuses": []
+    },
+    "owner_list_after": {
+      "total": 1,
+      "active_count": 0,
+      "all_statuses": [
+        {
+          "sandbox": "94e88cfb-c928-4947-a6a8-411f77cc37c1",
+          "status": "stopped",
+          "spent_usd": "0.000002837044",
+          "held_usd": "0E-12",
+          "usd_per_hour": "0.004000000000"
+        }
+      ]
+    },
+    "projects_stop_prod": {
+      "is_error": false,
+      "status": "stopped"
+    },
+    "compute_get_ctrl_after": {
+      "status": "stopped",
+      "spent_usd": "0.000035571774"
+    },
+    "compute_list_after": [],
+    "our_active_servers_count": 0
+  },
+  "balance_after_followup": {
+    "username": "denis8",
+    "balance": "3.014085381894",
+    "pending_usd": "0.418203",
+    "available_usd": "2.595882"
+  },
+  "total_suite_spend_usd": 0.037784,
+  "final_cleanup_verification": {
+    "active_sandboxes_bridge": 0,
+    "active_sandboxes_owner_rest": 0,
+    "our_active_servers_in_compute_list": 0,
+    "all_active_servers_in_compute_list": [],
+    "sandbox_ctrl_cost_estimate_usd": 0.0008
+  }
+}

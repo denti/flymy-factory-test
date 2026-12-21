@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_goal",
+    "observation_summary",
+    "journal_json"
+  ],
+  "properties": {
+    "task_goal": {
+      "type": "string",
+      "description": "The operator task goal or verification question for the desktop session."
+    },
+    "observation_summary": {
+      "type": "string",
+      "description": "Summary of the live desktop observation hash, active Notes pane, and stream state."
+    },
+    "journal_json": {
+      "type": "string",
+      "description": "JSON string listing immutable desktop save journal entries and verifier results."
+    }
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "timestamp_utc": "2026-12-21T08:20:06.569060Z",
+  "case": "C142",
+  "suite": "Round 4 Live Modal GPU Sandbox Re-Test (compute-broker:v0.8.1)",
+  "app_slug": "denis8/r4-sandbox-ctrl",
+  "project_id": "app:denis8/r4-sandbox-ctrl",
+  "resource": "boxes.tool",
+  "surface": "Owner REST POST /api/v1/agents/apps/sandbox/<action>/ + Agents MCP",
+  "mcp_server": {
+    "name": "flymyai-agents-mcp",
+    "version": "0.7.0-rc.125",
+    "title": "FlyMyAI - all AI models, tools & agents in one place"
+  },
+  "c138_cpu_reference": {
+    "source_file": "/Users/denti/Projects/FlyMyAI/flymy-factory-test/vercel-100-gauntlet/results/round4_sandboxes_c138_c143.json",
+    "sandbox_id": "9c8a1c92-4201-46df-8dc9-f28307537f20",
+    "uname_line": "Linux sandbox-sb-zppqjs9r 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux",
+    "is_gvisor": true,
+    "usd_per_hour": "0.004000000000",
+    "capabilities": {
+      "gpu": false,
+      "files": true,
+      "sleep": false,
+      "resize": false,
+      "browser": false,
+      "desktop": false,
+      "commands": true,
+      "snapshots": true
+    }
+  },
+  "balance_before": {
+    "username": "denis8",
+    "balance": "2.488572221597",
+    "pending_usd": "0.000000",
+    "available_usd": "2.488572"
+  },
+  "baseline_active_servers": [],
+  "preflight_owner_rest_while_stopped": {
+    "http_status": 404,
+    "elapsed_ms": 233.2,
+    "action": "sandbox_list",
+    "output": {
+      "code": "sandbox_not_declared",
+      "message": "Apply a live sandbox module in your own project first"
+    }
+  },
+  "project_wake": {
+    "plan_summary": {
+      "state": null,
+      "usd_per_hour": null
+    },
+    "start_is_error": false,
+    "start_status": "active",
+    "release": {
+      "number": 11,
+      "status": "succeeded",
+      "id": "eb1ff30b-3fb4-4fad-a73a-bf634f48dd42"
+    }
+  },
+  "baseline_sandbox_list": {
+    "http_status": 200,
+    "elapsed_ms": 337.5,
+    "action": "sandbox_list",
+    "output": {
+      "schema": "flymy.sandbox.v1",
+      "sandboxes": []
+    }
+  },
+  "sandbox_create": {
+    "http_status": 200,
+    "elapsed_ms": 654.4,
+    "action": "sandbox_create",
+    "output": {
+      "schema": "flymy.sandbox.v1",
+      "sandbox": "d5904506-72b8-4003-9bd3-6f254660abfd",
+      "status": "pending",
+      "expires_at": "2026-12-21T08:23:12.310577+00:00",
+      "held_usd": "0.033393600000",
+      "spent_usd": "0",
+      "usd_per_hour": "0.667872000000",
+      "error": null,
+      "capabilities": {
+        "commands": true,
+        "files": true,
+        "browser": true,
+        "desktop": true,
+        "snapshots": true,
+        "gpu": true,
+        "resize": true,
+        "sleep": true
+      }
+    }
+  },
+  "boot_polls": [
+    {
+      "t_s": 2.49,
+      "http_status": 200,
+      "elapsed_ms": 327.5,
+      "status": "failed",
+      "error": "broker_unsupported"
+    }
+  ],
+  "boot_ms": null,
+  "boot_status": "failed",
+  "running_receipt": {
+    "schema": "flymy.sandbox.v1",
+    "sandbox": "d5904506-72b8-4003-9bd3-6f254660abfd",
+    "status": "failed",
+    "expires_at": "2026-12-21T08:23:12.310577+00:00",
+    "held_usd": "0E-12",
+    "spent_usd": "0E-12",
+    "usd_per_hour": "0.667872000000",
+    "error": "broker_unsupported",
+    "capabilities": {
+      "commands": true,
+      "files": true,
+      "browser": true,
+      "desktop": true,
+      "snapshots": true,
+      "gpu": true,
+      "resize": true,
+      "sleep": true
+    }
+  },
+  "cuda_command": null,
+  "cuda_fallback_diag": null,
+  "provenance_command": null,
+  "provenance_summary": {},
+  "checks": {
+    "modal_offer_discovered_on_create": true,
+    "gpu_sandbox_running": false,
+    "capabilities_gpu_true": true,
+    "cuda_exit_zero": false,
+    "cuda_result_42": false,
+    "modal_gpu_provenance": false,
+    "gvisor_on_cpu_reference": true,
+    "distinct_lease_id_vs_c138": true,
+    "zero_inherited_app_secrets": null,
+    "zero_active_leases_after": true,
+    "zero_active_servers_after": true,
+    "full_hold_refunded_on_failure": true
+  },
+  "status": "FAIL",
+  "error": "RuntimeError: GPU sandbox did not reach running: status=failed receipt={'schema': 'flymy.sandbox.v1', 'sandbox': 'd5904506-72b8-4003-9bd3-6f254660abfd', 'status': 'failed', 'expires_at': '2026-12-21T08:23:12.310577+00:00', 'held_usd': '0E-12', 'spent_usd': '0E-12', 'usd_per_hour': '0.667872000000', 'error': 'broker_unsupported', 'capabilities': {'commands': True, 'files': True, 'browser': True, 'desktop': True, 'snapshots': True, 'gpu': True, 'resize': True, 'sleep': True}}",
+  "cleanup": {
+    "sandbox_stop": {
+      "http_status": 200,
+      "elapsed_ms": 341.5,
+      "action": "sandbox_stop",
+      "output": {
+        "schema": "flymy.sandbox.v1",
+        "sandbox": "d5904506-72b8-4003-9bd3-6f254660abfd",
+        "status": "failed",
+        "expires_at": "2026-12-21T08:23:12.310577+00:00",
+        "held_usd": "0E-12",
+        "spent_usd": "0E-12",
+        "usd_per_hour": "0.667872000000",
+        "error": "broker_unsupported",
+        "capabilities": {
+          "commands": true,
+          "files": true,
+          "browser": true,
+          "desktop": true,
+          "snapshots": true,
+          "gpu": true,
+          "resize": true,
+          "sleep": true
+        }
+      }
+    },
+    "stop_polls": [],
+    "final_sandbox_status": {
+      "schema": "flymy.sandbox.v1",
+      "sandbox": "d5904506-72b8-4003-9bd3-6f254660abfd",
+      "status": "failed",
+      "expires_at": "2026-12-21T08:23:12.310577+00:00",
+      "held_usd": "0E-12",
+      "spent_usd": "0E-12",
+      "usd_per_hour": "0.667872000000",
+      "error": "broker_unsupported",
+      "capabilities": {
+        "commands": true,
+        "files": true,
+        "browser": true,
+        "desktop": true,
+        "snapshots": true,
+        "gpu": true,
+        "resize": true,
+        "sleep": true
+      }
+    },
+    "sandbox_list_after": {
+      "http_status": 200,
+      "total_listed": 1,
+      "active_count": 0,
+      "active": [],
+      "all_statuses": [
+        {
+          "sandbox": "d5904506-72b8-4003-9bd3-6f254660abfd",
+          "status": "failed",
+          "spent_usd": "0E-12",
+          "held_usd": "0E-12",
+          "usd_per_hour": "0.667872000000"
+        }
+      ]
+    },
+    "projects_stop_prod": {
+      "is_error": false,
+      "status": "stopped"
+    },
+    "compute_list_active_after": [],
+    "active_servers_count": 0
+  },
+  "balance_after": {
+    "username": "denis8",
+    "balance": "2.488572221597",
+    "pending_usd": "0.000090",
+    "available_usd": "2.488482"
+  },
+  "total_spend_usd": 0.0,
+  "completed_at_utc": "2026-12-21T08:20:17.619726Z",
+  "final_verification": {
+    "compute_list_active": [],
+    "active_servers_count": 0,
+    "project_status": "stopped",
+    "balance_settled": {
+      "username": "denis8",
+      "balance": "2.488572221597",
+      "pending_usd": "0.000090",
+      "available_usd": "2.488482"
+    }
+  },
+  "root_cause_diagnosis": {
+    "bug_id": "BUG-R4-SBX-07",
+    "severity": "P0",
+    "summary": "Backend BrokerSandboxAdapter.sandbox_offer sends wrong query param names (cpu, ram_gb) to GET /v1/offers instead of compute-broker's (cpu_millis, ram_mib), under-pricing Modal GPU offers and causing POST /v1/allocations to fail with HTTP 422 no_matching_offer (surfaced as broker_unsupported).",
+    "exact_math": {
+      "modal_t4_base_microusd_hr": 540000,
+      "modal_cpu_rate_microusd_core_hr": 47160,
+      "modal_ram_rate_microusd_gib_hr": 7992,
+      "modal_ram_floor_gb": 16,
+      "requested_size_small_cpu": 2.0,
+      "requested_size_small_ram_gb": 4.0,
+      "sandbox_offer_quoted_microusd_hr": 667872,
+      "sandbox_offer_formula_actual": "540000 + 0*47160 (cpu ignored) + 16*7992 (ram_floor_gb) = 667872 ($0.667872/hr)",
+      "allocation_true_cost_microusd_hr": 762192,
+      "allocation_formula_store_go_386": "540000 + ceil(2.0*47160) + ceil(max(4.0,16.0)*7992) = 762192 ($0.762192/hr)",
+      "comparison": "762192 > approved_max_price_microusd_per_hour (667872) -> candidates() returns 0 rows -> HTTP 422 no_matching_offer -> broker_sandbox.py:166 maps HTTP 422 to broker_unsupported"
+    },
+    "backend_fix_locations": [
+      "src/apps/compute/providers/broker_sandbox.py:364-365 -> send cpu_millis=int(round(shape['cpu']*1000)) and ram_mib=int(round(shape['ram_gb']*1024)) (and disk_gb=shape['disk_gb']) to GET /v1/offers",
+      "src/apps/compute/providers/broker_sandbox.py:267 -> note default GPU sandbox image is currently 'python:3.12-slim' (no torch preinstalled); check whether GPU sandboxes need a PyTorch/CUDA default image for C142 CUDA workloads",
+      "src/apps/compute/providers/broker_sandbox.py:166 -> avoid collapsing all HTTP 422 responses (like no_matching_offer) into misleading broker_unsupported"
+    ],
+    "prior_probe_lease_id": "1b127f17-0e57-4af1-8474-165a6de0df85"
+  }
+}

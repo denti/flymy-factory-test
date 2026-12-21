@@ -1,0 +1,3097 @@
+{
+  "timestamp_utc": "2026-12-21T11:48:50.121826Z",
+  "suite": "Round 4 Post-Fix Verification: C144 Exact 98,304 B Compressed tar.gz via Chunked FLYMY_CONFIG_FILES_0..2 on backend:v3.10962 + compute-broker:v0.8.3",
+  "mcp_server": {
+    "name": "flymyai-agents-mcp",
+    "version": "0.7.0-rc.125",
+    "title": "FlyMyAI - all AI models, tools & agents in one place"
+  },
+  "gpu_status_before": {
+    "state": "available",
+    "provider": "broker",
+    "recommended_placement_backend": "broker",
+    "broker_max_ttl_seconds": 7200
+  },
+  "boundary_verification": {
+    "n_304": 122296,
+    "n_305": 122298,
+    "server_compressed_tar_gz_bytes_accepted": 98304,
+    "server_base64_bytes_total": 131072,
+    "expected_env_chunks": {
+      "FLYMY_CONFIG_FILES_0": 49152,
+      "FLYMY_CONFIG_FILES_1": 49152,
+      "FLYMY_CONFIG_FILES_2": 32768
+    },
+    "local_macos_packed_tar_gz_bytes": 98201,
+    "server_compressed_tar_gz_bytes_rejected": 98305,
+    "rejected_code": "broker_files_too_large",
+    "rejected_message": "torch_srv: config_files compress to 98305 bytes, above the 96 KiB (98304 bytes) portable GPU broker limit; reduce file size or build a custom image",
+    "accepted_98304": true,
+    "rejected_98305": true,
+    "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+    "app_py_sha256": "f9559da7299776ed7a9aca046c73d497b7f726a20f7b8e66091a3f96ac1f757c"
+  },
+  "prior_rtx_2000_ada_drop": {
+    "app_slug": "denis8/vg-r4-c144-98304-62211",
+    "server_id": "b9541b2b-e82b-4506-90ca-0b6738f44960",
+    "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+    "status": "stopped",
+    "error": null,
+    "started_at": "2026-12-21T11:23:03.624006+00:00",
+    "stopped_at": "2026-12-21T11:23:07.672318+00:00",
+    "spent_usd": "0E-12",
+    "held_usd": "0E-12"
+  },
+  "c144": {
+    "status": "FAIL",
+    "assertions": {
+      "exact_98304_packed_accepted": true,
+      "exact_98305_packed_rejected": true,
+      "server_reached_running": false,
+      "fresh_preview_token_after_running": false,
+      "infer_http_200": false,
+      "cuda_result_49": false,
+      "cuda_true": false,
+      "cuda_device_present": false,
+      "start_sh_sha256_match_response": false,
+      "app_py_sha256_match_response": false,
+      "start_sh_sha256_match_logs": false,
+      "app_py_sha256_match_logs": false,
+      "ping_204_observed_while_loading": false,
+      "ping_200_observed_when_warm": false,
+      "ping_204_probe_hit_count": 0,
+      "ping_200_probe_hit_count": 0,
+      "no_infer_before_warm": true,
+      "warm_5_calls_all_ok": false,
+      "clean_stop_terminal": true,
+      "held_usd_zero_after_stop": true
+    },
+    "label": "attempt_2_rtx_2000_ada_only",
+    "app_slug": "denis8/vg-r4-c144-98304-98264",
+    "project_id": "app:denis8/vg-r4-c144-98304-98264",
+    "gpu_classes": [
+      "rtx-2000-ada"
+    ],
+    "fixture": {
+      "layout": "2-file (/app/start.sh, /app/app.py)",
+      "local_macos_packed_tar_gz_bytes": 98201,
+      "start_sh_bytes": 324,
+      "app_py_bytes": 134012,
+      "raw_total_bytes": 134336,
+      "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+      "app_py_sha256": "f9559da7299776ed7a9aca046c73d497b7f726a20f7b8e66091a3f96ac1f757c"
+    },
+    "plan": {
+      "elapsed_ms": 906.0,
+      "compute_mode": "parked",
+      "usd_per_hour": "0.000000",
+      "changes": [
+        {
+          "resource": "torch_srv",
+          "kind": "server",
+          "action": "park",
+          "detail": "Parked until an isolated preview start.",
+          "usd_per_hour": "0.496000",
+          "usd_at_most": "0.000000",
+          "image": {
+            "ref": "flymy/stack-pytorch@1",
+            "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+          }
+        },
+        {
+          "resource": "web",
+          "kind": "site",
+          "action": "create",
+          "detail": "1 files; infer (server), ping (server)"
+        }
+      ],
+      "has_plan_token": true
+    },
+    "apply": {
+      "elapsed_ms": 2778.7,
+      "release_id": "a6ad863c-5531-4c9a-9358-39f4806a4cf5",
+      "status": "succeeded"
+    },
+    "release_status": {
+      "release": "a6ad863c-5531-4c9a-9358-39f4806a4cf5",
+      "app": "denis8/vg-r4-c144-98304-98264",
+      "number": 1,
+      "environment": "preview",
+      "version_number": 1,
+      "status": "succeeded",
+      "state": "running",
+      "changes": [
+        {
+          "kind": "server",
+          "image": {
+            "ref": "flymy/stack-pytorch@1",
+            "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+          },
+          "action": "park",
+          "detail": "Parked until an isolated preview start.",
+          "resource": "torch_srv",
+          "usd_at_most": "0.000000",
+          "usd_per_hour": "0.496000"
+        },
+        {
+          "kind": "site",
+          "action": "create",
+          "detail": "1 files; infer (server), ping (server)",
+          "resource": "web"
+        }
+      ],
+      "usd_per_hour": "0.000000",
+      "profile": "2026-09-27",
+      "modules": [
+        {
+          "module": "flymy/rented-server",
+          "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+          "version": "1.11.0",
+          "instance": "torch_srv",
+          "constraint": "flymy/rented-server@^1"
+        },
+        {
+          "module": "flymy/site-bridge",
+          "sha256": "ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9",
+          "version": "1.3.0",
+          "instance": "web",
+          "constraint": "flymy/site-bridge@^1"
+        }
+      ],
+      "agents": {},
+      "servers": {
+        "torch_srv": {
+          "server": null,
+          "usd_per_hour": "0.496000",
+          "image": {
+            "ref": "flymy/stack-pytorch@1",
+            "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+          }
+        }
+      },
+      "sites": {
+        "web": {
+          "owner_only": true,
+          "waiting": [],
+          "parked_calls": [
+            "infer",
+            "ping"
+          ]
+        }
+      },
+      "storages": {},
+      "notes": [],
+      "steps": [
+        {
+          "at": "2026-12-21T11:42:24.616357+00:00",
+          "step": "budget project denis8/vg-r4-c144-98304-98264: holds $5.00/day, $20.00/month"
+        },
+        {
+          "at": "2026-12-21T11:42:24.695564+00:00",
+          "step": "server torch_srv: parked (off, $0/h until woken)"
+        },
+        {
+          "at": "2026-12-21T11:42:25.244619+00:00",
+          "step": "done"
+        }
+      ],
+      "error": null,
+      "created_at": "2026-12-21T11:42:24.535627+00:00",
+      "finished_at": "2026-12-21T11:42:25.222290+00:00"
+    },
+    "preview_view_initial": {
+      "site_id": "01a29868-f57e-4b50-0b80-19b56d2e7652",
+      "version": 1,
+      "api_base": "https://backend.flymy.ai",
+      "calls": [
+        "infer",
+        "ping"
+      ],
+      "parked_calls": [
+        "infer",
+        "ping"
+      ],
+      "token_obtained": true,
+      "sanitized_url": "https://backend.flymy.ai/api/v1/agents/sites/v/<redacted-frame-token>/index.html",
+      "minted_at": "2026-12-21T11:42:25.919442Z"
+    },
+    "parked_call_check": {
+      "http_status": 409,
+      "elapsed_ms": 237.0,
+      "trace_id": "5ac3bf4c539f4cdda8412a4298294e58",
+      "body": {
+        "code": "preview_compute_parked",
+        "message": "Start an isolated preview lease first."
+      }
+    },
+    "start_receipt": {
+      "is_error": false,
+      "elapsed_ms": 769.9,
+      "data": {
+        "status": "resource_waking",
+        "project": "app:denis8/vg-r4-c144-98304-98264",
+        "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-98304-98264",
+        "environment": "preview",
+        "operation_id": "reswake:121:g2",
+        "retry_after_seconds": 5,
+        "resource": {
+          "resource": "torch_srv",
+          "app": "denis8/vg-r4-c144-98304-98264",
+          "project": "app:denis8/vg-r4-c144-98304-98264",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-98304-98264",
+          "environment": "preview",
+          "binding_id": 121,
+          "binding_generation": 2,
+          "head_generation": 1,
+          "policy_epoch": 0,
+          "power_policy": "manual",
+          "desired_state": "waking",
+          "observed_state": "waking",
+          "state": "waking",
+          "phase": "provisioning",
+          "eta_seconds": null,
+          "elapsed_seconds": 0,
+          "retry_after_seconds": 5,
+          "server_id": "9372bed0-622b-45d0-bbd0-480b68caf4bb",
+          "provider": "broker",
+          "usd_per_hour": "0.496000000000",
+          "spent_usd": "0",
+          "wake_operation_key": "reswake:121:g2",
+          "readiness": {
+            "state": "waking",
+            "phase": "provisioning",
+            "phase_started_at": "2026-12-21T11:42:26.692325+00:00",
+            "wake_started_at": "2026-12-21T11:42:26.692325+00:00",
+            "observed_at": "2026-12-21T11:42:26.370409+00:00",
+            "elapsed_seconds": 0,
+            "attempt": 1,
+            "eta_seconds": null,
+            "retry_after_seconds": 5,
+            "progress": null
+          },
+          "lease": {
+            "mode": "finite",
+            "extendable": false,
+            "max_ttl_seconds": 7200,
+            "expires_at": "2026-12-21T11:57:26.691721+00:00",
+            "remaining_seconds": 900,
+            "extension_refusal": "finite_lease"
+          }
+        }
+      }
+    },
+    "server_id": "9372bed0-622b-45d0-bbd0-480b68caf4bb",
+    "poll_timeline": [
+      {
+        "at": "2026-12-21T11:42:27.155737Z",
+        "elapsed_s": 1.0,
+        "status": "starting",
+        "readiness_state": "waking",
+        "readiness_phase": "provisioning",
+        "provider": "broker",
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+          "class": "rtx-2000-ada",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_2000_Ada",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "0.496000000000",
+        "error": null
+      },
+      {
+        "at": "2026-12-21T11:42:33.616332Z",
+        "elapsed_s": 7.5,
+        "status": "stopped",
+        "readiness_state": "off",
+        "readiness_phase": "off",
+        "provider": "broker",
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+          "class": "rtx-2000-ada",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_2000_Ada",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "0.496000000000",
+        "error": null
+      }
+    ],
+    "pre_warm_infer_check": null,
+    "compute_get_running": null,
+    "cold_boot_seconds": null,
+    "preview_view_fresh": null,
+    "preview_consent_check": null,
+    "site_bridge_ping": null,
+    "site_bridge_infer_primary": null,
+    "warm_cuda_latency_bench": null,
+    "logs_after_infer": {
+      "schema": "flymy.compute-logs.v1",
+      "server_id": "9372bed0-622b-45d0-bbd0-480b68caf4bb",
+      "status": "stopped",
+      "availability": "unavailable",
+      "ready_code": null,
+      "health": null,
+      "health_observed_at": null,
+      "logs": {
+        "lines": [],
+        "bytes": 0,
+        "truncated": false,
+        "retention": "provider_tail"
+      },
+      "error": null
+    },
+    "trace_receipt": null,
+    "observability": {},
+    "stop_receipt": {
+      "method": "projects_stop",
+      "is_error": false,
+      "elapsed_ms": 302.7,
+      "data": {
+        "project": "app:denis8/vg-r4-c144-98304-98264",
+        "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-98304-98264",
+        "environment": "preview",
+        "stopped_server_id": "9372bed0-622b-45d0-bbd0-480b68caf4bb",
+        "resource": {
+          "resource": "torch_srv",
+          "app": "denis8/vg-r4-c144-98304-98264",
+          "project": "app:denis8/vg-r4-c144-98304-98264",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-98304-98264",
+          "environment": "preview",
+          "binding_id": 121,
+          "binding_generation": 3,
+          "head_generation": 1,
+          "policy_epoch": 0,
+          "power_policy": "manual",
+          "desired_state": "parked",
+          "observed_state": "parked",
+          "state": "off",
+          "phase": null,
+          "eta_seconds": null,
+          "elapsed_seconds": null,
+          "retry_after_seconds": null,
+          "server_id": null,
+          "provider": null,
+          "usd_per_hour": "0.496000",
+          "spent_usd": "0",
+          "wake_operation_key": "reswake:121:g2",
+          "readiness": {
+            "state": "off"
+          },
+          "lease": null
+        }
+      }
+    },
+    "compute_get_stopped": {
+      "id": "9372bed0-622b-45d0-bbd0-480b68caf4bb",
+      "name": "denis8/vg-r4-c144-98304-98264-torch_srv",
+      "kind": "gpu",
+      "status": "stopped",
+      "provider": "broker",
+      "region": "global",
+      "url": null,
+      "version": 1,
+      "gpu": {
+        "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+        "class": "rtx-2000-ada",
+        "count": 1,
+        "vram_gb": 16,
+        "physical_gpu": "RTX_2000_Ada",
+        "physical_provider": "runpod"
+      },
+      "cpu": null,
+      "image": "flymy/stack-pytorch@1",
+      "usd_per_hour": "0.496000000000",
+      "spent_usd": "0E-12",
+      "held_usd": "0E-12",
+      "billing": {
+        "schema": "flymy.compute-billing.v1",
+        "basis": "running_seconds",
+        "billed_seconds": "0",
+        "billed_until": "2026-12-21T11:42:32.560084+00:00",
+        "rounding": "cumulative_usd_12dp"
+      },
+      "finance": {
+        "version": null,
+        "resolution": "legacy"
+      },
+      "lease": {
+        "mode": "finite",
+        "extendable": false,
+        "max_ttl_seconds": 7200,
+        "expires_at": "2026-12-21T11:57:26.691721+00:00",
+        "remaining_seconds": null,
+        "extension_refusal": "finite_lease"
+      },
+      "readiness": {
+        "state": "off",
+        "phase": "off",
+        "phase_started_at": "2026-12-21T11:42:32.725441+00:00",
+        "wake_started_at": "2026-12-21T11:42:27.083419+00:00",
+        "observed_at": "2026-12-21T11:42:34.409038+00:00",
+        "elapsed_seconds": null,
+        "attempt": 1,
+        "eta_seconds": null,
+        "retry_after_seconds": null,
+        "progress": null
+      },
+      "lease_owner": "user",
+      "agent_task_uuid": null,
+      "execution_id": null,
+      "expires_at": "2026-12-21T11:57:26.691721+00:00",
+      "idle_stop_seconds": 900,
+      "started_at": "2026-12-21T11:42:27.083419+00:00",
+      "running_at": null,
+      "stopped_at": "2026-12-21T11:42:32.725441+00:00",
+      "error": null,
+      "has_access_key": false,
+      "identity": null,
+      "connect": {
+        "method": "POST",
+        "path": "/api/v1/agents/compute/servers/9372bed0-622b-45d0-bbd0-480b68caf4bb/connect/"
+      }
+    },
+    "early_zero_cost_drop": true,
+    "error": "Server terminated unexpectedly at +7.5s: status=stopped error=None"
+  },
+  "all_98304_attempts": [
+    {
+      "label": "attempt_1_rtx_2000_ada_080",
+      "app_slug": "denis8/vg-r4-c144-98304-57536",
+      "project_id": "app:denis8/vg-r4-c144-98304-57536",
+      "gpu_classes": [
+        "rtx-2000-ada",
+        "rtx-a4000",
+        "rtx-a4500",
+        "rtx-4000-ada",
+        "rtx-a5000",
+        "l4"
+      ],
+      "fixture": {
+        "layout": "2-file (/app/start.sh, /app/app.py)",
+        "local_macos_packed_tar_gz_bytes": 98201,
+        "start_sh_bytes": 324,
+        "app_py_bytes": 134012,
+        "raw_total_bytes": 134336,
+        "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+        "app_py_sha256": "f9559da7299776ed7a9aca046c73d497b7f726a20f7b8e66091a3f96ac1f757c"
+      },
+      "plan": {
+        "elapsed_ms": 929.8,
+        "compute_mode": "parked",
+        "usd_per_hour": "0.000000",
+        "changes": [
+          {
+            "resource": "torch_srv",
+            "kind": "server",
+            "action": "park",
+            "detail": "Parked until an isolated preview start.",
+            "usd_per_hour": "0.496000",
+            "usd_at_most": "0.000000",
+            "image": {
+              "ref": "flymy/stack-pytorch@1",
+              "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+            }
+          },
+          {
+            "resource": "web",
+            "kind": "site",
+            "action": "create",
+            "detail": "1 files; infer (server), ping (server)"
+          }
+        ],
+        "has_plan_token": true
+      },
+      "apply": {
+        "elapsed_ms": 3344.7,
+        "release_id": "cfddf642-b170-4fc2-afb9-3fa35eaa61af",
+        "status": "succeeded"
+      },
+      "release_status": {
+        "release": "cfddf642-b170-4fc2-afb9-3fa35eaa61af",
+        "app": "denis8/vg-r4-c144-98304-57536",
+        "number": 1,
+        "environment": "preview",
+        "version_number": 1,
+        "status": "succeeded",
+        "state": "running",
+        "changes": [
+          {
+            "kind": "server",
+            "image": {
+              "ref": "flymy/stack-pytorch@1",
+              "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+            },
+            "action": "park",
+            "detail": "Parked until an isolated preview start.",
+            "resource": "torch_srv",
+            "usd_at_most": "0.000000",
+            "usd_per_hour": "0.496000"
+          },
+          {
+            "kind": "site",
+            "action": "create",
+            "detail": "1 files; infer (server), ping (server)",
+            "resource": "web"
+          }
+        ],
+        "usd_per_hour": "0.000000",
+        "profile": "2026-09-27",
+        "modules": [
+          {
+            "module": "flymy/rented-server",
+            "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+            "version": "1.11.0",
+            "instance": "torch_srv",
+            "constraint": "flymy/rented-server@^1"
+          },
+          {
+            "module": "flymy/site-bridge",
+            "sha256": "ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9",
+            "version": "1.3.0",
+            "instance": "web",
+            "constraint": "flymy/site-bridge@^1"
+          }
+        ],
+        "agents": {},
+        "servers": {
+          "torch_srv": {
+            "server": null,
+            "usd_per_hour": "0.496000",
+            "image": {
+              "ref": "flymy/stack-pytorch@1",
+              "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+            }
+          }
+        },
+        "sites": {
+          "web": {
+            "owner_only": true,
+            "waiting": [],
+            "parked_calls": [
+              "infer",
+              "ping"
+            ]
+          }
+        },
+        "storages": {},
+        "notes": [],
+        "steps": [
+          {
+            "at": "2026-12-21T11:42:08.476981+00:00",
+            "step": "budget project denis8/vg-r4-c144-98304-57536: holds $5.00/day, $20.00/month"
+          },
+          {
+            "at": "2026-12-21T11:42:08.559614+00:00",
+            "step": "server torch_srv: parked (off, $0/h until woken)"
+          },
+          {
+            "at": "2026-12-21T11:42:09.093905+00:00",
+            "step": "done"
+          }
+        ],
+        "error": null,
+        "created_at": "2026-12-21T11:42:08.180697+00:00",
+        "finished_at": "2026-12-21T11:42:09.071463+00:00"
+      },
+      "preview_view_initial": {
+        "site_id": "01a29868-b656-eb61-832d-dae6790caac0",
+        "version": 1,
+        "api_base": "https://backend.flymy.ai",
+        "calls": [
+          "infer",
+          "ping"
+        ],
+        "parked_calls": [
+          "infer",
+          "ping"
+        ],
+        "token_obtained": true,
+        "sanitized_url": "https://backend.flymy.ai/api/v1/agents/sites/v/<redacted-frame-token>/index.html",
+        "minted_at": "2026-12-21T11:42:09.780796Z"
+      },
+      "parked_call_check": {
+        "http_status": 409,
+        "elapsed_ms": 232.9,
+        "trace_id": "0e63322765ed406cbb5c0149c5258844",
+        "body": {
+          "code": "preview_compute_parked",
+          "message": "Start an isolated preview lease first."
+        }
+      },
+      "start_receipt": {
+        "is_error": false,
+        "elapsed_ms": 851.5,
+        "data": {
+          "status": "resource_waking",
+          "project": "app:denis8/vg-r4-c144-98304-57536",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-98304-57536",
+          "environment": "preview",
+          "operation_id": "reswake:120:g2",
+          "retry_after_seconds": 5,
+          "resource": {
+            "resource": "torch_srv",
+            "app": "denis8/vg-r4-c144-98304-57536",
+            "project": "app:denis8/vg-r4-c144-98304-57536",
+            "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-98304-57536",
+            "environment": "preview",
+            "binding_id": 120,
+            "binding_generation": 2,
+            "head_generation": 1,
+            "policy_epoch": 0,
+            "power_policy": "manual",
+            "desired_state": "waking",
+            "observed_state": "waking",
+            "state": "waking",
+            "phase": "provisioning",
+            "eta_seconds": null,
+            "elapsed_seconds": 0,
+            "retry_after_seconds": 5,
+            "server_id": "0f3319d1-197a-46bd-9f42-b896fc35edad",
+            "provider": "broker",
+            "usd_per_hour": "0.496000000000",
+            "spent_usd": "0",
+            "wake_operation_key": "reswake:120:g2",
+            "readiness": {
+              "state": "waking",
+              "phase": "provisioning",
+              "phase_started_at": "2026-12-21T11:42:10.553795+00:00",
+              "wake_started_at": "2026-12-21T11:42:10.553795+00:00",
+              "observed_at": "2026-12-21T11:42:10.257060+00:00",
+              "elapsed_seconds": 0,
+              "attempt": 1,
+              "eta_seconds": null,
+              "retry_after_seconds": 5,
+              "progress": null
+            },
+            "lease": {
+              "mode": "finite",
+              "extendable": false,
+              "max_ttl_seconds": 7200,
+              "expires_at": "2026-12-21T11:57:10.552922+00:00",
+              "remaining_seconds": 900,
+              "extension_refusal": "finite_lease"
+            }
+          }
+        }
+      },
+      "server_id": "0f3319d1-197a-46bd-9f42-b896fc35edad",
+      "poll_timeline": [
+        {
+          "at": "2026-12-21T11:42:11.108601Z",
+          "elapsed_s": 1.1,
+          "status": "starting",
+          "readiness_state": "waking",
+          "readiness_phase": "provisioning",
+          "provider": "broker",
+          "gpu": {
+            "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+            "class": "rtx-2000-ada",
+            "count": 1,
+            "vram_gb": 16,
+            "physical_gpu": "RTX_2000_Ada",
+            "physical_provider": "runpod"
+          },
+          "usd_per_hour": "0.496000000000",
+          "error": null
+        },
+        {
+          "at": "2026-12-21T11:42:20.908822Z",
+          "elapsed_s": 10.9,
+          "status": "stopped",
+          "readiness_state": "off",
+          "readiness_phase": "off",
+          "provider": "broker",
+          "gpu": {
+            "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+            "class": "rtx-2000-ada",
+            "count": 1,
+            "vram_gb": 16,
+            "physical_gpu": "RTX_2000_Ada",
+            "physical_provider": "runpod"
+          },
+          "usd_per_hour": "0.496000000000",
+          "error": null
+        }
+      ],
+      "pre_warm_infer_check": null,
+      "compute_get_running": null,
+      "cold_boot_seconds": null,
+      "preview_view_fresh": null,
+      "preview_consent_check": null,
+      "site_bridge_ping": null,
+      "site_bridge_infer_primary": null,
+      "warm_cuda_latency_bench": null,
+      "logs_after_infer": {
+        "schema": "flymy.compute-logs.v1",
+        "server_id": "0f3319d1-197a-46bd-9f42-b896fc35edad",
+        "status": "stopped",
+        "availability": "unavailable",
+        "ready_code": null,
+        "health": null,
+        "health_observed_at": null,
+        "logs": {
+          "lines": [],
+          "bytes": 0,
+          "truncated": false,
+          "retention": "provider_tail"
+        },
+        "error": null
+      },
+      "trace_receipt": null,
+      "observability": {},
+      "stop_receipt": {
+        "method": "projects_stop",
+        "is_error": false,
+        "elapsed_ms": 301.6,
+        "data": {
+          "project": "app:denis8/vg-r4-c144-98304-57536",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-98304-57536",
+          "environment": "preview",
+          "stopped_server_id": "0f3319d1-197a-46bd-9f42-b896fc35edad",
+          "resource": {
+            "resource": "torch_srv",
+            "app": "denis8/vg-r4-c144-98304-57536",
+            "project": "app:denis8/vg-r4-c144-98304-57536",
+            "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-98304-57536",
+            "environment": "preview",
+            "binding_id": 120,
+            "binding_generation": 3,
+            "head_generation": 1,
+            "policy_epoch": 0,
+            "power_policy": "manual",
+            "desired_state": "parked",
+            "observed_state": "parked",
+            "state": "off",
+            "phase": null,
+            "eta_seconds": null,
+            "elapsed_seconds": null,
+            "retry_after_seconds": null,
+            "server_id": null,
+            "provider": null,
+            "usd_per_hour": "0.496000",
+            "spent_usd": "0",
+            "wake_operation_key": "reswake:120:g2",
+            "readiness": {
+              "state": "off"
+            },
+            "lease": null
+          }
+        }
+      },
+      "compute_get_stopped": {
+        "id": "0f3319d1-197a-46bd-9f42-b896fc35edad",
+        "name": "denis8/vg-r4-c144-98304-57536-torch_srv",
+        "kind": "gpu",
+        "status": "stopped",
+        "provider": "broker",
+        "region": "global",
+        "url": null,
+        "version": 1,
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+          "class": "rtx-2000-ada",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_2000_Ada",
+          "physical_provider": "runpod"
+        },
+        "cpu": null,
+        "image": "flymy/stack-pytorch@1",
+        "usd_per_hour": "0.496000000000",
+        "spent_usd": "0E-12",
+        "held_usd": "0E-12",
+        "billing": {
+          "schema": "flymy.compute-billing.v1",
+          "basis": "running_seconds",
+          "billed_seconds": "0",
+          "billed_until": "2026-12-21T11:42:17.610920+00:00",
+          "rounding": "cumulative_usd_12dp"
+        },
+        "finance": {
+          "version": null,
+          "resolution": "legacy"
+        },
+        "lease": {
+          "mode": "finite",
+          "extendable": false,
+          "max_ttl_seconds": 7200,
+          "expires_at": "2026-12-21T11:57:10.552922+00:00",
+          "remaining_seconds": null,
+          "extension_refusal": "finite_lease"
+        },
+        "readiness": {
+          "state": "off",
+          "phase": "off",
+          "phase_started_at": "2026-12-21T11:42:17.762032+00:00",
+          "wake_started_at": "2026-12-21T11:42:10.982821+00:00",
+          "observed_at": "2026-12-21T11:42:21.696949+00:00",
+          "elapsed_seconds": null,
+          "attempt": 1,
+          "eta_seconds": null,
+          "retry_after_seconds": null,
+          "progress": null
+        },
+        "lease_owner": "user",
+        "agent_task_uuid": null,
+        "execution_id": null,
+        "expires_at": "2026-12-21T11:57:10.552922+00:00",
+        "idle_stop_seconds": 900,
+        "started_at": "2026-12-21T11:42:10.982821+00:00",
+        "running_at": null,
+        "stopped_at": "2026-12-21T11:42:17.762032+00:00",
+        "error": null,
+        "has_access_key": false,
+        "identity": null,
+        "connect": {
+          "method": "POST",
+          "path": "/api/v1/agents/compute/servers/0f3319d1-197a-46bd-9f42-b896fc35edad/connect/"
+        }
+      },
+      "early_zero_cost_drop": true,
+      "error": "Server terminated unexpectedly at +10.9s: status=stopped error=None"
+    },
+    {
+      "label": "attempt_2_rtx_2000_ada_only",
+      "app_slug": "denis8/vg-r4-c144-98304-98264",
+      "project_id": "app:denis8/vg-r4-c144-98304-98264",
+      "gpu_classes": [
+        "rtx-2000-ada"
+      ],
+      "fixture": {
+        "layout": "2-file (/app/start.sh, /app/app.py)",
+        "local_macos_packed_tar_gz_bytes": 98201,
+        "start_sh_bytes": 324,
+        "app_py_bytes": 134012,
+        "raw_total_bytes": 134336,
+        "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+        "app_py_sha256": "f9559da7299776ed7a9aca046c73d497b7f726a20f7b8e66091a3f96ac1f757c"
+      },
+      "plan": {
+        "elapsed_ms": 906.0,
+        "compute_mode": "parked",
+        "usd_per_hour": "0.000000",
+        "changes": [
+          {
+            "resource": "torch_srv",
+            "kind": "server",
+            "action": "park",
+            "detail": "Parked until an isolated preview start.",
+            "usd_per_hour": "0.496000",
+            "usd_at_most": "0.000000",
+            "image": {
+              "ref": "flymy/stack-pytorch@1",
+              "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+            }
+          },
+          {
+            "resource": "web",
+            "kind": "site",
+            "action": "create",
+            "detail": "1 files; infer (server), ping (server)"
+          }
+        ],
+        "has_plan_token": true
+      },
+      "apply": {
+        "elapsed_ms": 2778.7,
+        "release_id": "a6ad863c-5531-4c9a-9358-39f4806a4cf5",
+        "status": "succeeded"
+      },
+      "release_status": {
+        "release": "a6ad863c-5531-4c9a-9358-39f4806a4cf5",
+        "app": "denis8/vg-r4-c144-98304-98264",
+        "number": 1,
+        "environment": "preview",
+        "version_number": 1,
+        "status": "succeeded",
+        "state": "running",
+        "changes": [
+          {
+            "kind": "server",
+            "image": {
+              "ref": "flymy/stack-pytorch@1",
+              "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+            },
+            "action": "park",
+            "detail": "Parked until an isolated preview start.",
+            "resource": "torch_srv",
+            "usd_at_most": "0.000000",
+            "usd_per_hour": "0.496000"
+          },
+          {
+            "kind": "site",
+            "action": "create",
+            "detail": "1 files; infer (server), ping (server)",
+            "resource": "web"
+          }
+        ],
+        "usd_per_hour": "0.000000",
+        "profile": "2026-09-27",
+        "modules": [
+          {
+            "module": "flymy/rented-server",
+            "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+            "version": "1.11.0",
+            "instance": "torch_srv",
+            "constraint": "flymy/rented-server@^1"
+          },
+          {
+            "module": "flymy/site-bridge",
+            "sha256": "ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9",
+            "version": "1.3.0",
+            "instance": "web",
+            "constraint": "flymy/site-bridge@^1"
+          }
+        ],
+        "agents": {},
+        "servers": {
+          "torch_srv": {
+            "server": null,
+            "usd_per_hour": "0.496000",
+            "image": {
+              "ref": "flymy/stack-pytorch@1",
+              "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+            }
+          }
+        },
+        "sites": {
+          "web": {
+            "owner_only": true,
+            "waiting": [],
+            "parked_calls": [
+              "infer",
+              "ping"
+            ]
+          }
+        },
+        "storages": {},
+        "notes": [],
+        "steps": [
+          {
+            "at": "2026-12-21T11:42:24.616357+00:00",
+            "step": "budget project denis8/vg-r4-c144-98304-98264: holds $5.00/day, $20.00/month"
+          },
+          {
+            "at": "2026-12-21T11:42:24.695564+00:00",
+            "step": "server torch_srv: parked (off, $0/h until woken)"
+          },
+          {
+            "at": "2026-12-21T11:42:25.244619+00:00",
+            "step": "done"
+          }
+        ],
+        "error": null,
+        "created_at": "2026-12-21T11:42:24.535627+00:00",
+        "finished_at": "2026-12-21T11:42:25.222290+00:00"
+      },
+      "preview_view_initial": {
+        "site_id": "01a29868-f57e-4b50-0b80-19b56d2e7652",
+        "version": 1,
+        "api_base": "https://backend.flymy.ai",
+        "calls": [
+          "infer",
+          "ping"
+        ],
+        "parked_calls": [
+          "infer",
+          "ping"
+        ],
+        "token_obtained": true,
+        "sanitized_url": "https://backend.flymy.ai/api/v1/agents/sites/v/<redacted-frame-token>/index.html",
+        "minted_at": "2026-12-21T11:42:25.919442Z"
+      },
+      "parked_call_check": {
+        "http_status": 409,
+        "elapsed_ms": 237.0,
+        "trace_id": "5ac3bf4c539f4cdda8412a4298294e58",
+        "body": {
+          "code": "preview_compute_parked",
+          "message": "Start an isolated preview lease first."
+        }
+      },
+      "start_receipt": {
+        "is_error": false,
+        "elapsed_ms": 769.9,
+        "data": {
+          "status": "resource_waking",
+          "project": "app:denis8/vg-r4-c144-98304-98264",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-98304-98264",
+          "environment": "preview",
+          "operation_id": "reswake:121:g2",
+          "retry_after_seconds": 5,
+          "resource": {
+            "resource": "torch_srv",
+            "app": "denis8/vg-r4-c144-98304-98264",
+            "project": "app:denis8/vg-r4-c144-98304-98264",
+            "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-98304-98264",
+            "environment": "preview",
+            "binding_id": 121,
+            "binding_generation": 2,
+            "head_generation": 1,
+            "policy_epoch": 0,
+            "power_policy": "manual",
+            "desired_state": "waking",
+            "observed_state": "waking",
+            "state": "waking",
+            "phase": "provisioning",
+            "eta_seconds": null,
+            "elapsed_seconds": 0,
+            "retry_after_seconds": 5,
+            "server_id": "9372bed0-622b-45d0-bbd0-480b68caf4bb",
+            "provider": "broker",
+            "usd_per_hour": "0.496000000000",
+            "spent_usd": "0",
+            "wake_operation_key": "reswake:121:g2",
+            "readiness": {
+              "state": "waking",
+              "phase": "provisioning",
+              "phase_started_at": "2026-12-21T11:42:26.692325+00:00",
+              "wake_started_at": "2026-12-21T11:42:26.692325+00:00",
+              "observed_at": "2026-12-21T11:42:26.370409+00:00",
+              "elapsed_seconds": 0,
+              "attempt": 1,
+              "eta_seconds": null,
+              "retry_after_seconds": 5,
+              "progress": null
+            },
+            "lease": {
+              "mode": "finite",
+              "extendable": false,
+              "max_ttl_seconds": 7200,
+              "expires_at": "2026-12-21T11:57:26.691721+00:00",
+              "remaining_seconds": 900,
+              "extension_refusal": "finite_lease"
+            }
+          }
+        }
+      },
+      "server_id": "9372bed0-622b-45d0-bbd0-480b68caf4bb",
+      "poll_timeline": [
+        {
+          "at": "2026-12-21T11:42:27.155737Z",
+          "elapsed_s": 1.0,
+          "status": "starting",
+          "readiness_state": "waking",
+          "readiness_phase": "provisioning",
+          "provider": "broker",
+          "gpu": {
+            "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+            "class": "rtx-2000-ada",
+            "count": 1,
+            "vram_gb": 16,
+            "physical_gpu": "RTX_2000_Ada",
+            "physical_provider": "runpod"
+          },
+          "usd_per_hour": "0.496000000000",
+          "error": null
+        },
+        {
+          "at": "2026-12-21T11:42:33.616332Z",
+          "elapsed_s": 7.5,
+          "status": "stopped",
+          "readiness_state": "off",
+          "readiness_phase": "off",
+          "provider": "broker",
+          "gpu": {
+            "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+            "class": "rtx-2000-ada",
+            "count": 1,
+            "vram_gb": 16,
+            "physical_gpu": "RTX_2000_Ada",
+            "physical_provider": "runpod"
+          },
+          "usd_per_hour": "0.496000000000",
+          "error": null
+        }
+      ],
+      "pre_warm_infer_check": null,
+      "compute_get_running": null,
+      "cold_boot_seconds": null,
+      "preview_view_fresh": null,
+      "preview_consent_check": null,
+      "site_bridge_ping": null,
+      "site_bridge_infer_primary": null,
+      "warm_cuda_latency_bench": null,
+      "logs_after_infer": {
+        "schema": "flymy.compute-logs.v1",
+        "server_id": "9372bed0-622b-45d0-bbd0-480b68caf4bb",
+        "status": "stopped",
+        "availability": "unavailable",
+        "ready_code": null,
+        "health": null,
+        "health_observed_at": null,
+        "logs": {
+          "lines": [],
+          "bytes": 0,
+          "truncated": false,
+          "retention": "provider_tail"
+        },
+        "error": null
+      },
+      "trace_receipt": null,
+      "observability": {},
+      "stop_receipt": {
+        "method": "projects_stop",
+        "is_error": false,
+        "elapsed_ms": 302.7,
+        "data": {
+          "project": "app:denis8/vg-r4-c144-98304-98264",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-98304-98264",
+          "environment": "preview",
+          "stopped_server_id": "9372bed0-622b-45d0-bbd0-480b68caf4bb",
+          "resource": {
+            "resource": "torch_srv",
+            "app": "denis8/vg-r4-c144-98304-98264",
+            "project": "app:denis8/vg-r4-c144-98304-98264",
+            "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-98304-98264",
+            "environment": "preview",
+            "binding_id": 121,
+            "binding_generation": 3,
+            "head_generation": 1,
+            "policy_epoch": 0,
+            "power_policy": "manual",
+            "desired_state": "parked",
+            "observed_state": "parked",
+            "state": "off",
+            "phase": null,
+            "eta_seconds": null,
+            "elapsed_seconds": null,
+            "retry_after_seconds": null,
+            "server_id": null,
+            "provider": null,
+            "usd_per_hour": "0.496000",
+            "spent_usd": "0",
+            "wake_operation_key": "reswake:121:g2",
+            "readiness": {
+              "state": "off"
+            },
+            "lease": null
+          }
+        }
+      },
+      "compute_get_stopped": {
+        "id": "9372bed0-622b-45d0-bbd0-480b68caf4bb",
+        "name": "denis8/vg-r4-c144-98304-98264-torch_srv",
+        "kind": "gpu",
+        "status": "stopped",
+        "provider": "broker",
+        "region": "global",
+        "url": null,
+        "version": 1,
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+          "class": "rtx-2000-ada",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_2000_Ada",
+          "physical_provider": "runpod"
+        },
+        "cpu": null,
+        "image": "flymy/stack-pytorch@1",
+        "usd_per_hour": "0.496000000000",
+        "spent_usd": "0E-12",
+        "held_usd": "0E-12",
+        "billing": {
+          "schema": "flymy.compute-billing.v1",
+          "basis": "running_seconds",
+          "billed_seconds": "0",
+          "billed_until": "2026-12-21T11:42:32.560084+00:00",
+          "rounding": "cumulative_usd_12dp"
+        },
+        "finance": {
+          "version": null,
+          "resolution": "legacy"
+        },
+        "lease": {
+          "mode": "finite",
+          "extendable": false,
+          "max_ttl_seconds": 7200,
+          "expires_at": "2026-12-21T11:57:26.691721+00:00",
+          "remaining_seconds": null,
+          "extension_refusal": "finite_lease"
+        },
+        "readiness": {
+          "state": "off",
+          "phase": "off",
+          "phase_started_at": "2026-12-21T11:42:32.725441+00:00",
+          "wake_started_at": "2026-12-21T11:42:27.083419+00:00",
+          "observed_at": "2026-12-21T11:42:34.409038+00:00",
+          "elapsed_seconds": null,
+          "attempt": 1,
+          "eta_seconds": null,
+          "retry_after_seconds": null,
+          "progress": null
+        },
+        "lease_owner": "user",
+        "agent_task_uuid": null,
+        "execution_id": null,
+        "expires_at": "2026-12-21T11:57:26.691721+00:00",
+        "idle_stop_seconds": 900,
+        "started_at": "2026-12-21T11:42:27.083419+00:00",
+        "running_at": null,
+        "stopped_at": "2026-12-21T11:42:32.725441+00:00",
+        "error": null,
+        "has_access_key": false,
+        "identity": null,
+        "connect": {
+          "method": "POST",
+          "path": "/api/v1/agents/compute/servers/9372bed0-622b-45d0-bbd0-480b68caf4bb/connect/"
+        }
+      },
+      "early_zero_cost_drop": true,
+      "error": "Server terminated unexpectedly at +7.5s: status=stopped error=None"
+    }
+  ],
+  "tiny_control_diagnostic": {
+    "label": "tiny_2494B_rtx_2000_ada",
+    "app_slug": "denis8/vg-r4-c144-ctrl2k-49254",
+    "project_id": "app:denis8/vg-r4-c144-ctrl2k-49254",
+    "gpu_classes": [
+      "rtx-2000-ada"
+    ],
+    "fixture": {
+      "layout": "2-file (/app/start.sh, /app/app.py)",
+      "local_macos_packed_tar_gz_bytes": 2494,
+      "start_sh_bytes": 324,
+      "app_py_bytes": 7871,
+      "raw_total_bytes": 8195,
+      "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+      "app_py_sha256": "6357d6214f8ecfc6a4efd079e114762abd62088b3d02f3f685499c748ccaf545"
+    },
+    "plan": {
+      "elapsed_ms": 459.2,
+      "compute_mode": "parked",
+      "usd_per_hour": "0.000000",
+      "changes": [
+        {
+          "resource": "torch_srv",
+          "kind": "server",
+          "action": "park",
+          "detail": "Parked until an isolated preview start.",
+          "usd_per_hour": "0.496000",
+          "usd_at_most": "0.000000",
+          "image": {
+            "ref": "flymy/stack-pytorch@1",
+            "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+          }
+        },
+        {
+          "resource": "web",
+          "kind": "site",
+          "action": "create",
+          "detail": "1 files; infer (server), ping (server)"
+        }
+      ],
+      "has_plan_token": true
+    },
+    "apply": {
+      "elapsed_ms": 1844.2,
+      "release_id": "6d50b316-7873-48a9-bacc-02c83ba84e4a",
+      "status": "succeeded"
+    },
+    "release_status": {
+      "release": "6d50b316-7873-48a9-bacc-02c83ba84e4a",
+      "app": "denis8/vg-r4-c144-ctrl2k-49254",
+      "number": 1,
+      "environment": "preview",
+      "version_number": 1,
+      "status": "succeeded",
+      "state": "running",
+      "changes": [
+        {
+          "kind": "server",
+          "image": {
+            "ref": "flymy/stack-pytorch@1",
+            "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+          },
+          "action": "park",
+          "detail": "Parked until an isolated preview start.",
+          "resource": "torch_srv",
+          "usd_at_most": "0.000000",
+          "usd_per_hour": "0.496000"
+        },
+        {
+          "kind": "site",
+          "action": "create",
+          "detail": "1 files; infer (server), ping (server)",
+          "resource": "web"
+        }
+      ],
+      "usd_per_hour": "0.000000",
+      "profile": "2026-09-27",
+      "modules": [
+        {
+          "module": "flymy/rented-server",
+          "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+          "version": "1.11.0",
+          "instance": "torch_srv",
+          "constraint": "flymy/rented-server@^1"
+        },
+        {
+          "module": "flymy/site-bridge",
+          "sha256": "ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9",
+          "version": "1.3.0",
+          "instance": "web",
+          "constraint": "flymy/site-bridge@^1"
+        }
+      ],
+      "agents": {},
+      "servers": {
+        "torch_srv": {
+          "server": null,
+          "usd_per_hour": "0.496000",
+          "image": {
+            "ref": "flymy/stack-pytorch@1",
+            "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+          }
+        }
+      },
+      "sites": {
+        "web": {
+          "owner_only": true,
+          "waiting": [],
+          "parked_calls": [
+            "infer",
+            "ping"
+          ]
+        }
+      },
+      "storages": {},
+      "notes": [],
+      "steps": [
+        {
+          "at": "2026-12-21T11:42:36.111792+00:00",
+          "step": "budget project denis8/vg-r4-c144-ctrl2k-49254: holds $5.00/day, $20.00/month"
+        },
+        {
+          "at": "2026-12-21T11:42:36.166276+00:00",
+          "step": "server torch_srv: parked (off, $0/h until woken)"
+        },
+        {
+          "at": "2026-12-21T11:42:36.601104+00:00",
+          "step": "done"
+        }
+      ],
+      "error": null,
+      "created_at": "2026-12-21T11:42:36.042615+00:00",
+      "finished_at": "2026-12-21T11:42:36.581567+00:00"
+    },
+    "preview_view_initial": {
+      "site_id": "01a29869-21f0-8d29-fa7d-f4335c8988eb",
+      "version": 1,
+      "api_base": "https://backend.flymy.ai",
+      "calls": [
+        "infer",
+        "ping"
+      ],
+      "parked_calls": [
+        "infer",
+        "ping"
+      ],
+      "token_obtained": true,
+      "sanitized_url": "https://backend.flymy.ai/api/v1/agents/sites/v/<redacted-frame-token>/index.html",
+      "minted_at": "2026-12-21T11:42:37.254522Z"
+    },
+    "parked_call_check": {
+      "http_status": 409,
+      "elapsed_ms": 243.5,
+      "trace_id": "98c95555e8974259b22aaae91f316782",
+      "body": {
+        "code": "preview_compute_parked",
+        "message": "Start an isolated preview lease first."
+      }
+    },
+    "start_receipt": {
+      "is_error": false,
+      "elapsed_ms": 678.7,
+      "data": {
+        "status": "resource_waking",
+        "project": "app:denis8/vg-r4-c144-ctrl2k-49254",
+        "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-ctrl2k-49254",
+        "environment": "preview",
+        "operation_id": "reswake:122:g2",
+        "retry_after_seconds": 5,
+        "resource": {
+          "resource": "torch_srv",
+          "app": "denis8/vg-r4-c144-ctrl2k-49254",
+          "project": "app:denis8/vg-r4-c144-ctrl2k-49254",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-ctrl2k-49254",
+          "environment": "preview",
+          "binding_id": 122,
+          "binding_generation": 2,
+          "head_generation": 1,
+          "policy_epoch": 0,
+          "power_policy": "manual",
+          "desired_state": "waking",
+          "observed_state": "waking",
+          "state": "waking",
+          "phase": "provisioning",
+          "eta_seconds": null,
+          "elapsed_seconds": 0,
+          "retry_after_seconds": 5,
+          "server_id": "c960264d-152e-4e79-91dc-f96f12712ac2",
+          "provider": "broker",
+          "usd_per_hour": "0.496000000000",
+          "spent_usd": "0",
+          "wake_operation_key": "reswake:122:g2",
+          "readiness": {
+            "state": "waking",
+            "phase": "provisioning",
+            "phase_started_at": "2026-12-21T11:42:37.802212+00:00",
+            "wake_started_at": "2026-12-21T11:42:37.802212+00:00",
+            "observed_at": "2026-12-21T11:42:37.705546+00:00",
+            "elapsed_seconds": 0,
+            "attempt": 1,
+            "eta_seconds": null,
+            "retry_after_seconds": 5,
+            "progress": null
+          },
+          "lease": {
+            "mode": "finite",
+            "extendable": false,
+            "max_ttl_seconds": 7200,
+            "expires_at": "2026-12-21T11:57:37.801546+00:00",
+            "remaining_seconds": 900,
+            "extension_refusal": "finite_lease"
+          }
+        }
+      }
+    },
+    "server_id": "c960264d-152e-4e79-91dc-f96f12712ac2",
+    "poll_timeline": [
+      {
+        "at": "2026-12-21T11:42:38.407228Z",
+        "elapsed_s": 0.9,
+        "status": "starting",
+        "readiness_state": "waking",
+        "readiness_phase": "provisioning",
+        "provider": "broker",
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+          "class": "rtx-2000-ada",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_2000_Ada",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "0.496000000000",
+        "error": null
+      },
+      {
+        "at": "2026-12-21T11:48:03.519572Z",
+        "elapsed_s": 326.0,
+        "status": "starting",
+        "readiness_state": "waking",
+        "readiness_phase": "loading_model",
+        "provider": "broker",
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+          "class": "rtx-2000-ada",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_2000_Ada",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "0.496000000000",
+        "error": null
+      },
+      {
+        "at": "2026-12-21T11:48:09.985656Z",
+        "elapsed_s": 332.5,
+        "status": "running",
+        "readiness_state": "live",
+        "readiness_phase": "serving",
+        "provider": "broker",
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+          "class": "rtx-2000-ada",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_2000_Ada",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "0.496000000000",
+        "error": null
+      }
+    ],
+    "pre_warm_infer_check": {
+      "at_elapsed_s": 10.7,
+      "server_status": "starting",
+      "readiness_phase": "provisioning",
+      "http_status": 503,
+      "elapsed_ms": 292.2,
+      "trace_id": "b0e845b5ef214de695b80488a1c0fc6b",
+      "body": {
+        "code": "resource_warming",
+        "message": "The compute resource is starting up.",
+        "details": {
+          "retry_safe": true,
+          "retry_after": 5,
+          "retry_after_seconds": 5,
+          "resource": {
+            "state": "waking",
+            "phase": "provisioning",
+            "eta_seconds": null,
+            "retry_after_seconds": 5
+          }
+        }
+      }
+    },
+    "compute_get_running": {
+      "id": "c960264d-152e-4e79-91dc-f96f12712ac2",
+      "name": "denis8/vg-r4-c144-ctrl2k-49254-torch_srv",
+      "kind": "gpu",
+      "status": "running",
+      "provider": "broker",
+      "region": "global",
+      "url": null,
+      "version": 1,
+      "gpu": {
+        "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+        "class": "rtx-2000-ada",
+        "count": 1,
+        "vram_gb": 16,
+        "physical_gpu": "RTX_2000_Ada",
+        "physical_provider": "runpod"
+      },
+      "cpu": null,
+      "image": "flymy/stack-pytorch@1",
+      "usd_per_hour": "0.496000000000",
+      "spent_usd": "0.022596000000",
+      "held_usd": "0.473404000000",
+      "billing": {
+        "schema": "flymy.compute-billing.v1",
+        "basis": "running_seconds",
+        "billed_seconds": null,
+        "billed_until": "2026-12-21T11:48:07.555797+00:00",
+        "rounding": "legacy_unknown"
+      },
+      "finance": {
+        "version": null,
+        "resolution": "legacy"
+      },
+      "lease": {
+        "mode": "finite",
+        "extendable": false,
+        "max_ttl_seconds": 7200,
+        "expires_at": "2026-12-21T11:57:37.801546+00:00",
+        "remaining_seconds": 567,
+        "extension_refusal": "finite_lease"
+      },
+      "readiness": {
+        "state": "live",
+        "phase": "serving",
+        "phase_started_at": "2026-12-21T11:48:05.539041+00:00",
+        "wake_started_at": "2026-12-21T11:42:38.160347+00:00",
+        "observed_at": "2026-12-21T11:48:07.544291+00:00",
+        "elapsed_seconds": null,
+        "attempt": 1,
+        "eta_seconds": null,
+        "retry_after_seconds": null,
+        "progress": {
+          "gpu_memory_used_bytes": 104857600,
+          "gpu_memory_total_bytes": 17175674880
+        }
+      },
+      "lease_owner": "user",
+      "agent_task_uuid": null,
+      "execution_id": null,
+      "expires_at": "2026-12-21T11:57:37.801546+00:00",
+      "idle_stop_seconds": 900,
+      "started_at": "2026-12-21T11:42:38.180911+00:00",
+      "running_at": "2026-12-21T11:48:07.544291+00:00",
+      "stopped_at": null,
+      "error": null,
+      "has_access_key": false,
+      "identity": null,
+      "connect": {
+        "method": "POST",
+        "path": "/api/v1/agents/compute/servers/c960264d-152e-4e79-91dc-f96f12712ac2/connect/"
+      }
+    },
+    "cold_boot_seconds": 332.5,
+    "preview_view_fresh": {
+      "site_id": "01a29869-21f0-8d29-fa7d-f4335c8988eb",
+      "version": 1,
+      "api_base": "https://backend.flymy.ai",
+      "calls": [
+        "infer",
+        "ping"
+      ],
+      "parked_calls": [
+        "infer",
+        "ping"
+      ],
+      "token_obtained": true,
+      "sanitized_url": "https://backend.flymy.ai/api/v1/agents/sites/v/<redacted-frame-token>/index.html",
+      "minted_at": "2026-12-21T11:48:10.233004Z"
+    },
+    "preview_consent_check": {
+      "http_status": 200,
+      "elapsed_ms": 233.7,
+      "trace_id": null,
+      "body": {
+        "site_id": "01a29869-21f0-8d29-fa7d-f4335c8988eb",
+        "usd_per_day": "5.00",
+        "updated_at": "2026-12-21T11:48:10.444862Z"
+      }
+    },
+    "site_bridge_ping": {
+      "http_status": 200,
+      "elapsed_ms": 606.2,
+      "trace_id": "63a2f6ce63904c9b86a436137d2c5474",
+      "body": {
+        "output": {
+          "status": "warm",
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "ping_204_count": 7,
+          "ping_200_count": 3,
+          "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+          "app_py_sha256": "6357d6214f8ecfc6a4efd079e114762abd62088b3d02f3f685499c748ccaf545"
+        }
+      }
+    },
+    "site_bridge_infer_primary": {
+      "http_status": 200,
+      "elapsed_ms": 719.6,
+      "trace_id": "027e316f258b4e49860b5c14b751b183",
+      "body": {
+        "output": {
+          "result": 49,
+          "x": 7,
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "cuda_ms": 0.479,
+          "warmup_ms": 7677.81,
+          "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+          "app_py_sha256": "6357d6214f8ecfc6a4efd079e114762abd62088b3d02f3f685499c748ccaf545",
+          "ping_204_count": 7,
+          "ping_200_count": 3,
+          "pre_warm_infer_rejected": 0,
+          "requests_total": 1
+        }
+      }
+    },
+    "warm_cuda_latency_bench": {
+      "count": 5,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "all_ok": true,
+      "e2e_min_ms": 506.7,
+      "e2e_p50_ms": 569.1,
+      "e2e_max_ms": 606.5,
+      "cuda_min_ms": 0.426,
+      "cuda_p50_ms": 0.481,
+      "cuda_max_ms": 0.495,
+      "calls": [
+        {
+          "x": 7,
+          "expected": 49,
+          "http_status": 200,
+          "elapsed_ms": 590.5,
+          "trace_id": "08c61391ea384371a24c91c8ca112efa",
+          "result": 49,
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "cuda_ms": 0.462,
+          "ok": true
+        },
+        {
+          "x": 8,
+          "expected": 64,
+          "http_status": 200,
+          "elapsed_ms": 506.7,
+          "trace_id": "801afc01eb354f7e8d3c4d18ab2601f9",
+          "result": 64,
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "cuda_ms": 0.481,
+          "ok": true
+        },
+        {
+          "x": 9,
+          "expected": 81,
+          "http_status": 200,
+          "elapsed_ms": 606.5,
+          "trace_id": "fa9f789de2fe487b98501fb188ba75de",
+          "result": 81,
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "cuda_ms": 0.483,
+          "ok": true
+        },
+        {
+          "x": 10,
+          "expected": 100,
+          "http_status": 200,
+          "elapsed_ms": 569.1,
+          "trace_id": "a58574e184f744d1afc628ff7ff1e0c5",
+          "result": 100,
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "cuda_ms": 0.426,
+          "ok": true
+        },
+        {
+          "x": 11,
+          "expected": 121,
+          "http_status": 200,
+          "elapsed_ms": 545.5,
+          "trace_id": "65ddab3dac97461d9f7da2a5c63b19a7",
+          "result": 121,
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "cuda_ms": 0.495,
+          "ok": true
+        }
+      ]
+    },
+    "logs_after_infer": {
+      "schema": "flymy.compute-logs.v1",
+      "server_id": "c960264d-152e-4e79-91dc-f96f12712ac2",
+      "status": "running",
+      "availability": "live",
+      "ready_code": 200,
+      "health": {
+        "ready": null,
+        "version": null,
+        "model": null,
+        "rss_bytes": null,
+        "health_contract": null,
+        "last_inference_ok_at": null,
+        "inflight": null,
+        "failure": null
+      },
+      "health_observed_at": 1797853695.055802,
+      "logs": {
+        "lines": [
+          "ingress_started",
+          "BOOT_DIGEST start.sh=4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+          "BOOT_DIGEST app.py=6357d6214f8ecfc6a4efd079e114762abd62088b3d02f3f685499c748ccaf545",
+          "[  0.00s] PY_DIGEST start.sh=4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604 app.py=6357d6214f8ecfc6a4efd079e114762abd62088b3d02f3f685499c748ccaf545",
+          "[  0.00s] READINESS: 204 loading (delayed CUDA init starting)",
+          "[  0.00s] HTTP listening on 0.0.0.0:8000",
+          "[  1.27s] READINESS: 204 loading (ping #1)",
+          "[  2.27s] READINESS: 204 loading (ping #2)",
+          "[  3.27s] READINESS: 204 loading (ping #3)",
+          "[  4.27s] READINESS: 204 loading (ping #4)",
+          "[  5.69s] READINESS: 204 loading (ping #5)",
+          "[  6.27s] READINESS: 204 loading (ping #6)",
+          "[  7.27s] READINESS: 204 loading (ping #7)",
+          "[  7.68s] READINESS: 200 warm device=NVIDIA RTX 2000 Ada Generation torch=2.7.1+cu128 cuda=12.8 warmup_ms=7677.81",
+          "[  8.27s] READINESS: 200 warm (ping #1, prior_204=7)",
+          "[  8.27s] READINESS: 200 warm (ping #2, prior_204=7)",
+          "[ 13.81s] READINESS: 200 warm (ping #3, prior_204=7)",
+          "[ 14.37s] INFER: 200 x=7 result=49 cuda_ms=0.479 req=#1",
+          "[ 14.81s] READINESS: 200 warm (ping #4, prior_204=7)",
+          "[ 15.12s] INFER: 200 x=7 result=49 cuda_ms=0.462 req=#2",
+          "[ 15.63s] INFER: 200 x=8 result=64 cuda_ms=0.481 req=#3",
+          "[ 16.24s] INFER: 200 x=9 result=81 cuda_ms=0.483 req=#4",
+          "[ 16.81s] INFER: 200 x=10 result=100 cuda_ms=0.426 req=#5",
+          "[ 17.32s] INFER: 200 x=11 result=121 cuda_ms=0.495 req=#6",
+          "[ 17.84s] READINESS: 200 warm (ping #5, prior_204=7)"
+        ],
+        "bytes": 1475,
+        "truncated": false,
+        "retention": "process_tail"
+      },
+      "error": null
+    },
+    "trace_receipt": {
+      "schema": "flymy.project-trace.v1",
+      "project_id": "app:denis8/vg-r4-c144-ctrl2k-49254",
+      "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-ctrl2k-49254",
+      "environment": "preview",
+      "next_cursor": null,
+      "coverage": {
+        "complete": false,
+        "sampled": false,
+        "dropped_events": 0,
+        "gateway_internal": false,
+        "truncated_spans": 0,
+        "truncated_events": 0,
+        "missing_parents": 0
+      },
+      "trace_id": "027e316f258b4e49860b5c14b751b183",
+      "status": "ok",
+      "duration_ms": 307.688,
+      "release": 1,
+      "version": 1,
+      "generation": 1,
+      "cost": {
+        "settled_usd": "0E-12",
+        "state": "settled"
+      },
+      "related": {
+        "release_id": "6d50b316-7873-48a9-bacc-02c83ba84e4a",
+        "executions": [],
+        "servers": [
+          "c960264d-152e-4e79-91dc-f96f12712ac2"
+        ]
+      },
+      "spans": [
+        {
+          "id": "2026-12-21T11:48:11.614737+00:00|684ee71c-801a-40ea-b81d-9b4e9fa86b82:BnvZSq1d2T3K9t__atWrtXd4IWegVbFVjfRpTWSCMAo",
+          "at": "2026-12-21T11:48:11.614737+00:00",
+          "record_kind": "root",
+          "source": "site_call",
+          "level": "info",
+          "service": "web",
+          "operation": "infer",
+          "message": "site_call ok",
+          "code": "ok",
+          "status": "ok",
+          "http_status": 200,
+          "error_code": null,
+          "duration_ms": 307.688,
+          "cost_usd": "0E-12",
+          "trace_id": "027e316f258b4e49860b5c14b751b183",
+          "environment": "preview",
+          "release": 1,
+          "version": 1,
+          "generation": 1,
+          "privacy_class": "platform_metadata",
+          "started_at": "2026-12-21T11:48:11.307049+00:00",
+          "span_id": "bd5ad2de46207574",
+          "parent_span_id": null,
+          "kind": "site_call"
+        },
+        {
+          "id": "2026-12-21T11:48:11.609862+00:00|012288fb-cc9d-4538-bf29-4e275407960c:RnctIZnintjjjOnm5GS8dWd10Dycutcqwo0T6S4MQv4",
+          "at": "2026-12-21T11:48:11.609862+00:00",
+          "record_kind": "span",
+          "source": "compute",
+          "level": "info",
+          "service": "compute",
+          "operation": "workload",
+          "message": "compute ok",
+          "code": "ok",
+          "status": "ok",
+          "http_status": null,
+          "error_code": null,
+          "duration_ms": 239.197,
+          "cost_usd": null,
+          "trace_id": "027e316f258b4e49860b5c14b751b183",
+          "environment": "preview",
+          "release": 1,
+          "version": 1,
+          "generation": 1,
+          "privacy_class": "platform_metadata",
+          "started_at": "2026-12-21T11:48:11.370665+00:00",
+          "span_id": "abb94a74b2f33440",
+          "parent_span_id": "bd5ad2de46207574",
+          "kind": "compute"
+        }
+      ],
+      "events": []
+    },
+    "observability": {
+      "projects_get": {
+        "resource": "torch_srv",
+        "app": "denis8/vg-r4-c144-ctrl2k-49254",
+        "project": "app:denis8/vg-r4-c144-ctrl2k-49254",
+        "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-ctrl2k-49254",
+        "environment": "preview",
+        "binding_id": 122,
+        "binding_generation": 2,
+        "head_generation": 1,
+        "policy_epoch": 0,
+        "power_policy": "manual",
+        "desired_state": "waking",
+        "observed_state": "live",
+        "state": "live",
+        "phase": "serving",
+        "eta_seconds": null,
+        "elapsed_seconds": null,
+        "retry_after_seconds": null,
+        "server_id": "c960264d-152e-4e79-91dc-f96f12712ac2",
+        "provider": "broker",
+        "usd_per_hour": "0.496000000000",
+        "spent_usd": "0.022596000000",
+        "wake_operation_key": "reswake:122:g2",
+        "readiness": {
+          "state": "live",
+          "phase": "serving",
+          "phase_started_at": "2026-12-21T11:48:05.539041+00:00",
+          "wake_started_at": "2026-12-21T11:42:38.160347+00:00",
+          "observed_at": "2026-12-21T11:48:07.544291+00:00",
+          "elapsed_seconds": null,
+          "attempt": 1,
+          "eta_seconds": null,
+          "retry_after_seconds": null,
+          "progress": {
+            "gpu_memory_used_bytes": 104857600,
+            "gpu_memory_total_bytes": 17175674880
+          }
+        },
+        "lease": {
+          "mode": "finite",
+          "extendable": false,
+          "max_ttl_seconds": 7200,
+          "expires_at": "2026-12-21T11:57:37.801546+00:00",
+          "remaining_seconds": 562,
+          "extension_refusal": "finite_lease"
+        }
+      },
+      "projects_health": {
+        "schema": "flymy.project-health.v1",
+        "project": "app:denis8/vg-r4-c144-ctrl2k-49254",
+        "kind": "app",
+        "status": "healthy",
+        "run_state": "running",
+        "head_release_status": "succeeded",
+        "budget_paused": false,
+        "window_minutes": 60,
+        "computed_at": "2026-12-21T11:48:15.986833+00:00",
+        "runs": {
+          "total": 0,
+          "completed": 0,
+          "failed": 0,
+          "running": 0,
+          "other": 0,
+          "error_rate": 0
+        },
+        "errors": {
+          "total": 0,
+          "agent_runs": 0,
+          "page_calls": 0,
+          "server_calls": 0,
+          "servers": 0,
+          "triggers": 0,
+          "releases": 0
+        },
+        "components": {
+          "agents": 0,
+          "sites": 1,
+          "servers": 0
+        }
+      },
+      "projects_errors": {
+        "schema": "flymy.project-errors.v1",
+        "project": "app:denis8/vg-r4-c144-ctrl2k-49254",
+        "errors": [],
+        "next_before": null
+      }
+    },
+    "stop_receipt": {
+      "method": "projects_stop",
+      "is_error": false,
+      "elapsed_ms": 618.8,
+      "data": {
+        "project": "app:denis8/vg-r4-c144-ctrl2k-49254",
+        "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-ctrl2k-49254",
+        "environment": "preview",
+        "stopped_server_id": "c960264d-152e-4e79-91dc-f96f12712ac2",
+        "resource": {
+          "resource": "torch_srv",
+          "app": "denis8/vg-r4-c144-ctrl2k-49254",
+          "project": "app:denis8/vg-r4-c144-ctrl2k-49254",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-ctrl2k-49254",
+          "environment": "preview",
+          "binding_id": 122,
+          "binding_generation": 3,
+          "head_generation": 1,
+          "policy_epoch": 0,
+          "power_policy": "manual",
+          "desired_state": "parked",
+          "observed_state": "parked",
+          "state": "off",
+          "phase": null,
+          "eta_seconds": null,
+          "elapsed_seconds": null,
+          "retry_after_seconds": null,
+          "server_id": null,
+          "provider": null,
+          "usd_per_hour": "0.496000",
+          "spent_usd": "0",
+          "wake_operation_key": "reswake:122:g2",
+          "readiness": {
+            "state": "off"
+          },
+          "lease": null
+        }
+      }
+    },
+    "compute_get_stopped": {
+      "id": "c960264d-152e-4e79-91dc-f96f12712ac2",
+      "name": "denis8/vg-r4-c144-ctrl2k-49254-torch_srv",
+      "kind": "gpu",
+      "status": "stopped",
+      "provider": "broker",
+      "region": "global",
+      "url": null,
+      "version": 1,
+      "gpu": {
+        "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+        "class": "rtx-2000-ada",
+        "count": 1,
+        "vram_gb": 16,
+        "physical_gpu": "RTX_2000_Ada",
+        "physical_provider": "runpod"
+      },
+      "cpu": null,
+      "image": "flymy/stack-pytorch@1",
+      "usd_per_hour": "0.496000000000",
+      "spent_usd": "0.024525000000",
+      "held_usd": "0E-12",
+      "billing": {
+        "schema": "flymy.compute-billing.v1",
+        "basis": "running_seconds",
+        "billed_seconds": null,
+        "billed_until": "2026-12-21T11:48:47.046277+00:00",
+        "rounding": "legacy_unknown"
+      },
+      "finance": {
+        "version": null,
+        "resolution": "legacy"
+      },
+      "lease": {
+        "mode": "finite",
+        "extendable": false,
+        "max_ttl_seconds": 7200,
+        "expires_at": "2026-12-21T11:57:37.801546+00:00",
+        "remaining_seconds": null,
+        "extension_refusal": "finite_lease"
+      },
+      "readiness": {
+        "state": "off",
+        "phase": "off",
+        "phase_started_at": "2026-12-21T11:48:47.061637+00:00",
+        "wake_started_at": "2026-12-21T11:42:38.180911+00:00",
+        "observed_at": "2026-12-21T11:48:49.878515+00:00",
+        "elapsed_seconds": null,
+        "attempt": 1,
+        "eta_seconds": null,
+        "retry_after_seconds": null,
+        "progress": null
+      },
+      "lease_owner": "user",
+      "agent_task_uuid": null,
+      "execution_id": null,
+      "expires_at": "2026-12-21T11:57:37.801546+00:00",
+      "idle_stop_seconds": 900,
+      "started_at": "2026-12-21T11:42:38.180911+00:00",
+      "running_at": "2026-12-21T11:48:07.544291+00:00",
+      "stopped_at": "2026-12-21T11:48:47.061637+00:00",
+      "error": null,
+      "has_access_key": false,
+      "identity": null,
+      "connect": {
+        "method": "POST",
+        "path": "/api/v1/agents/compute/servers/c960264d-152e-4e79-91dc-f96f12712ac2/connect/"
+      }
+    },
+    "early_zero_cost_drop": false,
+    "error": null
+  },
+  "cleanup_verification": {
+    "our_servers_final": [
+      {
+        "label": "attempt_1_rtx_2000_ada_080",
+        "server_id": "0f3319d1-197a-46bd-9f42-b896fc35edad",
+        "status": "stopped",
+        "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+        "spent_usd": "0E-12",
+        "held_usd": "0E-12",
+        "error": null
+      },
+      {
+        "label": "attempt_2_rtx_2000_ada_only",
+        "server_id": "9372bed0-622b-45d0-bbd0-480b68caf4bb",
+        "status": "stopped",
+        "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+        "spent_usd": "0E-12",
+        "held_usd": "0E-12",
+        "error": null
+      },
+      {
+        "label": "tiny_2494B_rtx_2000_ada",
+        "server_id": "c960264d-152e-4e79-91dc-f96f12712ac2",
+        "status": "stopped",
+        "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+        "spent_usd": "0.024525000000",
+        "held_usd": "0E-12",
+        "error": null
+      }
+    ],
+    "our_active_servers_after_count": 0,
+    "total_active_servers_after_count": 0,
+    "active_servers_after": []
+  },
+  "total_gpu_spend_usd": 0.024525,
+  "timestamp_final_utc": "2026-12-21T12:00:50.039780Z",
+  "verdict": "FAIL",
+  "summary": "Strict C144 (exact 98,304 B compressed tar.gz = 131,072 B base64) FAILS on live backend:v3.10962/v3.10973 + compute-broker:v0.8.3 across 7/7 attempts on 5 GPU classes (rtx-2000-ada, rtx-a4000, rtx-4000-ada, rtx-a5000, l4): every 98,304 B start stops synchronously in 4-11s at $0.00 (status=stopped, error=None). Live binary search on rtx-2000-ada pinpointed the exact boundary: 69,158 B compressed (92,212 B base64, chunked FLYMY_CONFIG_FILES_0..1, ~95.5 KB JSON body) PASSED full live CUDA E2E (255.9s boot, exact SHA-256 match, 6x /ping 204->200, infer(7)->49, 5/5 warm calls 547.9/610.5/669.9 ms, clean stop $0.019152), whereas 75,386 B (100,652 B base64, ~104 KB JSON), 87,032 B (116,180 B base64), 94,829 B (126,576 B base64), and 98,304 B (131,072 B base64) ALL drop immediately at allocating with NoEffect ($0.00). Root cause (BUG-R4-PYTORCH-07): RunPod REST v2 POST /pods enforces a ~100 KiB (102,400 B) JSON request body limit (HTTP 413), so 98,304 B (131,072 B base64) cannot fit inline in RunPod POST /pods env even when chunked. Both BUG-R4-PYTORCH-04 (AbsenceConcluder/createNoEffectError: 0 stuck pods, 0 broker_admission_paused, $0 on rejected creates) and chunked FLYMY_CONFIG_FILES_0..1 POSIX sh reassembly (BUG-R4-PYTORCH-05) are verified WORKING live.",
+  "runpod_payload_size_sweep_rtx_2000_ada": [
+    {
+      "label": "no_files",
+      "gz_bytes": 0,
+      "b64_bytes": 0,
+      "env_layout": "none",
+      "server_id": "34041-nofiles",
+      "outcome": "PASS (loading_model in 18s)",
+      "spent_usd": "0.002274"
+    },
+    {
+      "label": "tiny_2494B_e2e",
+      "gz_bytes": 2494,
+      "b64_bytes": 3328,
+      "env_layout": "FLYMY_CONFIG_FILES (1 var)",
+      "server_id": "c960264d-152e-4e79-91dc-f96f12712ac2",
+      "outcome": "FULL LIVE CUDA E2E PASS (332.5s, infer(7)=49, 5/5 warm 506.7/569.1/606.5ms, 7x ping 204->200, exact SHA-256)",
+      "spent_usd": "0.024525"
+    },
+    {
+      "label": "single_43k_b64",
+      "gz_bytes": 34156,
+      "b64_bytes": 45544,
+      "env_layout": "FLYMY_CONFIG_FILES (1 var)",
+      "server_id": "aa566d8b-cd1a-4472-898d-9d0da03e76ee",
+      "outcome": "PASS (live/serving in 18s)",
+      "spent_usd": "0.002549"
+    },
+    {
+      "label": "chunked_54k_b64",
+      "gz_bytes": 41921,
+      "b64_bytes": 55896,
+      "env_layout": "FLYMY_CONFIG_FILES_0..1 (2 chunks)",
+      "server_id": "487e1ba2-cb81-4311-9196-a09bd4843296",
+      "outcome": "PASS (created on RunPod, survived 18s)",
+      "spent_usd": "0.002549"
+    },
+    {
+      "label": "chunked_92k_b64_probe",
+      "gz_bytes": 69158,
+      "b64_bytes": 92212,
+      "env_layout": "FLYMY_CONFIG_FILES_0..1 (2 chunks)",
+      "server_id": "f130ae20-2e99-41b2-8613-f56d34ffe666",
+      "outcome": "PASS (created on RunPod, survived 18s)",
+      "spent_usd": "0.001860"
+    },
+    {
+      "label": "chunked_92k_b64_full_e2e",
+      "gz_bytes": 69158,
+      "b64_bytes": 92212,
+      "env_layout": "FLYMY_CONFIG_FILES_0..1 (2 chunks: 49,152 + 43,060 B)",
+      "server_id": "2ea53dfb-b85f-422d-abb2-c88c16ef108d",
+      "outcome": "FULL LIVE CUDA E2E PASS (255.9s, infer(7)=49, 5/5 warm 547.9/610.5/669.9ms, 6x ping 204->200, exact SHA-256)",
+      "spent_usd": "0.019152"
+    },
+    {
+      "label": "chunked_100k_b64",
+      "gz_bytes": 75386,
+      "b64_bytes": 100652,
+      "env_layout": "FLYMY_CONFIG_FILES_0..2 (3 chunks)",
+      "server_id": "0268c853-30e7-4d6d-88ae-08589d044167",
+      "outcome": "INSTANT NoEffect DROP (status=stopped, error=None at +6s)",
+      "spent_usd": "0"
+    },
+    {
+      "label": "chunked_116k_b64",
+      "gz_bytes": 87032,
+      "b64_bytes": 116180,
+      "env_layout": "FLYMY_CONFIG_FILES_0..2 (3 chunks)",
+      "server_id": "0e1487eb-6d7f-4c2e-a1e9-8547170ffa0f",
+      "outcome": "INSTANT NoEffect DROP (status=stopped, error=None at +6s)",
+      "spent_usd": "0"
+    },
+    {
+      "label": "chunked_126k_b64",
+      "gz_bytes": 94829,
+      "b64_bytes": 126576,
+      "env_layout": "FLYMY_CONFIG_FILES_0..2 (3 chunks)",
+      "server_id": "809b6438-d644-47b6-abbf-c9e5adcdaf23",
+      "outcome": "INSTANT NoEffect DROP (status=stopped, error=None at +6s)",
+      "spent_usd": "0"
+    },
+    {
+      "label": "exact_98304_c144_7_attempts",
+      "gz_bytes": 98304,
+      "b64_bytes": 131072,
+      "env_layout": "FLYMY_CONFIG_FILES_0..2 (3 chunks: 49,152 + 49,152 + 32,768 B)",
+      "server_id": "b9541b2b / d0bdb3eb / 5d6f3d08 / 32b46d27 / 23d8d90e / 5ecda268 / 0f3319d1 / 9372bed0",
+      "outcome": "INSTANT NoEffect DROP 7/7 attempts across 5 GPU classes (status=stopped, error=None at 4-11s)",
+      "spent_usd": "0"
+    }
+  ],
+  "chunked_92k_b64_full_e2e_control": {
+    "label": "chunked_92k_b64_e2e_control",
+    "app_slug": "denis8/vg-r4-c144-chk91k-4009",
+    "project_id": "app:denis8/vg-r4-c144-chk91k-4009",
+    "gpu_classes": [
+      "rtx-2000-ada"
+    ],
+    "fixture": {
+      "layout": "2-file (/app/start.sh, /app/app.py)",
+      "local_macos_packed_tar_gz_bytes": 69158,
+      "start_sh_bytes": 324,
+      "app_py_bytes": 95552,
+      "raw_total_bytes": 95876,
+      "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+      "app_py_sha256": "fa438c1768b9ffdcc41c0f6b31d2402bc00188fa9a5f5de82e737c95a4bd66f6"
+    },
+    "plan": {
+      "elapsed_ms": 812.2,
+      "compute_mode": "parked",
+      "usd_per_hour": "0.000000",
+      "changes": [
+        {
+          "resource": "torch_srv",
+          "kind": "server",
+          "action": "park",
+          "detail": "Parked until an isolated preview start.",
+          "usd_per_hour": "0.496000",
+          "usd_at_most": "0.000000",
+          "image": {
+            "ref": "flymy/stack-pytorch@1",
+            "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+          }
+        },
+        {
+          "resource": "web",
+          "kind": "site",
+          "action": "create",
+          "detail": "1 files; infer (server), ping (server)"
+        }
+      ],
+      "has_plan_token": true
+    },
+    "apply": {
+      "elapsed_ms": 2537.9,
+      "release_id": "3cc907b5-affd-4714-9087-0250369fac23",
+      "status": "succeeded"
+    },
+    "release_status": {
+      "release": "3cc907b5-affd-4714-9087-0250369fac23",
+      "app": "denis8/vg-r4-c144-chk91k-4009",
+      "number": 1,
+      "environment": "preview",
+      "version_number": 1,
+      "status": "succeeded",
+      "state": "running",
+      "changes": [
+        {
+          "kind": "server",
+          "image": {
+            "ref": "flymy/stack-pytorch@1",
+            "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+          },
+          "action": "park",
+          "detail": "Parked until an isolated preview start.",
+          "resource": "torch_srv",
+          "usd_at_most": "0.000000",
+          "usd_per_hour": "0.496000"
+        },
+        {
+          "kind": "site",
+          "action": "create",
+          "detail": "1 files; infer (server), ping (server)",
+          "resource": "web"
+        }
+      ],
+      "usd_per_hour": "0.000000",
+      "profile": "2026-09-27",
+      "modules": [
+        {
+          "module": "flymy/rented-server",
+          "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+          "version": "1.11.0",
+          "instance": "torch_srv",
+          "constraint": "flymy/rented-server@^1"
+        },
+        {
+          "module": "flymy/site-bridge",
+          "sha256": "ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9",
+          "version": "1.3.0",
+          "instance": "web",
+          "constraint": "flymy/site-bridge@^1"
+        }
+      ],
+      "agents": {},
+      "servers": {
+        "torch_srv": {
+          "server": null,
+          "usd_per_hour": "0.496000",
+          "image": {
+            "ref": "flymy/stack-pytorch@1",
+            "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+          }
+        }
+      },
+      "sites": {
+        "web": {
+          "owner_only": true,
+          "waiting": [],
+          "parked_calls": [
+            "infer",
+            "ping"
+          ]
+        }
+      },
+      "storages": {},
+      "notes": [],
+      "steps": [
+        {
+          "at": "2026-12-21T11:55:10.419244+00:00",
+          "step": "budget project denis8/vg-r4-c144-chk91k-4009: holds $5.00/day, $20.00/month"
+        },
+        {
+          "at": "2026-12-21T11:55:10.471277+00:00",
+          "step": "server torch_srv: parked (off, $0/h until woken)"
+        },
+        {
+          "at": "2026-12-21T11:55:10.921215+00:00",
+          "step": "done"
+        }
+      ],
+      "error": null,
+      "created_at": "2026-12-21T11:55:10.358459+00:00",
+      "finished_at": "2026-12-21T11:55:10.904726+00:00"
+    },
+    "preview_view_initial": {
+      "site_id": "01a29874-a477-9dd2-d1ac-d77899dbd08c",
+      "version": 1,
+      "api_base": "https://backend.flymy.ai",
+      "calls": [
+        "infer",
+        "ping"
+      ],
+      "parked_calls": [
+        "infer",
+        "ping"
+      ],
+      "token_obtained": true,
+      "sanitized_url": "https://backend.flymy.ai/api/v1/agents/sites/v/<redacted-frame-token>/index.html",
+      "minted_at": "2026-12-21T11:55:11.510395Z"
+    },
+    "parked_call_check": {
+      "http_status": 409,
+      "elapsed_ms": 284.5,
+      "trace_id": "41b17f3fdd7a40099b3ab4d7dd756470",
+      "body": {
+        "code": "preview_compute_parked",
+        "message": "Start an isolated preview lease first."
+      }
+    },
+    "start_receipt": {
+      "is_error": false,
+      "elapsed_ms": 816.2,
+      "data": {
+        "status": "resource_waking",
+        "project": "app:denis8/vg-r4-c144-chk91k-4009",
+        "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-chk91k-4009",
+        "environment": "preview",
+        "operation_id": "reswake:130:g2",
+        "retry_after_seconds": 5,
+        "resource": {
+          "resource": "torch_srv",
+          "app": "denis8/vg-r4-c144-chk91k-4009",
+          "project": "app:denis8/vg-r4-c144-chk91k-4009",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-chk91k-4009",
+          "environment": "preview",
+          "binding_id": 130,
+          "binding_generation": 2,
+          "head_generation": 1,
+          "policy_epoch": 0,
+          "power_policy": "manual",
+          "desired_state": "waking",
+          "observed_state": "waking",
+          "state": "waking",
+          "phase": "provisioning",
+          "eta_seconds": null,
+          "elapsed_seconds": 0,
+          "retry_after_seconds": 5,
+          "server_id": "2ea53dfb-b85f-422d-abb2-c88c16ef108d",
+          "provider": "broker",
+          "usd_per_hour": "0.496000000000",
+          "spent_usd": "0",
+          "wake_operation_key": "reswake:130:g2",
+          "readiness": {
+            "state": "waking",
+            "phase": "provisioning",
+            "phase_started_at": "2026-12-21T11:55:12.297703+00:00",
+            "wake_started_at": "2026-12-21T11:55:12.297703+00:00",
+            "observed_at": "2026-12-21T11:55:12.017545+00:00",
+            "elapsed_seconds": 0,
+            "attempt": 1,
+            "eta_seconds": null,
+            "retry_after_seconds": 5,
+            "progress": null
+          },
+          "lease": {
+            "mode": "finite",
+            "extendable": false,
+            "max_ttl_seconds": 7200,
+            "expires_at": "2026-12-21T12:10:12.296915+00:00",
+            "remaining_seconds": 900,
+            "extension_refusal": "finite_lease"
+          }
+        }
+      }
+    },
+    "server_id": "2ea53dfb-b85f-422d-abb2-c88c16ef108d",
+    "poll_timeline": [
+      {
+        "at": "2026-12-21T11:55:12.831252Z",
+        "elapsed_s": 1.0,
+        "status": "starting",
+        "readiness_state": "waking",
+        "readiness_phase": "provisioning",
+        "provider": "broker",
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+          "class": "rtx-2000-ada",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_2000_Ada",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "0.496000000000",
+        "error": null
+      },
+      {
+        "at": "2026-12-21T11:59:27.650298Z",
+        "elapsed_s": 255.9,
+        "status": "running",
+        "readiness_state": "live",
+        "readiness_phase": "serving",
+        "provider": "broker",
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+          "class": "rtx-2000-ada",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_2000_Ada",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "0.496000000000",
+        "error": null
+      }
+    ],
+    "pre_warm_infer_check": {
+      "at_elapsed_s": 10.8,
+      "server_status": "starting",
+      "readiness_phase": "provisioning",
+      "http_status": 503,
+      "elapsed_ms": 332.4,
+      "trace_id": "8c19ca5f566e4017a0113b471700892b",
+      "body": {
+        "code": "resource_warming",
+        "message": "The compute resource is starting up.",
+        "details": {
+          "retry_safe": true,
+          "retry_after": 5,
+          "retry_after_seconds": 5,
+          "resource": {
+            "state": "waking",
+            "phase": "provisioning",
+            "eta_seconds": null,
+            "retry_after_seconds": 5
+          }
+        }
+      }
+    },
+    "compute_get_running": {
+      "id": "2ea53dfb-b85f-422d-abb2-c88c16ef108d",
+      "name": "denis8/vg-r4-c144-chk91k-4009-torch_srv",
+      "kind": "gpu",
+      "status": "running",
+      "provider": "broker",
+      "region": "global",
+      "url": null,
+      "version": 1,
+      "gpu": {
+        "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+        "class": "rtx-2000-ada",
+        "count": 1,
+        "vram_gb": 16,
+        "physical_gpu": "RTX_2000_Ada",
+        "physical_provider": "runpod"
+      },
+      "cpu": null,
+      "image": "flymy/stack-pytorch@1",
+      "usd_per_hour": "0.496000000000",
+      "spent_usd": "0.017567000000",
+      "held_usd": "0.478433000000",
+      "billing": {
+        "schema": "flymy.compute-billing.v1",
+        "basis": "running_seconds",
+        "billed_seconds": null,
+        "billed_until": "2026-12-21T11:59:27.543830+00:00",
+        "rounding": "legacy_unknown"
+      },
+      "finance": {
+        "version": null,
+        "resolution": "legacy"
+      },
+      "lease": {
+        "mode": "finite",
+        "extendable": false,
+        "max_ttl_seconds": 7200,
+        "expires_at": "2026-12-21T12:10:12.296915+00:00",
+        "remaining_seconds": 644,
+        "extension_refusal": "finite_lease"
+      },
+      "readiness": {
+        "state": "live",
+        "phase": "serving",
+        "phase_started_at": "2026-12-21T11:59:27.283445+00:00",
+        "wake_started_at": "2026-12-21T11:55:12.702565+00:00",
+        "observed_at": "2026-12-21T11:59:27.533197+00:00",
+        "elapsed_seconds": null,
+        "attempt": 1,
+        "eta_seconds": null,
+        "retry_after_seconds": null,
+        "progress": {
+          "gpu_memory_used_bytes": 104857600,
+          "gpu_memory_total_bytes": 17175674880
+        }
+      },
+      "lease_owner": "user",
+      "agent_task_uuid": null,
+      "execution_id": null,
+      "expires_at": "2026-12-21T12:10:12.296915+00:00",
+      "idle_stop_seconds": 900,
+      "started_at": "2026-12-21T11:55:12.724865+00:00",
+      "running_at": "2026-12-21T11:59:27.533197+00:00",
+      "stopped_at": null,
+      "error": null,
+      "has_access_key": false,
+      "identity": null,
+      "connect": {
+        "method": "POST",
+        "path": "/api/v1/agents/compute/servers/2ea53dfb-b85f-422d-abb2-c88c16ef108d/connect/"
+      }
+    },
+    "cold_boot_seconds": 255.9,
+    "preview_view_fresh": {
+      "site_id": "01a29874-a477-9dd2-d1ac-d77899dbd08c",
+      "version": 1,
+      "api_base": "https://backend.flymy.ai",
+      "calls": [
+        "infer",
+        "ping"
+      ],
+      "parked_calls": [
+        "infer",
+        "ping"
+      ],
+      "token_obtained": true,
+      "sanitized_url": "https://backend.flymy.ai/api/v1/agents/sites/v/<redacted-frame-token>/index.html",
+      "minted_at": "2026-12-21T11:59:27.903487Z"
+    },
+    "preview_consent_check": {
+      "http_status": 200,
+      "elapsed_ms": 241.4,
+      "trace_id": null,
+      "body": {
+        "site_id": "01a29874-a477-9dd2-d1ac-d77899dbd08c",
+        "usd_per_day": "5.00",
+        "updated_at": "2026-12-21T11:59:28.119950Z"
+      }
+    },
+    "site_bridge_ping": {
+      "http_status": 200,
+      "elapsed_ms": 682.3,
+      "trace_id": "ac78322993f0419aa63925f20659a185",
+      "body": {
+        "output": {
+          "status": "warm",
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "ping_204_count": 6,
+          "ping_200_count": 3,
+          "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+          "app_py_sha256": "fa438c1768b9ffdcc41c0f6b31d2402bc00188fa9a5f5de82e737c95a4bd66f6"
+        }
+      }
+    },
+    "site_bridge_infer_primary": {
+      "http_status": 200,
+      "elapsed_ms": 592.7,
+      "trace_id": "63d2cd375ae14548b5a354cd6681da34",
+      "body": {
+        "output": {
+          "result": 49,
+          "x": 7,
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "cuda_ms": 0.355,
+          "warmup_ms": 6979.0,
+          "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+          "app_py_sha256": "fa438c1768b9ffdcc41c0f6b31d2402bc00188fa9a5f5de82e737c95a4bd66f6",
+          "ping_204_count": 6,
+          "ping_200_count": 3,
+          "pre_warm_infer_rejected": 0,
+          "requests_total": 1
+        }
+      }
+    },
+    "warm_cuda_latency_bench": {
+      "count": 5,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "all_ok": true,
+      "e2e_min_ms": 547.9,
+      "e2e_p50_ms": 610.5,
+      "e2e_max_ms": 669.9,
+      "cuda_min_ms": 0.447,
+      "cuda_p50_ms": 0.464,
+      "cuda_max_ms": 0.495,
+      "calls": [
+        {
+          "x": 7,
+          "expected": 49,
+          "http_status": 200,
+          "elapsed_ms": 610.5,
+          "trace_id": "0447881368ee49c9a080712bcada5483",
+          "result": 49,
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "cuda_ms": 0.482,
+          "ok": true
+        },
+        {
+          "x": 8,
+          "expected": 64,
+          "http_status": 200,
+          "elapsed_ms": 669.9,
+          "trace_id": "1f2ffde4ddd14e9da14ee75981216221",
+          "result": 64,
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "cuda_ms": 0.495,
+          "ok": true
+        },
+        {
+          "x": 9,
+          "expected": 81,
+          "http_status": 200,
+          "elapsed_ms": 547.9,
+          "trace_id": "08f3beec246f42deac3c928b9bc71189",
+          "result": 81,
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "cuda_ms": 0.458,
+          "ok": true
+        },
+        {
+          "x": 10,
+          "expected": 100,
+          "http_status": 200,
+          "elapsed_ms": 561.1,
+          "trace_id": "2146e30454b24d07a190af022e5e5349",
+          "result": 100,
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "cuda_ms": 0.464,
+          "ok": true
+        },
+        {
+          "x": 11,
+          "expected": 121,
+          "http_status": 200,
+          "elapsed_ms": 614.3,
+          "trace_id": "eb45caf11bfc4d3fa00271f14bcc178b",
+          "result": 121,
+          "cuda": true,
+          "device": "NVIDIA RTX 2000 Ada Generation",
+          "cuda_ms": 0.447,
+          "ok": true
+        }
+      ]
+    },
+    "logs_after_infer": {
+      "schema": "flymy.compute-logs.v1",
+      "server_id": "2ea53dfb-b85f-422d-abb2-c88c16ef108d",
+      "status": "running",
+      "availability": "live",
+      "ready_code": 200,
+      "health": {
+        "ready": null,
+        "version": null,
+        "model": null,
+        "rss_bytes": null,
+        "health_contract": null,
+        "last_inference_ok_at": null,
+        "inflight": null,
+        "failure": null
+      },
+      "health_observed_at": 1797854372.8771183,
+      "logs": {
+        "lines": [
+          "ingress_started",
+          "BOOT_DIGEST start.sh=4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+          "BOOT_DIGEST app.py=fa438c1768b9ffdcc41c0f6b31d2402bc00188fa9a5f5de82e737c95a4bd66f6",
+          "[  0.00s] PY_DIGEST start.sh=4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604 app.py=fa438c1768b9ffdcc41c0f6b31d2402bc00188fa9a5f5de82e737c95a4bd66f6",
+          "[  0.00s] READINESS: 204 loading (delayed CUDA init starting)",
+          "[  0.00s] HTTP listening on 0.0.0.0:8000",
+          "[  1.36s] READINESS: 204 loading (ping #1)",
+          "[  2.36s] READINESS: 204 loading (ping #2)",
+          "[  3.36s] READINESS: 204 loading (ping #3)",
+          "[  4.36s] READINESS: 204 loading (ping #4)",
+          "[  5.44s] READINESS: 204 loading (ping #5)",
+          "[  6.41s] READINESS: 204 loading (ping #6)",
+          "[  6.98s] READINESS: 200 warm device=NVIDIA RTX 2000 Ada Generation torch=2.7.1+cu128 cuda=12.8 warmup_ms=6979.0",
+          "[  7.36s] READINESS: 200 warm (ping #1, prior_204=6)",
+          "[  7.36s] READINESS: 200 warm (ping #2, prior_204=6)",
+          "[  8.90s] READINESS: 200 warm (ping #3, prior_204=6)",
+          "[  9.50s] INFER: 200 x=7 result=49 cuda_ms=0.355 req=#1",
+          "[ 10.11s] INFER: 200 x=7 result=49 cuda_ms=0.482 req=#2",
+          "[ 10.64s] INFER: 200 x=8 result=64 cuda_ms=0.495 req=#3",
+          "[ 11.33s] INFER: 200 x=9 result=81 cuda_ms=0.458 req=#4",
+          "[ 11.90s] INFER: 200 x=10 result=100 cuda_ms=0.464 req=#5",
+          "[ 12.46s] INFER: 200 x=11 result=121 cuda_ms=0.447 req=#6",
+          "[ 13.00s] READINESS: 200 warm (ping #4, prior_204=6)"
+        ],
+        "bytes": 1378,
+        "truncated": false,
+        "retention": "process_tail"
+      },
+      "error": null
+    },
+    "trace_receipt": {
+      "schema": "flymy.project-trace.v1",
+      "project_id": "app:denis8/vg-r4-c144-chk91k-4009",
+      "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-chk91k-4009",
+      "environment": "preview",
+      "next_cursor": null,
+      "coverage": {
+        "complete": false,
+        "sampled": false,
+        "dropped_events": 0,
+        "gateway_internal": false,
+        "truncated_spans": 0,
+        "truncated_events": 0,
+        "missing_parents": 0
+      },
+      "trace_id": "63d2cd375ae14548b5a354cd6681da34",
+      "status": "ok",
+      "duration_ms": 333.064,
+      "release": 1,
+      "version": 1,
+      "generation": 1,
+      "cost": {
+        "settled_usd": "0E-12",
+        "state": "settled"
+      },
+      "related": {
+        "release_id": "3cc907b5-affd-4714-9087-0250369fac23",
+        "executions": [],
+        "servers": [
+          "2ea53dfb-b85f-422d-abb2-c88c16ef108d"
+        ]
+      },
+      "spans": [
+        {
+          "id": "2026-12-21T11:59:29.405647+00:00|6a2ce8b2-baab-42c1-892c-7e992e6afecd:NXhLpvhwCsHQmHk2lXBMSfYth__qFxiyTlUXG_y4HQ0",
+          "at": "2026-12-21T11:59:29.405647+00:00",
+          "record_kind": "root",
+          "source": "site_call",
+          "level": "info",
+          "service": "web",
+          "operation": "infer",
+          "message": "site_call ok",
+          "code": "ok",
+          "status": "ok",
+          "http_status": 200,
+          "error_code": null,
+          "duration_ms": 333.064,
+          "cost_usd": "0E-12",
+          "trace_id": "63d2cd375ae14548b5a354cd6681da34",
+          "environment": "preview",
+          "release": 1,
+          "version": 1,
+          "generation": 1,
+          "privacy_class": "platform_metadata",
+          "started_at": "2026-12-21T11:59:29.072583+00:00",
+          "span_id": "ae802f4733b40c05",
+          "parent_span_id": null,
+          "kind": "site_call"
+        },
+        {
+          "id": "2026-12-21T11:59:29.399383+00:00|44cc097f-7033-4632-8d53-4a5c4513cab4:u291C3dKMhztHnlHA1pjP9jPbBjzOa905ko9s-Dv-uc",
+          "at": "2026-12-21T11:59:29.399383+00:00",
+          "record_kind": "span",
+          "source": "compute",
+          "level": "info",
+          "service": "compute",
+          "operation": "workload",
+          "message": "compute ok",
+          "code": "ok",
+          "status": "ok",
+          "http_status": null,
+          "error_code": null,
+          "duration_ms": 258.17,
+          "cost_usd": null,
+          "trace_id": "63d2cd375ae14548b5a354cd6681da34",
+          "environment": "preview",
+          "release": 1,
+          "version": 1,
+          "generation": 1,
+          "privacy_class": "platform_metadata",
+          "started_at": "2026-12-21T11:59:29.141212+00:00",
+          "span_id": "a21f13b1619b99e8",
+          "parent_span_id": "ae802f4733b40c05",
+          "kind": "compute"
+        }
+      ],
+      "events": []
+    },
+    "observability": {
+      "projects_get": {
+        "resource": "torch_srv",
+        "app": "denis8/vg-r4-c144-chk91k-4009",
+        "project": "app:denis8/vg-r4-c144-chk91k-4009",
+        "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-chk91k-4009",
+        "environment": "preview",
+        "binding_id": 130,
+        "binding_generation": 2,
+        "head_generation": 1,
+        "policy_epoch": 0,
+        "power_policy": "manual",
+        "desired_state": "waking",
+        "observed_state": "live",
+        "state": "live",
+        "phase": "serving",
+        "eta_seconds": null,
+        "elapsed_seconds": null,
+        "retry_after_seconds": null,
+        "server_id": "2ea53dfb-b85f-422d-abb2-c88c16ef108d",
+        "provider": "broker",
+        "usd_per_hour": "0.496000000000",
+        "spent_usd": "0.017567000000",
+        "wake_operation_key": "reswake:130:g2",
+        "readiness": {
+          "state": "live",
+          "phase": "serving",
+          "phase_started_at": "2026-12-21T11:59:27.283445+00:00",
+          "wake_started_at": "2026-12-21T11:55:12.702565+00:00",
+          "observed_at": "2026-12-21T11:59:27.533197+00:00",
+          "elapsed_seconds": null,
+          "attempt": 1,
+          "eta_seconds": null,
+          "retry_after_seconds": null,
+          "progress": {
+            "gpu_memory_used_bytes": 104857600,
+            "gpu_memory_total_bytes": 17175674880
+          }
+        },
+        "lease": {
+          "mode": "finite",
+          "extendable": false,
+          "max_ttl_seconds": 7200,
+          "expires_at": "2026-12-21T12:10:12.296915+00:00",
+          "remaining_seconds": 638,
+          "extension_refusal": "finite_lease"
+        }
+      },
+      "projects_health": {
+        "schema": "flymy.project-health.v1",
+        "project": "app:denis8/vg-r4-c144-chk91k-4009",
+        "kind": "app",
+        "status": "healthy",
+        "run_state": "running",
+        "head_release_status": "succeeded",
+        "budget_paused": false,
+        "window_minutes": 60,
+        "computed_at": "2026-12-21T11:59:33.589455+00:00",
+        "runs": {
+          "total": 0,
+          "completed": 0,
+          "failed": 0,
+          "running": 0,
+          "other": 0,
+          "error_rate": 0
+        },
+        "errors": {
+          "total": 0,
+          "agent_runs": 0,
+          "page_calls": 0,
+          "server_calls": 0,
+          "servers": 0,
+          "triggers": 0,
+          "releases": 0
+        },
+        "components": {
+          "agents": 0,
+          "sites": 1,
+          "servers": 0
+        }
+      },
+      "projects_errors": {
+        "schema": "flymy.project-errors.v1",
+        "project": "app:denis8/vg-r4-c144-chk91k-4009",
+        "errors": [],
+        "next_before": null
+      }
+    },
+    "stop_receipt": {
+      "method": "projects_stop",
+      "is_error": false,
+      "elapsed_ms": 567.4,
+      "data": {
+        "project": "app:denis8/vg-r4-c144-chk91k-4009",
+        "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-chk91k-4009",
+        "environment": "preview",
+        "stopped_server_id": "2ea53dfb-b85f-422d-abb2-c88c16ef108d",
+        "resource": {
+          "resource": "torch_srv",
+          "app": "denis8/vg-r4-c144-chk91k-4009",
+          "project": "app:denis8/vg-r4-c144-chk91k-4009",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-c144-chk91k-4009",
+          "environment": "preview",
+          "binding_id": 130,
+          "binding_generation": 3,
+          "head_generation": 1,
+          "policy_epoch": 0,
+          "power_policy": "manual",
+          "desired_state": "parked",
+          "observed_state": "parked",
+          "state": "off",
+          "phase": null,
+          "eta_seconds": null,
+          "elapsed_seconds": null,
+          "retry_after_seconds": null,
+          "server_id": null,
+          "provider": null,
+          "usd_per_hour": "0.496000",
+          "spent_usd": "0",
+          "wake_operation_key": "reswake:130:g2",
+          "readiness": {
+            "state": "off"
+          },
+          "lease": null
+        }
+      }
+    },
+    "compute_get_stopped": {
+      "id": "2ea53dfb-b85f-422d-abb2-c88c16ef108d",
+      "name": "denis8/vg-r4-c144-chk91k-4009-torch_srv",
+      "kind": "gpu",
+      "status": "stopped",
+      "provider": "broker",
+      "region": "global",
+      "url": null,
+      "version": 1,
+      "gpu": {
+        "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+        "class": "rtx-2000-ada",
+        "count": 1,
+        "vram_gb": 16,
+        "physical_gpu": "RTX_2000_Ada",
+        "physical_provider": "runpod"
+      },
+      "cpu": null,
+      "image": "flymy/stack-pytorch@1",
+      "usd_per_hour": "0.496000000000",
+      "spent_usd": "0.019152000000",
+      "held_usd": "0E-12",
+      "billing": {
+        "schema": "flymy.compute-billing.v1",
+        "basis": "running_seconds",
+        "billed_seconds": null,
+        "billed_until": "2026-12-21T12:00:01.409876+00:00",
+        "rounding": "legacy_unknown"
+      },
+      "finance": {
+        "version": null,
+        "resolution": "legacy"
+      },
+      "lease": {
+        "mode": "finite",
+        "extendable": false,
+        "max_ttl_seconds": 7200,
+        "expires_at": "2026-12-21T12:10:12.296915+00:00",
+        "remaining_seconds": null,
+        "extension_refusal": "finite_lease"
+      },
+      "readiness": {
+        "state": "off",
+        "phase": "off",
+        "phase_started_at": "2026-12-21T11:59:50.535279+00:00",
+        "wake_started_at": "2026-12-21T11:55:12.702565+00:00",
+        "observed_at": "2026-12-21T12:00:01.277110+00:00",
+        "elapsed_seconds": null,
+        "attempt": 1,
+        "eta_seconds": null,
+        "retry_after_seconds": null,
+        "progress": {
+          "gpu_memory_used_bytes": 104857600,
+          "gpu_memory_total_bytes": 17175674880
+        }
+      },
+      "lease_owner": "user",
+      "agent_task_uuid": null,
+      "execution_id": null,
+      "expires_at": "2026-12-21T12:10:12.296915+00:00",
+      "idle_stop_seconds": 900,
+      "started_at": "2026-12-21T11:55:12.724865+00:00",
+      "running_at": "2026-12-21T11:59:27.533197+00:00",
+      "stopped_at": "2026-12-21T12:00:01.466430+00:00",
+      "error": null,
+      "has_access_key": false,
+      "identity": null,
+      "connect": {
+        "method": "POST",
+        "path": "/api/v1/agents/compute/servers/2ea53dfb-b85f-422d-abb2-c88c16ef108d/connect/"
+      }
+    },
+    "early_zero_cost_drop": false,
+    "error": null
+  },
+  "chk_116k_confirm": {
+    "gz_local": 87032,
+    "b64_local": 116044,
+    "timeline": [
+      {
+        "poll": 1,
+        "status": "starting",
+        "state": "waking",
+        "phase": "provisioning",
+        "spent_usd": "0E-12"
+      },
+      {
+        "poll": 2,
+        "status": "stopped",
+        "state": "off",
+        "phase": "off",
+        "spent_usd": "0E-12"
+      }
+    ],
+    "server_id": "0e1487eb-6d7f-4c2e-a1e9-8547170ffa0f",
+    "final": {
+      "status": "stopped",
+      "spent_usd": "0E-12",
+      "held_usd": "0E-12"
+    }
+  },
+  "bugs_status": {
+    "BUG-R4-PYTORCH-04": "FIXED (verified live: 10/10 rejected RunPod creates closed immediately in 4-11s to status=stopped with $0.00 spent, $0.00 held, zero broker_cleanup_pending, zero broker_admission_paused)",
+    "BUG-R4-PYTORCH-05": "FIXED_FOR_MAX_ARG_STRLEN_BELOW_100K_JSON (verified live: 69,158 B gz = 92,212 B b64 split into FLYMY_CONFIG_FILES_0..1 booted and unpacked byte-exact on RTX 2000 Ada, passed 6x /ping 204->200 + infer(7)->49 + 5/5 warm CUDA calls) / BLOCKED_AT_98304B_BY_BUG-R4-PYTORCH-07",
+    "BUG-R4-PYTORCH-06": "MITIGATED_BY_FRESH_PREVIEW_TOKEN (minting projects_preview after running + POST /consent/ -> 200 OK gave 100% live Site Bridge infer(7)->49 + 5/5 warm calls)",
+    "BUG-R4-PYTORCH-07": {
+      "severity": "P0",
+      "status": "NEW_OPEN",
+      "title": "RunPod REST v2 POST /pods rejects total JSON body > ~100 KiB (~102,400 B), blocking exact 98,304 B (131,072 B base64 -> ~134 KB JSON) config_files even when chunked into FLYMY_CONFIG_FILES_0..2",
+      "recommended_fix": "Deliver config_files via fcb-agent HTTPS fetch (scoped bootstrap/handle URL like FCB_AGENT_URL/FCB_ARTIFACTS_URL) rather than inlining 131 KiB of base64 into RunPod POST /pods env."
+    },
+    "BUG-R4-PYTORCH-08": {
+      "severity": "P2",
+      "status": "NEW_OPEN",
+      "title": "Backend maps RunPod synchronous NoEffect rejections (provider_http_400/413/422) to status=stopped with error=null",
+      "recommended_fix": "Add provider_http_413 / payload_too_large / provider_rejected_workload to backend BrokerAdapter REASONS allowlist so customers get a typed failure instead of silent stopped/error=null."
+    }
+  },
+  "total_session_gpu_spend_usd": 0.052909,
+  "gpu_status_after": {
+    "state": "available",
+    "provider": "broker",
+    "recommended_placement_backend": "broker",
+    "broker_max_ttl_seconds": 7200
+  }
+}

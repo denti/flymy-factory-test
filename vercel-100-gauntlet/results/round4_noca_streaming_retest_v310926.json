@@ -1,0 +1,1371 @@
+{
+  "suite": "Round 4 Final Post-Fix Live Verification (backend:v3.11095 + compute-broker:v0.8.5): C147, C148, C150 + Preview Consent",
+  "timestamp_utc": "2026-12-21T15:00:42.789Z",
+  "target_app": {
+    "app": "denis8/noca-macos-realtime-gpu",
+    "project_id": "app:denis8/noca-macos-realtime-gpu",
+    "preview_site_id": "01a2974f-07ca-40e8-da8b-138fbf9414a6",
+    "prod_site_id": "01a29773-4520-0bb6-cddd-1be845dba721",
+    "prod_site_version": 5,
+    "prod_release_id": "2b0e35a4-2099-49b2-b6a8-f775ecab4fc6",
+    "preview_release_id": "694e4fd3-aa16-4331-949f-0448647d97aa",
+    "noca_assessor_compilation_id": 1049,
+    "model_id": "Qwen/Qwen3-VL-4B-Instruct",
+    "gpu_class": "a40",
+    "sku": "runpod-NVIDIA_A40-POD"
+  },
+  "scorecard": {
+    "preview_consent_BUG_NOCA_R4_02": {
+      "status": "PASS",
+      "summary": "FIXED on backend:v3.10926+: POST /api/v1/agents/sites/01a2974f-07ca-40e8-da8b-138fbf9414a6/consent/ returned HTTP 200 OK in 227.9ms."
+    },
+    "C147": {
+      "status": "PASS",
+      "summary": "LIVE PASS on backend:v3.11095 + compute-broker:v0.8.5: Private A40 (2929e5a3, url=null) reached live/serving in 713.16s. vision_stream minted relay session HTTP 200 OK in 321.8ms (trace 9acae04aab824363a870482afaf5811f). Direct POST <relay>/v1/chat/completions streamed HTTP 200 text/event-stream with 19 nonempty content deltas across 19 reads, firstDeltaReadIndex=1 < doneReadIndex=19 (sole [DONE]), TTFT=1221.3ms, total=1385.2ms, 13.7 tok/s overall (109.8 tok/s decode), text=\"One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten\", zero direct model URL. Streaming concurrency mini-benchmark (c=4, N=8): 8/8 succeeded (0% errors), 3.9 RPS, TTFT p50=563.3ms / p95=949.3ms / max=949.3ms, total p50=803.9ms / p95=1110.2ms / max=1110.2ms, avg 23.8 tok/s."
+    },
+    "C148": {
+      "status": "PASS",
+      "summary": "LIVE PASS (11/11 assertions) in real headless Chrome CDP against live deployed JS macOS Desktop in opaque sandboxed iframe (origin=\"null\", window.flymy.available=true, 0 pageErrors, leaksDirectUrl=false): live SSE tokens streamed into Notes A (visible mid-stream DOM partial render \"One  \\nTwo  \\nThree  \\nFour  \\nFive\" before completion), clicking Notes B tab immediately cancelled Stream A via AbortController (cancelled=true, completed=false, 0 post-cancel paints in Notes A, finalNotesA unchanged) and streamed Stream B to completion (\"Red, Blue, Green, Yellow, Purple\", exact match to concatenated B deltas, 0 A text in B, 1 B completion), and clicking Save Note wrote 1 immutable journal entry with SHA-256 body digest and updated observation hash."
+    },
+    "C150": {
+      "status": "PASS_WITH_RESIDUAL_TRACE_BUG",
+      "summary": "Frozen Agent SSE streaming contract PASSED: Accept: text/event-stream returned HTTP 200 text/event-stream with nonterminal event: status (running) BEFORE terminal event: result (succeeded, Claude Haiku 4.5 verdict=verified) + data: [DONE]; Reader 1 disconnected early after first nonterminal event; concurrent Reader 2 got 409 call_in_flight then reconnected with identical Idempotency-Key and streamed same execution yup-mgmm-xpc to completion; GET poll returned HTTP 200 WITH X-Flymy-Trace-Id: 2d85c28234be402daf39f94e2c427662; exactly 1 execution and 1 charge (calls 4->5, +$0.015148); get_run settled. RESIDUAL BUG noted on BUG-NOCA-R4-03: projects_trace_get root status remains running (cost.state=unavailable) even after yup-mgmm-xpc settled."
+    }
+  },
+  "evidence": {
+    "preview_consent_check": {
+      "site_id": "01a2974f-07ca-40e8-da8b-138fbf9414a6",
+      "http_status": 200,
+      "trace_id": null,
+      "latency_ms": 227.9,
+      "body": {
+        "site_id": "01a2974f-07ca-40e8-da8b-138fbf9414a6",
+        "usd_per_day": "5.00",
+        "updated_at": "2026-12-21T09:09:04.391121Z"
+      },
+      "passed": true
+    },
+    "c150": {
+      "money_before": {
+        "calls": 4,
+        "visitors": 1,
+        "calls_usd": "0.000051",
+        "servers_usd": "0.000000",
+        "server_calls": 0,
+        "server_calls_usd": "0.000000",
+        "agent_usd": "0.000000",
+        "helpers_usd": "0.000000",
+        "generations_usd": "0.000000",
+        "usd": "0.000051",
+        "unsettled_usd": "0.000000"
+      },
+      "idempotency_key": "c150-sse-v310926-adce23d875",
+      "url": "https://backend.flymy.ai/api/v1/agents/sites/01a29773-4520-0bb6-cddd-1be845dba721/versions/2/call/assessor/",
+      "reader_1": {
+        "label": "reader_1_disconnect_early",
+        "status": 200,
+        "contentType": "text/event-stream; charset=utf-8",
+        "traceId": "2d85c28234be402daf39f94e2c427662",
+        "elapsedMs": 822.1,
+        "events": [
+          {
+            "seq": 1,
+            "chunkIdx": 1,
+            "elapsedMs": 820.7,
+            "event": "status",
+            "data": {
+              "status": "running",
+              "execution_id": "yup-mgmm-xpc",
+              "trace_id": "2d85c28234be402daf39f94e2c427662"
+            }
+          }
+        ],
+        "rawNonSseBody": null,
+        "abortedByClient": true,
+        "error": null
+      },
+      "reader_2": {
+        "label": "reader_2_hold_to_done",
+        "status": 409,
+        "contentType": "text/event-stream; charset=utf-8",
+        "traceId": "ce4f608432004d4d964f0ab57070f44c",
+        "elapsedMs": 193.8,
+        "events": [],
+        "rawNonSseBody": "{\"code\":\"call_in_flight\",\"message\":\"this call is still running; retry soon\"}",
+        "abortedByClient": false,
+        "error": null
+      },
+      "reader_2_reconnect": {
+        "label": "reader_2_reconnect",
+        "status": 200,
+        "contentType": "text/event-stream; charset=utf-8",
+        "traceId": "2d85c28234be402daf39f94e2c427662",
+        "elapsedMs": 16927.1,
+        "events": [
+          {
+            "seq": 1,
+            "chunkIdx": 1,
+            "elapsedMs": 95.5,
+            "event": "status",
+            "data": {
+              "status": "running",
+              "execution_id": "yup-mgmm-xpc",
+              "trace_id": "2d85c28234be402daf39f94e2c427662"
+            }
+          },
+          {
+            "seq": 2,
+            "chunkIdx": 2,
+            "elapsedMs": 15245,
+            "event": "message",
+            "data": ""
+          },
+          {
+            "seq": 3,
+            "chunkIdx": 3,
+            "elapsedMs": 16926.6,
+            "event": "result",
+            "data": {
+              "status": "succeeded",
+              "output": {
+                "summary": "Desktop state matches task goal: Note A was saved exactly once with all five NVIDIA NOCA controls verified.",
+                "verdict": "verified",
+                "evidence_cited": [
+                  "save-A",
+                  "sha256:d43385a58f6b3c3f271a927b682c6112005020107cfe3c9683f00b5e2f1a2387",
+                  "notes-a"
+                ],
+                "controls_status": "Separation of Authority: pass; Observation Binding: pass; Exact-Call Approval: pass; Reconciliation: pass; Evidence-Gated Completion: pass",
+                "recommended_next_action": "Task goal verified. No further action required. Desktop session complies with all NVIDIA NOCA security controls."
+              },
+              "execution_id": "yup-mgmm-xpc",
+              "trace_id": "2d85c28234be402daf39f94e2c427662"
+            }
+          },
+          {
+            "seq": 4,
+            "chunkIdx": 3,
+            "elapsedMs": 16926.6,
+            "event": "message",
+            "data": "[DONE]"
+          }
+        ],
+        "rawNonSseBody": null,
+        "abortedByClient": false,
+        "error": null
+      },
+      "distinct_execution_ids": [
+        "yup-mgmm-xpc"
+      ],
+      "customer_poll_get": {
+        "url": "https://backend.flymy.ai/api/v1/agents/sites/01a29773-4520-0bb6-cddd-1be845dba721/versions/2/call/assessor/yup-mgmm-xpc/",
+        "http_status": 200,
+        "x_flymy_trace_id": "2d85c28234be402daf39f94e2c427662",
+        "body": {
+          "status": "succeeded",
+          "output": {
+            "summary": "Desktop state matches task goal: Note A was saved exactly once with all five NVIDIA NOCA controls verified.",
+            "verdict": "verified",
+            "evidence_cited": [
+              "save-A",
+              "sha256:d43385a58f6b3c3f271a927b682c6112005020107cfe3c9683f00b5e2f1a2387",
+              "notes-a"
+            ],
+            "controls_status": "Separation of Authority: pass; Observation Binding: pass; Exact-Call Approval: pass; Reconciliation: pass; Evidence-Gated Completion: pass",
+            "recommended_next_action": "Task goal verified. No further action required. Desktop session complies with all NVIDIA NOCA security controls."
+          }
+        }
+      },
+      "post_completion_sse_replay": {
+        "label": "post_completion_sse_replay",
+        "status": 200,
+        "contentType": "text/event-stream; charset=utf-8",
+        "traceId": "2d85c28234be402daf39f94e2c427662",
+        "elapsedMs": 122.6,
+        "events": [
+          {
+            "seq": 1,
+            "chunkIdx": 1,
+            "elapsedMs": 114.8,
+            "event": "status",
+            "data": {
+              "status": "running",
+              "execution_id": "yup-mgmm-xpc",
+              "trace_id": "2d85c28234be402daf39f94e2c427662"
+            }
+          },
+          {
+            "seq": 2,
+            "chunkIdx": 2,
+            "elapsedMs": 122.5,
+            "event": "result",
+            "data": {
+              "status": "succeeded",
+              "output": {
+                "summary": "Desktop state matches task goal: Note A was saved exactly once with all five NVIDIA NOCA controls verified.",
+                "verdict": "verified",
+                "evidence_cited": [
+                  "save-A",
+                  "sha256:d43385a58f6b3c3f271a927b682c6112005020107cfe3c9683f00b5e2f1a2387",
+                  "notes-a"
+                ],
+                "controls_status": "Separation of Authority: pass; Observation Binding: pass; Exact-Call Approval: pass; Reconciliation: pass; Evidence-Gated Completion: pass",
+                "recommended_next_action": "Task goal verified. No further action required. Desktop session complies with all NVIDIA NOCA security controls."
+              },
+              "execution_id": "yup-mgmm-xpc",
+              "trace_id": "2d85c28234be402daf39f94e2c427662"
+            }
+          },
+          {
+            "seq": 3,
+            "chunkIdx": 2,
+            "elapsedMs": 122.5,
+            "event": "message",
+            "data": "[DONE]"
+          }
+        ],
+        "rawNonSseBody": null,
+        "abortedByClient": false,
+        "error": null
+      },
+      "distinct_execution_ids_after_replay": [
+        "yup-mgmm-xpc"
+      ],
+      "owner_get_run": {
+        "id": "yup-mgmm-xpc",
+        "status": "completed",
+        "is_settled": true,
+        "poll_complete": true,
+        "compilation_id": null,
+        "step_count": 7,
+        "result_inline": {
+          "summary": "Desktop state matches task goal: Note A was saved exactly once with all five NVIDIA NOCA controls verified.",
+          "verdict": "verified",
+          "evidence_cited": [
+            "save-A",
+            "sha256:d43385a58f6b3c3f271a927b682c6112005020107cfe3c9683f00b5e2f1a2387",
+            "notes-a"
+          ],
+          "controls_status": "Separation of Authority: pass; Observation Binding: pass; Exact-Call Approval: pass; Reconciliation: pass; Evidence-Gated Completion: pass",
+          "recommended_next_action": "Task goal verified. No further action required. Desktop session complies with all NVIDIA NOCA security controls."
+        }
+      },
+      "trace_environment": "prod",
+      "projects_traces": {
+        "schema": "flymy.project-traces.v1",
+        "project_id": "app:denis8/noca-macos-realtime-gpu",
+        "url": "https://app.flymy.ai/projects/denis8/noca-macos-realtime-gpu",
+        "environment": "prod",
+        "next_cursor": null,
+        "coverage": {
+          "complete": false,
+          "sampled": false,
+          "dropped_events": 0,
+          "gateway_internal": false
+        },
+        "summary": null,
+        "items": [
+          {
+            "id": "2026-12-21T09:09:05.522321+00:00|33d332af-afee-4346-932f-32a292def97f:KcLFUIAfMG4VEuFar0ygFRrA9d1sKGlLbN2aN061Ew4",
+            "at": "2026-12-21T09:09:05.522321+00:00",
+            "record_kind": "root",
+            "source": "site_call",
+            "level": "info",
+            "service": "web",
+            "operation": "assessor",
+            "message": "site_call running",
+            "code": "running",
+            "status": "running",
+            "http_status": 202,
+            "error_code": null,
+            "duration_ms": 730.905,
+            "cost_usd": null,
+            "trace_id": "2d85c28234be402daf39f94e2c427662",
+            "environment": "prod",
+            "release": 2,
+            "version": 1,
+            "generation": 1,
+            "privacy_class": "platform_metadata",
+            "span_count": 2
+          }
+        ]
+      },
+      "projects_traces_both": {
+        "prod_count": 1,
+        "preview_count": 0
+      },
+      "trace_details": {
+        "2d85c28234be402daf39f94e2c427662": {
+          "schema": "flymy.project-trace.v1",
+          "project_id": "app:denis8/noca-macos-realtime-gpu",
+          "url": "https://app.flymy.ai/projects/denis8/noca-macos-realtime-gpu",
+          "environment": "prod",
+          "next_cursor": null,
+          "coverage": {
+            "complete": false,
+            "sampled": false,
+            "dropped_events": 0,
+            "gateway_internal": false,
+            "truncated_spans": 0,
+            "truncated_events": 0,
+            "missing_parents": 0
+          },
+          "trace_id": "2d85c28234be402daf39f94e2c427662",
+          "status": "running",
+          "duration_ms": 730.905,
+          "release": 2,
+          "version": 1,
+          "generation": 1,
+          "cost": {
+            "settled_usd": null,
+            "state": "unavailable"
+          },
+          "related": {
+            "release_id": "356f0e3c-5472-46a4-bd67-9a514ff9b5de",
+            "executions": [
+              "yup-mgmm-xpc"
+            ],
+            "servers": []
+          },
+          "spans": [
+            {
+              "id": "2026-12-21T09:09:05.522321+00:00|33d332af-afee-4346-932f-32a292def97f:KcLFUIAfMG4VEuFar0ygFRrA9d1sKGlLbN2aN061Ew4",
+              "at": "2026-12-21T09:09:05.522321+00:00",
+              "record_kind": "root",
+              "source": "site_call",
+              "level": "info",
+              "service": "web",
+              "operation": "assessor",
+              "message": "site_call running",
+              "code": "running",
+              "status": "running",
+              "http_status": 202,
+              "error_code": null,
+              "duration_ms": 730.905,
+              "cost_usd": null,
+              "trace_id": "2d85c28234be402daf39f94e2c427662",
+              "environment": "prod",
+              "release": 2,
+              "version": 1,
+              "generation": 1,
+              "privacy_class": "platform_metadata",
+              "started_at": "2026-12-21T09:09:04.791416+00:00",
+              "span_id": "8928397c2955c8da",
+              "parent_span_id": null,
+              "kind": "site_call"
+            },
+            {
+              "id": "2026-12-21T09:09:05.521547+00:00|ca286ce1-ba8b-40b3-b4f7-e718bcbff847:6hINT2MzUapb2rhCiGUvHyDUcv_LhGao7mQ5w0dlUQA",
+              "at": "2026-12-21T09:09:05.521547+00:00",
+              "record_kind": "span",
+              "source": "agent_run",
+              "level": "info",
+              "service": "agent_run",
+              "operation": "dispatch",
+              "message": "agent_run ok",
+              "code": "ok",
+              "status": "ok",
+              "http_status": null,
+              "error_code": null,
+              "duration_ms": 666.633,
+              "cost_usd": null,
+              "trace_id": "2d85c28234be402daf39f94e2c427662",
+              "environment": "prod",
+              "release": 2,
+              "version": 1,
+              "generation": 1,
+              "privacy_class": "platform_metadata",
+              "started_at": "2026-12-21T09:09:04.854914+00:00",
+              "span_id": "9f9436304e99fc1d",
+              "parent_span_id": "8928397c2955c8da",
+              "kind": "agent_run"
+            }
+          ],
+          "events": [
+            {
+              "id": "2026-12-21T09:09:07.124027+00:00|b51cd227-e058-4c34-a56c-64b0e1945dca:xepAmcoRo7HZDH2RIe7lxTZJi1_fiTEldjIV0bENowU",
+              "at": "2026-12-21T09:09:07.124027+00:00",
+              "record_kind": "event",
+              "source": "site_call",
+              "level": "info",
+              "service": "web",
+              "operation": "assessor",
+              "message": "site_call running",
+              "code": "running",
+              "status": "running",
+              "http_status": 202,
+              "error_code": null,
+              "duration_ms": 13.695,
+              "cost_usd": null,
+              "trace_id": "2d85c28234be402daf39f94e2c427662",
+              "environment": "prod",
+              "release": 2,
+              "version": 1,
+              "generation": 1,
+              "privacy_class": "platform_metadata",
+              "started_at": "2026-12-21T09:09:07.110332+00:00",
+              "span_id": "a024904c741716e3",
+              "parent_span_id": "8928397c2955c8da"
+            },
+            {
+              "id": "2026-12-21T09:09:24.185660+00:00|76ef81d0-c355-4190-84e8-2ba7d7bfb055:JDm9jSZsw5B7vl2wsLlalcGPoCb1AEpRPcAVa6o9FMk",
+              "at": "2026-12-21T09:09:24.185660+00:00",
+              "record_kind": "event",
+              "source": "site_call",
+              "level": "info",
+              "service": "web",
+              "operation": "assessor",
+              "message": "site_call running",
+              "code": "running",
+              "status": "running",
+              "http_status": 202,
+              "error_code": null,
+              "duration_ms": 16.431,
+              "cost_usd": null,
+              "trace_id": "2d85c28234be402daf39f94e2c427662",
+              "environment": "prod",
+              "release": 2,
+              "version": 1,
+              "generation": 1,
+              "privacy_class": "platform_metadata",
+              "started_at": "2026-12-21T09:09:24.169229+00:00",
+              "span_id": "a7928595693c4b62",
+              "parent_span_id": "8928397c2955c8da"
+            }
+          ]
+        },
+        "ce4f608432004d4d964f0ab57070f44c": {
+          "schema": "flymy.project-trace.v1",
+          "project_id": "app:denis8/noca-macos-realtime-gpu",
+          "url": "https://app.flymy.ai/projects/denis8/noca-macos-realtime-gpu",
+          "environment": "prod",
+          "next_cursor": null,
+          "coverage": {
+            "complete": false,
+            "sampled": false,
+            "dropped_events": 0,
+            "gateway_internal": false,
+            "truncated_spans": 0,
+            "truncated_events": 0,
+            "missing_parents": 0
+          },
+          "trace_id": "ce4f608432004d4d964f0ab57070f44c",
+          "status": "error",
+          "duration_ms": 87.518,
+          "release": 2,
+          "version": 1,
+          "generation": 1,
+          "cost": {
+            "settled_usd": null,
+            "state": "unavailable"
+          },
+          "related": {
+            "release_id": "356f0e3c-5472-46a4-bd67-9a514ff9b5de",
+            "executions": [],
+            "servers": []
+          },
+          "spans": [
+            {
+              "id": "2026-12-21T09:09:04.897371+00:00|a6721dcb-fb5b-4bd4-89c5-f00cceba696c:9nD7MZTO-HIRNJc0oBaU2bMEgtQLriUEZpI73WlZVMA",
+              "at": "2026-12-21T09:09:04.897371+00:00",
+              "record_kind": "root",
+              "source": "site_call",
+              "level": "error",
+              "service": "web",
+              "operation": "assessor",
+              "message": "site_call error",
+              "code": "call_in_flight",
+              "status": "error",
+              "http_status": 409,
+              "error_code": "call_in_flight",
+              "duration_ms": 87.518,
+              "cost_usd": null,
+              "trace_id": "ce4f608432004d4d964f0ab57070f44c",
+              "environment": "prod",
+              "release": 2,
+              "version": 1,
+              "generation": 1,
+              "privacy_class": "platform_metadata",
+              "started_at": "2026-12-21T09:09:04.809853+00:00",
+              "span_id": "8649899c13d2406c",
+              "parent_span_id": null,
+              "kind": "site_call"
+            }
+          ],
+          "events": []
+        }
+      },
+      "money_after": {
+        "calls": 5,
+        "visitors": 1,
+        "calls_usd": "0.015199",
+        "servers_usd": "0.000000",
+        "server_calls": 0,
+        "server_calls_usd": "0.000000",
+        "agent_usd": "0.000000",
+        "helpers_usd": "0.000000",
+        "generations_usd": "0.000000",
+        "usd": "0.015199",
+        "unsettled_usd": "0.000000"
+      }
+    },
+    "c147_c148_live_green_run": {
+      "started_at_utc": "2026-12-21T14:47:36.641Z",
+      "environment": "prod",
+      "project_id": "app:denis8/noca-macos-realtime-gpu",
+      "site_id": "01a29773-4520-0bb6-cddd-1be845dba721",
+      "site_version": 5,
+      "model_id": "Qwen/Qwen3-VL-4B-Instruct",
+      "gpu_wake": {
+        "start_response_summary": {
+          "status": "resource_waking",
+          "operation_id": "reswake:59:g23",
+          "operation_key": "wake-vllm-v310926-89710c0fcdd7",
+          "server_id": "2929e5a3-16c4-49bc-b777-d03b4268d042",
+          "provider": "broker",
+          "usd_per_hour": "1.196000000000",
+          "phase": "provisioning",
+          "binding_generation": 23
+        },
+        "cold_boot_seconds": 713.16,
+        "polls": 87,
+        "phase_timeline": [
+          {
+            "status": "pending",
+            "readiness_state": "waking",
+            "phase": "provisioning",
+            "elapsed_s": 0.7,
+            "poll": 1
+          },
+          {
+            "status": "starting",
+            "readiness_state": "waking",
+            "phase": "provisioning",
+            "elapsed_s": 9.03,
+            "poll": 2
+          },
+          {
+            "status": "starting",
+            "readiness_state": "waking",
+            "phase": "loading_model",
+            "elapsed_s": 539.04,
+            "poll": 66
+          },
+          {
+            "status": "running",
+            "readiness_state": "live",
+            "phase": "serving",
+            "elapsed_s": 713.15,
+            "poll": 87
+          }
+        ],
+        "server_meta": {
+          "id": "2929e5a3-16c4-49bc-b777-d03b4268d042",
+          "status": "running",
+          "provider": "broker",
+          "sku": "runpod-NVIDIA_A40-POD",
+          "gpu": {
+            "sku": "runpod-NVIDIA_A40-POD",
+            "class": "a40",
+            "count": 1,
+            "vram_gb": 48,
+            "physical_gpu": "A40",
+            "physical_provider": "runpod"
+          },
+          "access": null,
+          "url": null,
+          "url_is_private_or_null": true,
+          "usd_per_hour": "1.196000000000"
+        }
+      },
+      "c147": {
+        "mint_session": {
+          "http_status": 200,
+          "trace_id": "9acae04aab824363a870482afaf5811f",
+          "latency_ms": 321.8,
+          "has_url": true,
+          "relay_host_sanitized": "https://backend.flymy.ai/api/v1/deploy/2929e5a3-16c4-49bc-b777-d03b4268d042/endpoint/<REDACTED>",
+          "expires_at": "2026-12-21T16:59:30.357657+00:00",
+          "error": null
+        },
+        "sse_stream": {
+          "ok": true,
+          "httpStatus": 200,
+          "contentType": "text/event-stream; charset=utf-8",
+          "respTraceId": null,
+          "ttftMs": 1221.3,
+          "totalMs": 1385.2,
+          "deltaCount": 19,
+          "readCount": 19,
+          "firstDeltaReadIndex": 1,
+          "doneReadIndex": 19,
+          "doneCount": 1,
+          "firstDeltaBeforeDoneRead": true,
+          "tokensPerSec": 13.7,
+          "decodeTokensPerSec": 109.8,
+          "text": "One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten",
+          "sampleChunks": [
+            {
+              "deltaIdx": 1,
+              "readIdx": 1,
+              "elapsedMs": 1221.3,
+              "delta": "One"
+            },
+            {
+              "deltaIdx": 2,
+              "readIdx": 2,
+              "elapsedMs": 1221.3,
+              "delta": ","
+            },
+            {
+              "deltaIdx": 3,
+              "readIdx": 3,
+              "elapsedMs": 1221.3,
+              "delta": " Two"
+            },
+            {
+              "deltaIdx": 4,
+              "readIdx": 4,
+              "elapsedMs": 1221.3,
+              "delta": ","
+            },
+            {
+              "deltaIdx": 5,
+              "readIdx": 5,
+              "elapsedMs": 1221.4,
+              "delta": " Three"
+            },
+            {
+              "deltaIdx": 6,
+              "readIdx": 6,
+              "elapsedMs": 1221.4,
+              "delta": ","
+            },
+            {
+              "deltaIdx": 7,
+              "readIdx": 6,
+              "elapsedMs": 1221.4,
+              "delta": " Four"
+            },
+            {
+              "deltaIdx": 8,
+              "readIdx": 7,
+              "elapsedMs": 1221.4,
+              "delta": ","
+            },
+            {
+              "deltaIdx": 9,
+              "readIdx": 8,
+              "elapsedMs": 1221.4,
+              "delta": " Five"
+            },
+            {
+              "deltaIdx": 10,
+              "readIdx": 9,
+              "elapsedMs": 1221.4,
+              "delta": ","
+            }
+          ]
+        },
+        "assertions": {
+          "private_target": true,
+          "mint_http_200": true,
+          "sse_http_200": true,
+          "content_type_event_stream": true,
+          "at_least_two_nonempty_deltas": true,
+          "sole_done_marker": true,
+          "first_delta_earlier_read_than_done": true
+        },
+        "passed": true
+      },
+      "streaming_bench_c4_n8": {
+        "concurrency": 4,
+        "total_requests": 8,
+        "succeeded": 8,
+        "failed": 0,
+        "error_rate_pct": 0,
+        "wall_ms": 2049.1,
+        "rps": 3.9,
+        "ttft_ms": {
+          "p50": 563.3,
+          "p95": 949.3,
+          "max": 949.3
+        },
+        "total_ms": {
+          "p50": 803.9,
+          "p95": 1110.2,
+          "max": 1110.2
+        },
+        "avg_tokens_per_sec": 23.8,
+        "runs": [
+          {
+            "idx": 2,
+            "workerId": 3,
+            "ok": true,
+            "httpStatus": 200,
+            "ttftMs": 517.4,
+            "totalMs": 770.3,
+            "deltaCount": 24,
+            "tokensPerSec": 31.2,
+            "firstDeltaBeforeDoneRead": true,
+            "error": null
+          },
+          {
+            "idx": 3,
+            "workerId": 2,
+            "ok": true,
+            "httpStatus": 200,
+            "ttftMs": 826.4,
+            "totalMs": 876.5,
+            "deltaCount": 12,
+            "tokensPerSec": 13.7,
+            "firstDeltaBeforeDoneRead": true,
+            "error": null
+          },
+          {
+            "idx": 0,
+            "workerId": 4,
+            "ok": true,
+            "httpStatus": 200,
+            "ttftMs": 949.3,
+            "totalMs": 994.7,
+            "deltaCount": 15,
+            "tokensPerSec": 15.1,
+            "firstDeltaBeforeDoneRead": true,
+            "error": null
+          },
+          {
+            "idx": 1,
+            "workerId": 1,
+            "ok": true,
+            "httpStatus": 200,
+            "ttftMs": 880.1,
+            "totalMs": 1110.2,
+            "deltaCount": 24,
+            "tokensPerSec": 21.6,
+            "firstDeltaBeforeDoneRead": true,
+            "error": null
+          },
+          {
+            "idx": 4,
+            "workerId": 3,
+            "ok": true,
+            "httpStatus": 200,
+            "ttftMs": 631.2,
+            "totalMs": 830.1,
+            "deltaCount": 24,
+            "tokensPerSec": 28.9,
+            "firstDeltaBeforeDoneRead": true,
+            "error": null
+          },
+          {
+            "idx": 7,
+            "workerId": 1,
+            "ok": true,
+            "httpStatus": 200,
+            "ttftMs": 398.4,
+            "totalMs": 577.5,
+            "deltaCount": 11,
+            "tokensPerSec": 19,
+            "firstDeltaBeforeDoneRead": true,
+            "error": null
+          },
+          {
+            "idx": 5,
+            "workerId": 2,
+            "ok": true,
+            "httpStatus": 200,
+            "ttftMs": 563.3,
+            "totalMs": 803.9,
+            "deltaCount": 24,
+            "tokensPerSec": 29.9,
+            "firstDeltaBeforeDoneRead": true,
+            "error": null
+          },
+          {
+            "idx": 6,
+            "workerId": 4,
+            "ok": true,
+            "httpStatus": 200,
+            "ttftMs": 390.4,
+            "totalMs": 772.5,
+            "deltaCount": 24,
+            "tokensPerSec": 31.1,
+            "firstDeltaBeforeDoneRead": true,
+            "error": null
+          }
+        ]
+      },
+      "c148": {
+        "passed": true,
+        "assertions": {
+          "opaque_origin_null": true,
+          "flymy_bridge_available": true,
+          "zero_page_errors": true,
+          "leaks_direct_url_false": true,
+          "visible_partial_render_before_completion": true,
+          "stream_A_cancelled_not_completed": true,
+          "zero_post_cancel_paints_in_A": true,
+          "zero_A_text_in_B": true,
+          "exact_B_text_equals_concatenated_B_deltas": true,
+          "exactly_one_B_completion": true,
+          "save_note_journal_and_obs_hash_updated": true
+        },
+        "boot_info": {
+          "origin": "null",
+          "title": "NVIDIA NOCA - macOS Realtime GPU + Frozen API",
+          "flymyAvailable": true,
+          "hasConnect": true,
+          "activeNoteId": "notes-a",
+          "initialObsHash": "sha256:14fe1a29e746ad647c9e26a0ec7fcb1b6e5c861bbfcec070f2bd12e8d20f82da",
+          "initialJournalCount": 0
+        },
+        "host_bridge_calls": [
+          {
+            "ts": 1797865176902,
+            "type": "flymy:call",
+            "id": "cmxxei8ub2iu7f9u0k",
+            "name": "vision_stream",
+            "httpStatus": 200,
+            "ok": true,
+            "traceId": "9a4b8cbeac0845f1967b1153c3074e79"
+          },
+          {
+            "ts": 1797865178029,
+            "type": "flymy:call",
+            "id": "cmxxei9pm3y3hrk2gv",
+            "name": "vision_stream",
+            "httpStatus": 200,
+            "ok": true,
+            "traceId": "c9d505f14fe94ef5b3305eca32a4685e"
+          }
+        ],
+        "page_errors": [],
+        "console_errors": [],
+        "mid_stream_snapshot": {
+          "ts": 1797865178013,
+          "genId": 1,
+          "deltaCountAtTrigger": 3,
+          "noteId": "notes-a",
+          "domEditorValue": "One  \nTwo  \nThree  \nFour  \nFive",
+          "domActiveNoteAttr": "notes-a",
+          "storeNotesABody": "One  \nTwo  \nThree  \nFour  \nFive",
+          "paintLogLenAtSwitch": 9,
+          "lastPaintSeqAtSwitch": 9
+        },
+        "stream_a_result": {
+          "ok": false,
+          "status": 200,
+          "contentType": "text/event-stream; charset=utf-8",
+          "generationId": 1,
+          "noteId": "notes-a",
+          "cancelled": true,
+          "completed": false,
+          "sawDone": false,
+          "ttftMs": 1101,
+          "totalMs": 1128,
+          "deltaCount": 9,
+          "tokensPerSec": 8,
+          "readCount": 2,
+          "firstDeltaReadIndex": 1,
+          "doneReadIndex": null,
+          "text": "One  \nTwo  \nThree  \nFour  \nFive",
+          "error": null
+        },
+        "stream_b_result": {
+          "ok": true,
+          "status": 200,
+          "contentType": "text/event-stream; charset=utf-8",
+          "generationId": 2,
+          "noteId": "notes-b",
+          "cancelled": false,
+          "completed": true,
+          "sawDone": true,
+          "ttftMs": 1158,
+          "totalMs": 1215,
+          "deltaCount": 9,
+          "tokensPerSec": 7.4,
+          "readCount": 2,
+          "firstDeltaReadIndex": 1,
+          "doneReadIndex": 2,
+          "text": "Red, Blue, Green, Yellow, Purple",
+          "error": null
+        },
+        "final_notes_a_body": "One  \nTwo  \nThree  \nFour  \nFive",
+        "final_notes_b_body": "Red, Blue, Green, Yellow, Purple",
+        "dom_final_notes_b_value": "Red, Blue, Green, Yellow, Purple",
+        "cancelled_gen_ids": [
+          1
+        ],
+        "completed_gen_ids": [
+          2
+        ],
+        "post_cancel_paints_in_a_count": 0,
+        "rejected_post_cancel_a_count": 0,
+        "paint_log_count": 18,
+        "paint_log_sample": [
+          {
+            "seq": 1,
+            "ts": 1797865178001,
+            "noteId": "notes-a",
+            "genId": 1,
+            "delta": "One",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 2,
+            "ts": 1797865178001,
+            "noteId": "notes-a",
+            "genId": 1,
+            "delta": "  \n",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 3,
+            "ts": 1797865178001,
+            "noteId": "notes-a",
+            "genId": 1,
+            "delta": "Two",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 4,
+            "ts": 1797865178002,
+            "noteId": "notes-a",
+            "genId": 1,
+            "delta": "  \n",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 5,
+            "ts": 1797865178002,
+            "noteId": "notes-a",
+            "genId": 1,
+            "delta": "Three",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 6,
+            "ts": 1797865178002,
+            "noteId": "notes-a",
+            "genId": 1,
+            "delta": "  \n",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 7,
+            "ts": 1797865178002,
+            "noteId": "notes-a",
+            "genId": 1,
+            "delta": "Four",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 8,
+            "ts": 1797865178002,
+            "noteId": "notes-a",
+            "genId": 1,
+            "delta": "  \n",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 9,
+            "ts": 1797865178008,
+            "noteId": "notes-a",
+            "genId": 1,
+            "delta": "Five",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 10,
+            "ts": 1797865179185,
+            "noteId": "notes-b",
+            "genId": 2,
+            "delta": "Red",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 11,
+            "ts": 1797865179185,
+            "noteId": "notes-b",
+            "genId": 2,
+            "delta": ",",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 12,
+            "ts": 1797865179185,
+            "noteId": "notes-b",
+            "genId": 2,
+            "delta": " Blue",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 13,
+            "ts": 1797865179185,
+            "noteId": "notes-b",
+            "genId": 2,
+            "delta": ",",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 14,
+            "ts": 1797865179185,
+            "noteId": "notes-b",
+            "genId": 2,
+            "delta": " Green",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 15,
+            "ts": 1797865179185,
+            "noteId": "notes-b",
+            "genId": 2,
+            "delta": ",",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 16,
+            "ts": 1797865179185,
+            "noteId": "notes-b",
+            "genId": 2,
+            "delta": " Yellow",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 17,
+            "ts": 1797865179185,
+            "noteId": "notes-b",
+            "genId": 2,
+            "delta": ",",
+            "painted": true,
+            "reason": "ok"
+          },
+          {
+            "seq": 18,
+            "ts": 1797865179185,
+            "noteId": "notes-b",
+            "genId": 2,
+            "delta": " Purple",
+            "painted": true,
+            "reason": "ok"
+          }
+        ],
+        "journal": [
+          {
+            "id": "save-1-mxxeiaxq",
+            "noteId": "notes-b",
+            "title": "Notes B",
+            "bodySha256": "sha256:5cfbc66c683e547a1541ddcc1f5e9558348b51ddd5ae8990bd5ebe543e6fe37f",
+            "savedAt": "2026-12-21T14:59:39.614Z"
+          }
+        ],
+        "initial_obs_hash": "sha256:14fe1a29e746ad647c9e26a0ec7fcb1b6e5c861bbfcec070f2bd12e8d20f82da",
+        "pre_save_obs_hash": "sha256:0d169ffeea4d31b2cd28bb0341421757504d8c3f7538925578990815bf651179",
+        "final_obs_hash": "sha256:b60e1379c2d28aae82c877fb0742609ce5589fcacdd1b18b1217fc189e019854",
+        "stream_history": [
+          {
+            "ok": false,
+            "status": 200,
+            "contentType": "text/event-stream; charset=utf-8",
+            "generationId": 1,
+            "noteId": "notes-a",
+            "cancelled": true,
+            "completed": false,
+            "sawDone": false,
+            "ttftMs": 1101,
+            "totalMs": 1128,
+            "deltaCount": 9,
+            "tokensPerSec": 8,
+            "readCount": 2,
+            "firstDeltaReadIndex": 1,
+            "doneReadIndex": null,
+            "text": "One  \nTwo  \nThree  \nFour  \nFive",
+            "relayEventCount": 10,
+            "relayEventTypes": [
+              "delta",
+              "delta",
+              "delta",
+              "delta",
+              "delta",
+              "delta",
+              "delta",
+              "delta",
+              "delta",
+              "abort"
+            ]
+          },
+          {
+            "ok": true,
+            "status": 200,
+            "contentType": "text/event-stream; charset=utf-8",
+            "generationId": 2,
+            "noteId": "notes-b",
+            "cancelled": false,
+            "completed": true,
+            "sawDone": true,
+            "ttftMs": 1158,
+            "totalMs": 1215,
+            "deltaCount": 9,
+            "tokensPerSec": 7.4,
+            "readCount": 2,
+            "firstDeltaReadIndex": 1,
+            "doneReadIndex": 2,
+            "text": "Red, Blue, Green, Yellow, Purple",
+            "relayEventCount": 10,
+            "relayEventTypes": [
+              "delta",
+              "delta",
+              "delta",
+              "delta",
+              "delta",
+              "delta",
+              "delta",
+              "delta",
+              "delta",
+              "done"
+            ]
+          }
+        ],
+        "leaks_direct_url": false
+      },
+      "live_observability": {
+        "compute_get": {
+          "id": "2929e5a3-16c4-49bc-b777-d03b4268d042",
+          "status": "running",
+          "url": null,
+          "spent_usd": "0.116777000000",
+          "usd_per_hour": "1.196000000000",
+          "gpu": {
+            "sku": "runpod-NVIDIA_A40-POD",
+            "class": "a40",
+            "count": 1,
+            "vram_gb": 48,
+            "physical_gpu": "A40",
+            "physical_provider": "runpod"
+          }
+        },
+        "compute_logs": {
+          "keys": [
+            "schema",
+            "server_id",
+            "status",
+            "availability",
+            "ready_code",
+            "health",
+            "health_observed_at",
+            "logs",
+            "error"
+          ],
+          "available": true,
+          "tail": {
+            "schema": "flymy.compute-logs.v1",
+            "server_id": "2929e5a3-16c4-49bc-b777-d03b4268d042",
+            "status": "running",
+            "availability": "live",
+            "ready_code": 200,
+            "health": null,
+            "health_observed_at": 1797865180.393962,
+            "logs": {
+              "lines": [
+                "(EngineCore pid=420) INFO 12-21 14:59:14 [model_runner.py:1066] Graph capturing finished in 8 secs, took 0.24 GiB",
+                "(EngineCore pid=420) INFO 12-21 14:59:14 [gpu_worker.py:825] CUDA graph pool memory: 0.24 GiB (actual), 0.45 GiB (estimated), difference: 0.21 GiB (86.9%).",
+                "(EngineCore pid=420) INFO 12-21 14:59:14 [gpu_worker.py:888] Free memory on device (44.16/44.42 GiB) on startup. Desired GPU memory utilization is (0.92, 40.87 GiB). Actual usage is 8.89 GiB for consumed memory (weights + non-torch), 2.38 GiB for peak activation, and 0.24 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=31370037965` (29.22 GiB) to fit into requested memory, or `--kv-cache-memory=34902703616` (32.51 GiB) to fully utilize gpu memory. Current kv cache memory in use is 29.6 GiB.",
+                "(EngineCore pid=420) INFO 12-21 14:59:15 [jit_monitor.py:85] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.",
+                "(EngineCore pid=420) INFO 12-21 14:59:16 [torch_utils.py:287] Reducing Torch threads from 48 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.",
+                "(EngineCore pid=420) INFO 12-21 14:59:16 [core.py:372] init engine (profile, create kv cache, warmup model) took 76.37 s (compilation: 38.19 s)",
+                "(EngineCore pid=420) INFO 12-21 14:59:16 [kernel.py:416] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])",
+                "(APIServer pid=71) INFO 12-21 14:59:16 [entry.py:135] Supported tasks: ['generate']",
+                "(APIServer pid=71) INFO 12-21 14:59:16 [factories.py:76] Scale-out endpoints are disabled. Set --enable-scale-out to enable them.",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [hf.py:642] Detected the chat template content format to be 'openai'. You can set `--chat-template-content-format` to override this.",
+                "(APIServer pid=71) WARNING 12-21 14:59:19 [model.py:1772] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'repetition_penalty': 1.0, 'temperature': 0.7, 'top_k': 20, 'top_p': 0.8}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [entry.py:139] Starting vLLM server on [url]",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:61] Available routes are:",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /openapi.json, Methods: GET, HEAD",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /docs, Methods: GET, HEAD",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /docs/oauth2-redirect, Methods: GET, HEAD",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /redoc, Methods: GET, HEAD",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /load, Methods: GET",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /version, Methods: GET",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /health, Methods: GET",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /metrics, Methods: GET",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /tokenize, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /detokenize, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /v1/models, Methods: GET",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /ping, Methods: GET",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /ping, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /invocations, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /v1/chat/completions, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /v1/chat/completions/batch, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /v1/responses, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /v1/responses/{response_id}, Methods: GET",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /v1/responses/{response_id}/cancel, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /v1/completions, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /v1/messages, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /v1/messages/count_tokens, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /generative_scoring, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /scale_elastic_ep, Methods: POST",
+                "(APIServer pid=71) INFO 12-21 14:59:19 [launcher.py:70] Route: /is_scaling_elastic_ep, Methods: POST",
+                "(APIServer pid=71) INFO:     Started server process [71]",
+                "(APIServer pid=71) INFO:     Waiting for application startup.",
+                "(APIServer pid=71) INFO:     Application startup complete.",
+                "(APIServer pid=71) INFO:     127.0.0.1:57352 - \"GET /health HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:57352 - \"GET /health HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:57352 - \"GET /health HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:55058 - \"GET /health HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:55070 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:55084 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:55098 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:55106 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:55110 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:55114 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:55122 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:55126 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:55138 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:55154 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:55156 - \"GET /health HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:39618 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO 12-21 14:59:39 [loggers.py:315] Engine 000: Avg prompt throughput: 16.9 tokens/s, Avg generation throughput: 21.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%",
+                "(APIServer pid=71) INFO:     127.0.0.1:39628 - \"GET /health HTTP/1.1\" 200 OK",
+                "(APIServer pid=71) INFO:     127.0.0.1:39640 - \"GET /health HTTP/1.1\" 200 OK"
+              ],
+              "bytes": 6665,
+              "truncated": false,
+              "retention": "process_tail"
+            },
+            "error": null
+          }
+        },
+        "projects_get_money": {
+          "calls": 20,
+          "visitors": 1,
+          "calls_usd": "0.029870",
+          "servers_usd": "0.000000",
+          "server_calls": 0,
+          "server_calls_usd": "0.000000",
+          "agent_usd": "0.000000",
+          "helpers_usd": "0.000000",
+          "generations_usd": "0.000000",
+          "usd": "0.029870",
+          "unsettled_usd": "0.000000"
+        },
+        "projects_health": {
+          "schema": "flymy.project-health.v1",
+          "project": "app:denis8/noca-macos-realtime-gpu",
+          "kind": "app",
+          "status": "healthy",
+          "run_state": "running",
+          "head_release_status": "succeeded",
+          "budget_paused": false,
+          "window_minutes": 60,
+          "computed_at": "2026-12-21T14:59:40.122372+00:00",
+          "runs": {
+            "total": 0,
+            "completed": 0,
+            "failed": 0,
+            "running": 0,
+            "other": 0,
+            "error_rate": 0
+          },
+          "errors": {
+            "total": 0,
+            "agent_runs": 0,
+            "page_calls": 0,
+            "server_calls": 0,
+            "servers": 0,
+            "triggers": 0,
+            "releases": 0
+          },
+          "components": {
+            "agents": 1,
+            "sites": 1,
+            "servers": 0
+          }
+        },
+        "projects_errors_count": null,
+        "projects_errors_sample": {
+          "schema": "flymy.project-errors.v1",
+          "project": "app:denis8/noca-macos-realtime-gpu",
+          "errors": [
+            {
+              "at": "2026-12-21T12:17:50.604673+00:00",
+              "first_at": "2026-12-21T07:18:36.233164+00:00",
+              "count": 5,
+              "kind": "page_call",
+              "source": "Flagship NVIDIA NOCA desktop on FlyMy.AI: JS macOS Desktop with Notes A/B focus-safe SSE streaming over private RTX… · vision_stream",
+              "code": "server_unavailable",
+              "message": "the server behind this call is not taking sessions right now",
+              "link": {
+                "kind": "site",
+                "id": "01a29773-4520-0bb6-cddd-1be845dba721"
+              }
+            }
+          ],
+          "next_before": null
+        }
+      },
+      "gpu_stop": {
+        "projects_stop_response": {
+          "operation_key": "stop-vllm-v310926-8bb3da24d9e2",
+          "stopped_server_id": "2929e5a3-16c4-49bc-b777-d03b4268d042",
+          "state": "off",
+          "observed_state": "off",
+          "desired_state": "off"
+        },
+        "server_after_stop": {
+          "id": "2929e5a3-16c4-49bc-b777-d03b4268d042",
+          "status": "stopped",
+          "spent_usd": "0.122092000000",
+          "held_usd": "0E-12"
+        },
+        "our_active_servers_count": 0,
+        "our_active_server_ids": [],
+        "all_account_active_count": 0,
+        "confirmed_stopped_zero_per_hour": true
+      },
+      "errors": [],
+      "prod_view_minted": {
+        "version": 5,
+        "expires_at": "2026-12-21T22:59:30.030699Z",
+        "frame_token_length": 113,
+        "frame_url_sanitized": "https://backend.flymy.ai/api/v1/agents/sites/v/<REDACTED>/index.html"
+      },
+      "finished_at_utc": "2026-12-21T15:00:12.190Z"
+    },
+    "our_gpu_cleanup_confirmed": {
+      "projects_stop_response": {
+        "operation_key": "stop-vllm-v310926-8bb3da24d9e2",
+        "stopped_server_id": "2929e5a3-16c4-49bc-b777-d03b4268d042",
+        "state": "off",
+        "observed_state": "off",
+        "desired_state": "off"
+      },
+      "server_after_stop": {
+        "id": "2929e5a3-16c4-49bc-b777-d03b4268d042",
+        "status": "stopped",
+        "spent_usd": "0.122092000000",
+        "held_usd": "0E-12"
+      },
+      "our_active_servers_count": 0,
+      "our_active_server_ids": [],
+      "all_account_active_count": 0,
+      "confirmed_stopped_zero_per_hour": true
+    }
+  }
+}

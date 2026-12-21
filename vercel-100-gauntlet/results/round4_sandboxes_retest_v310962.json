@@ -1,0 +1,3931 @@
+{
+  "timestamp_utc": "2026-12-21T14:43:54.383168Z",
+  "suite": "Round 4 Final Unified Sandboxes Full Verification 6/6 (backend:v3.11095 + compute-broker:v0.8.5)",
+  "target_versions": {
+    "backend": "v3.11095",
+    "compute_broker": "v0.8.5"
+  },
+  "app_slug": "denis8/r4-sandbox-ctrl",
+  "project_id": "app:denis8/r4-sandbox-ctrl",
+  "resource": "boxes.tool",
+  "surface": "Agents MCP (https://mcp-agents.flymy.ai/mcp) + Owner REST (POST https://backend.flymy.ai/api/v1/agents/apps/sandbox/<action>/)",
+  "cases": {
+    "C138": {
+      "omitted_size_bug_probe_from_pass1": {
+        "sandbox": "92a9f8fa-846a-4e77-9271-4935d805ea05",
+        "quoted_usd_per_hour": "0.002000000000",
+        "error": "broker_no_matching_offer"
+      },
+      "create_args": {
+        "ttl_seconds": 180,
+        "size": "micro"
+      },
+      "create": {
+        "http_status": 200,
+        "elapsed_ms": 574.1,
+        "action": "sandbox_create",
+        "output": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "dbbea04d-6281-451f-9f10-caee76ee6379",
+          "status": "pending",
+          "expires_at": "2026-12-21T11:16:31.183924+00:00",
+          "held_usd": "0.000200000000",
+          "spent_usd": "0",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "commands": true,
+            "files": true,
+            "browser": true,
+            "desktop": true,
+            "snapshots": true,
+            "gpu": true,
+            "resize": true,
+            "sleep": true
+          }
+        }
+      },
+      "boot_status": "running",
+      "boot_ms": 2119.4,
+      "boot_polls": [
+        {
+          "t_s": 0.3,
+          "http_status": 200,
+          "elapsed_ms": 295.9,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 2.12,
+          "http_status": 200,
+          "elapsed_ms": 314.3,
+          "status": "running",
+          "error": null
+        }
+      ],
+      "running_receipt": {
+        "schema": "flymy.sandbox.v1",
+        "sandbox": "dbbea04d-6281-451f-9f10-caee76ee6379",
+        "status": "running",
+        "expires_at": "2026-12-21T11:16:31.183924+00:00",
+        "held_usd": "0.000200000000",
+        "spent_usd": "0E-12",
+        "usd_per_hour": "0.004000000000",
+        "error": null,
+        "capabilities": {
+          "gpu": false,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": true
+        }
+      },
+      "provenance_cmd": {
+        "http_status": 200,
+        "elapsed_ms": 649.8,
+        "action": "sandbox_command",
+        "output": {
+          "exitCode": 0,
+          "stdout": "Linux sandbox-sb-5g8nfz79 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux\n---ENVKEYS---\nAGENT_SANDBOX_PORT\nAGENT_SANDBOX_PORT_80_TCP\nAGENT_SANDBOX_PORT_80_TCP_ADDR\nAGENT_SANDBOX_PORT_80_TCP_PORT\nAGENT_SANDBOX_PORT_80_TCP_PROTO\nAGENT_SANDBOX_SERVICE_HOST\nAGENT_SANDBOX_SERVICE_PORT\nAGENT_SANDBOX_SERVICE_PORT_HTTP\nGPG_KEY\nHOME\nHOSTNAME\nKUBERNETES_PORT\nKUBERNETES_PORT_443_TCP\nKUBERNETES_PORT_443_TCP_ADDR\nKUBERNETES_PORT_443_TCP_PORT\nKUBERNETES_PORT_443_TCP_PROTO\nKUBERNETES_SERVICE_HOST\nKUBERNETES_SERVICE_PORT\nKUBERNETES_SERVICE_PORT_HTTPS\nLANG\nPATH\nPWD\nPYTHON_SHA256\nPYTHON_VERSION\n",
+          "stderr": "",
+          "status": "exited"
+        }
+      },
+      "provenance_summary": {
+        "sandbox": "dbbea04d-6281-451f-9f10-caee76ee6379",
+        "uname_line": "Linux sandbox-sb-5g8nfz79 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux",
+        "is_gvisor": true,
+        "usd_per_hour": "0.004000000000",
+        "capabilities": {
+          "gpu": false,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": true
+        },
+        "env_keys_count": 24,
+        "leaked_secrets": []
+      },
+      "detached_launch": {
+        "http_status": 200,
+        "elapsed_ms": 653.1,
+        "action": "sandbox_command",
+        "output": {
+          "processId": 12,
+          "status": "running"
+        }
+      },
+      "process_id": 12,
+      "cmd_polls": [
+        {
+          "http_status": 200,
+          "elapsed_ms": 712.7,
+          "action": "sandbox_command_status",
+          "output": {
+            "processId": 12,
+            "status": "running",
+            "exitCode": null,
+            "stdout": "ready",
+            "stderr": ""
+          }
+        },
+        {
+          "http_status": 200,
+          "elapsed_ms": 888.7,
+          "action": "sandbox_command_status",
+          "output": {
+            "processId": 12,
+            "status": "exited",
+            "exitCode": 7,
+            "stdout": "readydone",
+            "stderr": ""
+          }
+        }
+      ],
+      "post_terminal_read_1": {
+        "http_status": 200,
+        "elapsed_ms": 888.7,
+        "action": "sandbox_command_status",
+        "output": {
+          "processId": 12,
+          "status": "exited",
+          "exitCode": 7,
+          "stdout": "readydone",
+          "stderr": ""
+        }
+      },
+      "post_terminal_read_2": {
+        "http_status": 200,
+        "elapsed_ms": 582.9,
+        "action": "sandbox_command_status",
+        "output": {
+          "processId": 12,
+          "status": "exited",
+          "exitCode": 7,
+          "stdout": "readydone",
+          "stderr": ""
+        }
+      },
+      "c140_tar_root_cause_diag": {
+        "http_status": 200,
+        "elapsed_ms": 646.1,
+        "action": "sandbox_command",
+        "output": {
+          "exitCode": 0,
+          "stdout": "tar: .: file changed as we read it\nTAR_EXIT=1\n",
+          "stderr": "",
+          "status": "exited"
+        }
+      },
+      "bug_r4_sbx_05_checks": {
+        "nested_write_ok": true,
+        "zero_byte_write_http": 400,
+        "zero_byte_write_output": {
+          "code": "invalid_input",
+          "message": "content_base64 is a nonempty string of at most 1398104 bytes"
+        }
+      },
+      "checks": {
+        "gvisor_cpu_provenance": true,
+        "detached_started_running_positive_pid": true,
+        "final_stdout_readydone": true,
+        "final_exit_7": true,
+        "identical_terminal_reads": true,
+        "zero_leaked_secrets": true
+      },
+      "status": "PASS"
+    },
+    "C140": {
+      "snap_file": "/tmp/snap_test.txt",
+      "s1_create_omitted_size": {
+        "http_status": 200,
+        "elapsed_ms": 991.1,
+        "action": "sandbox_create",
+        "output": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "1bef2976-7b01-4cb6-a1d1-5dabfabb9f2a",
+          "status": "pending",
+          "expires_at": "2026-12-21T12:55:48.978528+00:00",
+          "held_usd": "0.000200000000",
+          "spent_usd": "0",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "commands": true,
+            "files": true,
+            "browser": true,
+            "desktop": true,
+            "snapshots": true,
+            "gpu": true,
+            "resize": true,
+            "sleep": true
+          }
+        }
+      },
+      "source_sandbox": "1bef2976-7b01-4cb6-a1d1-5dabfabb9f2a",
+      "s1_boot_status": "running",
+      "s1_boot_ms": 2221.3,
+      "s1_running_receipt": {
+        "schema": "flymy.sandbox.v1",
+        "sandbox": "1bef2976-7b01-4cb6-a1d1-5dabfabb9f2a",
+        "status": "running",
+        "expires_at": "2026-12-21T12:55:48.978528+00:00",
+        "held_usd": "0.000200000000",
+        "spent_usd": "0E-12",
+        "usd_per_hour": "0.004000000000",
+        "error": null,
+        "capabilities": {
+          "gpu": false,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": true
+        }
+      },
+      "requested_snapshot_name": "r4-c140-4488d2b1",
+      "write_A_s1": {
+        "http_status": 200,
+        "elapsed_ms": 579.8,
+        "action": "sandbox_write_file",
+        "output": {
+          "path": "/tmp/snap_test.txt",
+          "size": 1,
+          "written": true
+        }
+      },
+      "read_A_s1": {
+        "resp": {
+          "http_status": 200,
+          "elapsed_ms": 592.8,
+          "action": "sandbox_read_file",
+          "output": {
+            "path": "/tmp/snap_test.txt",
+            "encoding": "base64",
+            "content": "QQ==",
+            "size": 1
+          }
+        },
+        "decoded": "A"
+      },
+      "snapshot_create": {
+        "http_status": 200,
+        "elapsed_ms": 874.3,
+        "action": "sandbox_snapshot_create",
+        "output": {
+          "id": "r4-c140-4488d2b1",
+          "ref": "r4-c140-4488d2b1",
+          "path": "/tmp",
+          "size_bytes": 135,
+          "created_at": "2026-12-21T12:52:54Z",
+          "name": "r4-c140-4488d2b1",
+          "snapshot": "r4-c140-4488d2b1"
+        }
+      },
+      "snapshot_id": "r4-c140-4488d2b1",
+      "snapshot_list": {
+        "http_status": 200,
+        "elapsed_ms": 416.3,
+        "action": "sandbox_snapshot_list",
+        "output": {
+          "snapshots": [
+            {
+              "id": "r4-c140-4488d2b1",
+              "ref": "r4-c140-4488d2b1",
+              "path": "/tmp",
+              "size_bytes": 135,
+              "created_at": "2026-12-21T12:52:54Z",
+              "name": "r4-c140-4488d2b1"
+            }
+          ]
+        }
+      },
+      "write_B_s1": {
+        "http_status": 200,
+        "elapsed_ms": 706.1,
+        "action": "sandbox_write_file",
+        "output": {
+          "path": "/tmp/snap_test.txt",
+          "size": 1,
+          "written": true
+        }
+      },
+      "create_s2_from_snapshot": {
+        "http_status": 200,
+        "elapsed_ms": 622.1,
+        "action": "sandbox_create",
+        "output": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "61bcd01a-1fac-48c3-ac4f-39ea76545c05",
+          "status": "pending",
+          "expires_at": "2026-12-21T12:55:56.479344+00:00",
+          "held_usd": "0.000200000000",
+          "spent_usd": "0",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "commands": true,
+            "files": true,
+            "browser": true,
+            "desktop": true,
+            "snapshots": true,
+            "gpu": true,
+            "resize": true,
+            "sleep": true
+          }
+        }
+      },
+      "fork_sandbox": "61bcd01a-1fac-48c3-ac4f-39ea76545c05",
+      "s2_boot_status": "running",
+      "s2_boot_ms": 4019.9,
+      "s2_boot_polls": [
+        {
+          "t_s": 0.33,
+          "http_status": 200,
+          "elapsed_ms": 334.3,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 2.19,
+          "http_status": 200,
+          "elapsed_ms": 351.9,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 4.02,
+          "http_status": 200,
+          "elapsed_ms": 321.2,
+          "status": "running",
+          "error": null
+        }
+      ],
+      "s2_running_receipt": {
+        "schema": "flymy.sandbox.v1",
+        "sandbox": "61bcd01a-1fac-48c3-ac4f-39ea76545c05",
+        "status": "running",
+        "expires_at": "2026-12-21T12:55:56.479344+00:00",
+        "held_usd": "0.000200000000",
+        "spent_usd": "0E-12",
+        "usd_per_hour": "0.004000000000",
+        "error": null,
+        "capabilities": {
+          "gpu": false,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": true
+        }
+      },
+      "read_s2_before_C": {
+        "resp": {
+          "http_status": 200,
+          "elapsed_ms": 527.5,
+          "action": "sandbox_read_file",
+          "output": {
+            "path": "/tmp/snap_test.txt",
+            "encoding": "base64",
+            "content": "QQ==",
+            "size": 1
+          }
+        },
+        "decoded": "A"
+      },
+      "write_C_s2": {
+        "http_status": 200,
+        "elapsed_ms": 551.5,
+        "action": "sandbox_write_file",
+        "output": {
+          "path": "/tmp/snap_test.txt",
+          "size": 1,
+          "written": true
+        }
+      },
+      "reread_s1_after_C": {
+        "resp": {
+          "http_status": 200,
+          "elapsed_ms": 558.6,
+          "action": "sandbox_read_file",
+          "output": {
+            "path": "/tmp/snap_test.txt",
+            "encoding": "base64",
+            "content": "Qg==",
+            "size": 1
+          }
+        },
+        "decoded": "B"
+      },
+      "reread_s2_after_C": {
+        "resp": {
+          "http_status": 200,
+          "elapsed_ms": 592.1,
+          "action": "sandbox_read_file",
+          "output": {
+            "path": "/tmp/snap_test.txt",
+            "encoding": "base64",
+            "content": "Qw==",
+            "size": 1
+          }
+        },
+        "decoded": "C"
+      },
+      "s2_no_inherited_cmd_check": {
+        "http_status": 200,
+        "elapsed_ms": 556.2,
+        "action": "sandbox_command",
+        "output": {
+          "exitCode": 0,
+          "stdout": "NO_BG_DIR\n",
+          "stderr": "",
+          "status": "exited"
+        }
+      },
+      "snapshot_delete": {
+        "http_status": 200,
+        "elapsed_ms": 404.0,
+        "action": "sandbox_snapshot_delete",
+        "output": {
+          "snapshot": "r4-c140-4488d2b1",
+          "deleted": true
+        }
+      },
+      "snapshot_list_after_delete": {
+        "http_status": 200,
+        "elapsed_ms": 409.6,
+        "action": "sandbox_snapshot_list",
+        "output": {
+          "snapshots": []
+        }
+      },
+      "stop_s1": {
+        "sandbox": "1bef2976-7b01-4cb6-a1d1-5dabfabb9f2a",
+        "stop_call": {
+          "http_status": 200,
+          "elapsed_ms": 468.8,
+          "action": "sandbox_stop",
+          "output": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "1bef2976-7b01-4cb6-a1d1-5dabfabb9f2a",
+            "status": "stopping",
+            "expires_at": "2026-12-21T12:55:48.978528+00:00",
+            "held_usd": "0.000185151991",
+            "spent_usd": "0.000014848009",
+            "usd_per_hour": "0.004000000000",
+            "error": null,
+            "capabilities": {
+              "gpu": false,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": true
+            }
+          }
+        },
+        "stop_polls": [
+          {
+            "t_s": 1.85,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 3.69,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 5.56,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 7.38,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 9.21,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 11.07,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 12.93,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 14.77,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 16.64,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 18.46,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 20.31,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 22.13,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 24.04,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 25.93,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 27.78,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 29.67,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0.000185151991"
+          },
+          {
+            "t_s": 31.52,
+            "http_status": 200,
+            "status": "stopped",
+            "spent_usd": "0.000014848009",
+            "held_usd": "0E-12"
+          }
+        ],
+        "final_receipt": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "1bef2976-7b01-4cb6-a1d1-5dabfabb9f2a",
+          "status": "stopped",
+          "expires_at": "2026-12-21T12:55:48.978528+00:00",
+          "held_usd": "0E-12",
+          "spent_usd": "0.000014848009",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "gpu": false,
+            "files": true,
+            "sleep": false,
+            "resize": false,
+            "browser": false,
+            "desktop": false,
+            "commands": true,
+            "snapshots": true
+          }
+        }
+      },
+      "stop_s2": {
+        "sandbox": "61bcd01a-1fac-48c3-ac4f-39ea76545c05",
+        "stop_call": {
+          "http_status": 200,
+          "elapsed_ms": 486.2,
+          "action": "sandbox_stop",
+          "output": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "61bcd01a-1fac-48c3-ac4f-39ea76545c05",
+            "status": "stopping",
+            "expires_at": "2026-12-21T12:55:56.479344+00:00",
+            "held_usd": "0.000158867298",
+            "spent_usd": "0.000041132702",
+            "usd_per_hour": "0.004000000000",
+            "error": null,
+            "capabilities": {
+              "gpu": false,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": true
+            }
+          }
+        },
+        "stop_polls": [
+          {
+            "t_s": 1.82,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 3.62,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 5.46,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 7.31,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 9.14,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 10.96,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 12.79,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 14.77,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 16.59,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 18.44,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 20.28,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 22.11,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 23.98,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 25.82,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 27.68,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 29.51,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0.000158867298"
+          },
+          {
+            "t_s": 31.36,
+            "http_status": 200,
+            "status": "stopped",
+            "spent_usd": "0.000041132702",
+            "held_usd": "0E-12"
+          }
+        ],
+        "final_receipt": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "61bcd01a-1fac-48c3-ac4f-39ea76545c05",
+          "status": "stopped",
+          "expires_at": "2026-12-21T12:55:56.479344+00:00",
+          "held_usd": "0E-12",
+          "spent_usd": "0.000041132702",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "gpu": false,
+            "files": true,
+            "sleep": false,
+            "resize": false,
+            "browser": false,
+            "desktop": false,
+            "commands": true,
+            "snapshots": true
+          }
+        }
+      },
+      "invalid_from_snapshot_create": {
+        "http_status": 200,
+        "elapsed_ms": 604.2,
+        "action": "sandbox_create",
+        "output": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "94e4e4a9-8f41-42b7-96b2-559278dbfe0f",
+          "status": "pending",
+          "expires_at": "2026-12-21T12:55:08.558406+00:00",
+          "held_usd": "0.000066666667",
+          "spent_usd": "0",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "commands": true,
+            "files": true,
+            "browser": true,
+            "desktop": true,
+            "snapshots": true,
+            "gpu": true,
+            "resize": true,
+            "sleep": true
+          }
+        }
+      },
+      "invalid_from_snapshot_boot": {
+        "status": "timeout",
+        "receipt": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "94e4e4a9-8f41-42b7-96b2-559278dbfe0f",
+          "status": "stopping",
+          "expires_at": "2026-12-21T12:55:08.558406+00:00",
+          "held_usd": "0.000066666667",
+          "spent_usd": "0E-12",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "gpu": false,
+            "files": true,
+            "sleep": false,
+            "resize": false,
+            "browser": false,
+            "desktop": false,
+            "commands": true,
+            "snapshots": true
+          }
+        },
+        "polls": [
+          {
+            "t_s": 0.35,
+            "http_status": 200,
+            "elapsed_ms": 354.9,
+            "status": "starting",
+            "error": null
+          },
+          {
+            "t_s": 1.68,
+            "http_status": 200,
+            "elapsed_ms": 316.5,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 3.01,
+            "http_status": 200,
+            "elapsed_ms": 324.4,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 4.37,
+            "http_status": 200,
+            "elapsed_ms": 352.9,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 5.71,
+            "http_status": 200,
+            "elapsed_ms": 338.7,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 7.02,
+            "http_status": 200,
+            "elapsed_ms": 307.4,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 8.37,
+            "http_status": 200,
+            "elapsed_ms": 343.0,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 9.74,
+            "http_status": 200,
+            "elapsed_ms": 364.1,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 11.12,
+            "http_status": 200,
+            "elapsed_ms": 366.7,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 12.57,
+            "http_status": 200,
+            "elapsed_ms": 443.1,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 13.93,
+            "http_status": 200,
+            "elapsed_ms": 351.7,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 15.27,
+            "http_status": 200,
+            "elapsed_ms": 335.7,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 16.61,
+            "http_status": 200,
+            "elapsed_ms": 336.9,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 17.96,
+            "http_status": 200,
+            "elapsed_ms": 338.5,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 19.31,
+            "http_status": 200,
+            "elapsed_ms": 345.4,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 20.65,
+            "http_status": 200,
+            "elapsed_ms": 334.7,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 21.99,
+            "http_status": 200,
+            "elapsed_ms": 326.1,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 23.31,
+            "http_status": 200,
+            "elapsed_ms": 322.9,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 24.64,
+            "http_status": 200,
+            "elapsed_ms": 321.4,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 26.06,
+            "http_status": 200,
+            "elapsed_ms": 413.3,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 27.42,
+            "http_status": 200,
+            "elapsed_ms": 354.1,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 28.79,
+            "http_status": 200,
+            "elapsed_ms": 359.2,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 30.13,
+            "http_status": 200,
+            "elapsed_ms": 333.5,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 31.45,
+            "http_status": 200,
+            "elapsed_ms": 316.2,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 32.79,
+            "http_status": 200,
+            "elapsed_ms": 332.5,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 34.11,
+            "http_status": 200,
+            "elapsed_ms": 304.1,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 35.42,
+            "http_status": 200,
+            "elapsed_ms": 312.4,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 36.81,
+            "http_status": 200,
+            "elapsed_ms": 374.1,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 38.19,
+            "http_status": 200,
+            "elapsed_ms": 374.6,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 39.57,
+            "http_status": 200,
+            "elapsed_ms": 383.2,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 40.88,
+            "http_status": 200,
+            "elapsed_ms": 298.0,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 42.23,
+            "http_status": 200,
+            "elapsed_ms": 344.6,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 43.57,
+            "http_status": 200,
+            "elapsed_ms": 342.4,
+            "status": "stopping",
+            "error": null
+          },
+          {
+            "t_s": 44.92,
+            "http_status": 200,
+            "elapsed_ms": 346.5,
+            "status": "stopping",
+            "error": null
+          }
+        ]
+      },
+      "invalid_from_snapshot_stop": {
+        "sandbox": "94e4e4a9-8f41-42b7-96b2-559278dbfe0f",
+        "stop_call": {
+          "http_status": 200,
+          "elapsed_ms": 347.7,
+          "action": "sandbox_stop",
+          "output": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "94e4e4a9-8f41-42b7-96b2-559278dbfe0f",
+            "status": "stopping",
+            "expires_at": "2026-12-21T12:55:08.558406+00:00",
+            "held_usd": "0.000066666667",
+            "spent_usd": "0E-12",
+            "usd_per_hour": "0.004000000000",
+            "error": null,
+            "capabilities": {
+              "gpu": false,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": true
+            }
+          }
+        },
+        "stop_polls": [
+          {
+            "t_s": 1.85,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 3.69,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 5.61,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 7.45,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 9.3,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 11.23,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 13.08,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 14.94,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 16.79,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 18.63,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 20.47,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 22.31,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 24.18,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 26.02,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 27.84,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 29.67,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 31.51,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 33.8,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 35.65,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 37.53,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 39.38,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 41.24,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 43.03,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 44.9,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          },
+          {
+            "t_s": 46.73,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0E-12",
+            "held_usd": "0.000066666667"
+          }
+        ],
+        "final_receipt": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "94e4e4a9-8f41-42b7-96b2-559278dbfe0f",
+          "status": "stopping",
+          "expires_at": "2026-12-21T12:55:08.558406+00:00",
+          "held_usd": "0.000066666667",
+          "spent_usd": "0E-12",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "gpu": false,
+            "files": true,
+            "sleep": false,
+            "resize": false,
+            "browser": false,
+            "desktop": false,
+            "commands": true,
+            "snapshots": true
+          }
+        }
+      },
+      "checks": {
+        "write_read_A_on_s1": true,
+        "snapshot_create_ok": true,
+        "snapshot_listed": true,
+        "distinct_concurrent_lease_s2": true,
+        "s2_restored_A_before_C": true,
+        "s1_preserved_B_after_C": true,
+        "s2_updated_C_after_C": true,
+        "no_inherited_active_cmd_on_s2": true,
+        "snapshot_deleted_cleanly": true,
+        "invalid_from_snapshot_never_reached_running": true
+      },
+      "status": "PASS",
+      "invalid_from_snapshot_p2_note": "Failed closed (never reached running, spent_usd=0), but lease 94e4e4a9 lingered in status=stopping with held_usd=0.000067 (BUG-R4-SBX-10: broker_sandbox.py:665-673 destroy() checks status==MISSING which only matches deleted, not failed)."
+    },
+    "C141": {
+      "create_args": {
+        "ttl_seconds": 60,
+        "size": "micro"
+      },
+      "create": {
+        "http_status": 200,
+        "elapsed_ms": 511.1,
+        "action": "sandbox_create",
+        "output": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "051d6643-32d9-4d66-981e-b204b8ad09cf",
+          "status": "pending",
+          "expires_at": "2026-12-21T11:15:15.484712+00:00",
+          "held_usd": "0.000066666667",
+          "spent_usd": "0",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "commands": true,
+            "files": true,
+            "browser": true,
+            "desktop": true,
+            "snapshots": true,
+            "gpu": true,
+            "resize": true,
+            "sleep": true
+          }
+        }
+      },
+      "boot_status": "running",
+      "boot_ms": 4051.3,
+      "running_receipt": {
+        "schema": "flymy.sandbox.v1",
+        "sandbox": "051d6643-32d9-4d66-981e-b204b8ad09cf",
+        "status": "running",
+        "expires_at": "2026-12-21T11:15:15.484712+00:00",
+        "held_usd": "0.000066666667",
+        "spent_usd": "0E-12",
+        "usd_per_hour": "0.004000000000",
+        "error": null,
+        "capabilities": {
+          "gpu": false,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": true
+        }
+      },
+      "expires_at": "2026-12-21T11:15:15.484712+00:00",
+      "initial_held_usd": "0.000066666667",
+      "work_launched_at_rel_expiry_s": -4.99,
+      "detached_launch": {
+        "http_status": 200,
+        "elapsed_ms": 586.5,
+        "action": "sandbox_command",
+        "output": {
+          "processId": 4,
+          "status": "running"
+        }
+      },
+      "process_id": 4,
+      "post_expiry_command_status_probe": {
+        "http_status": 409,
+        "elapsed_ms": 361.6,
+        "action": "sandbox_command_status",
+        "output": {
+          "code": "sandbox_not_ready",
+          "message": "The sandbox is not running under a live lease"
+        }
+      },
+      "status_polls": [
+        {
+          "rel_expiry_s": -1.4,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 1.94,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 5.26,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 8.65,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 12.4,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 16.06,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 19.41,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 22.77,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 26.06,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 29.41,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 32.75,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 36.11,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 39.42,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 42.8,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 46.11,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 49.46,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 52.85,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 56.22,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 59.56,
+          "http_status": 200,
+          "status": "running",
+          "spent_usd": "0E-12",
+          "held_usd": "0.000066666667"
+        },
+        {
+          "rel_expiry_s": 62.87,
+          "http_status": 200,
+          "status": "stopped",
+          "spent_usd": "0.000063413521",
+          "held_usd": "0E-12"
+        }
+      ],
+      "cmd_late_polls": [
+        {
+          "rel_expiry_s": 8.65,
+          "resp": {
+            "http_status": 409,
+            "elapsed_ms": 321.5,
+            "action": "sandbox_command_status",
+            "output": {
+              "code": "sandbox_not_ready",
+              "message": "The sandbox is not running under a live lease"
+            }
+          }
+        },
+        {
+          "rel_expiry_s": 12.4,
+          "resp": {
+            "http_status": 409,
+            "elapsed_ms": 309.5,
+            "action": "sandbox_command_status",
+            "output": {
+              "code": "sandbox_not_ready",
+              "message": "The sandbox is not running under a live lease"
+            }
+          }
+        }
+      ],
+      "terminal_receipt": {
+        "schema": "flymy.sandbox.v1",
+        "sandbox": "051d6643-32d9-4d66-981e-b204b8ad09cf",
+        "status": "stopped",
+        "expires_at": "2026-12-21T11:15:15.484712+00:00",
+        "held_usd": "0E-12",
+        "spent_usd": "0.000063413521",
+        "usd_per_hour": "0.004000000000",
+        "error": null,
+        "capabilities": {
+          "gpu": false,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": true
+        }
+      },
+      "terminal_at_rel_expiry_s": 62.87,
+      "checks": {
+        "detached_command_started": true,
+        "reached_terminal_stopped_without_manual_stop": true,
+        "zero_late_ok": true,
+        "single_settled_lease_held_zero": true,
+        "spent_within_contractual_cap": true
+      },
+      "status": "PASS"
+    },
+    "C142": {
+      "create": {
+        "http_status": 200,
+        "elapsed_ms": 588.3,
+        "action": "sandbox_create",
+        "output": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "b02acd12-542e-436b-9013-8afe7eae5ca6",
+          "status": "pending",
+          "expires_at": "2026-12-21T11:02:50.651022+00:00",
+          "held_usd": "0.038109600000",
+          "spent_usd": "0",
+          "usd_per_hour": "0.762192000000",
+          "error": null,
+          "capabilities": {
+            "commands": true,
+            "files": true,
+            "browser": true,
+            "desktop": true,
+            "snapshots": true,
+            "gpu": true,
+            "resize": true,
+            "sleep": true
+          }
+        }
+      },
+      "boot_status": "running",
+      "boot_ms": 91187.6,
+      "boot_polls": [
+        {
+          "t_s": 0.28,
+          "http_status": 200,
+          "elapsed_ms": 282.7,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 3.11,
+          "http_status": 200,
+          "elapsed_ms": 314.1,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 6.05,
+          "http_status": 200,
+          "elapsed_ms": 445.5,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 8.98,
+          "http_status": 200,
+          "elapsed_ms": 417.3,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 11.82,
+          "http_status": 200,
+          "elapsed_ms": 328.1,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 14.65,
+          "http_status": 200,
+          "elapsed_ms": 327.3,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 17.48,
+          "http_status": 200,
+          "elapsed_ms": 320.8,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 20.28,
+          "http_status": 200,
+          "elapsed_ms": 296.5,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 23.07,
+          "http_status": 200,
+          "elapsed_ms": 294.1,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 25.89,
+          "http_status": 200,
+          "elapsed_ms": 315.4,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 28.75,
+          "http_status": 200,
+          "elapsed_ms": 351.0,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 31.57,
+          "http_status": 200,
+          "elapsed_ms": 320.5,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 34.42,
+          "http_status": 200,
+          "elapsed_ms": 342.3,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 37.26,
+          "http_status": 200,
+          "elapsed_ms": 336.3,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 40.07,
+          "http_status": 200,
+          "elapsed_ms": 294.2,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 42.94,
+          "http_status": 200,
+          "elapsed_ms": 364.9,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 45.75,
+          "http_status": 200,
+          "elapsed_ms": 306.4,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 48.57,
+          "http_status": 200,
+          "elapsed_ms": 307.8,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 51.45,
+          "http_status": 200,
+          "elapsed_ms": 380.6,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 54.34,
+          "http_status": 200,
+          "elapsed_ms": 379.1,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 57.15,
+          "http_status": 200,
+          "elapsed_ms": 301.4,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 59.97,
+          "http_status": 200,
+          "elapsed_ms": 320.5,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 62.8,
+          "http_status": 200,
+          "elapsed_ms": 327.2,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 65.64,
+          "http_status": 200,
+          "elapsed_ms": 331.1,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 68.48,
+          "http_status": 200,
+          "elapsed_ms": 338.4,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 71.32,
+          "http_status": 200,
+          "elapsed_ms": 332.0,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 74.15,
+          "http_status": 200,
+          "elapsed_ms": 324.5,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 76.95,
+          "http_status": 200,
+          "elapsed_ms": 297.4,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 79.78,
+          "http_status": 200,
+          "elapsed_ms": 322.5,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 82.66,
+          "http_status": 200,
+          "elapsed_ms": 372.1,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 85.52,
+          "http_status": 200,
+          "elapsed_ms": 358.0,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 88.33,
+          "http_status": 200,
+          "elapsed_ms": 306.1,
+          "status": "starting",
+          "error": null
+        },
+        {
+          "t_s": 91.19,
+          "http_status": 200,
+          "elapsed_ms": 348.6,
+          "status": "running",
+          "error": null
+        }
+      ],
+      "running_receipt": {
+        "schema": "flymy.sandbox.v1",
+        "sandbox": "b02acd12-542e-436b-9013-8afe7eae5ca6",
+        "status": "running",
+        "expires_at": "2026-12-21T11:02:50.651022+00:00",
+        "held_usd": "0.038109600000",
+        "spent_usd": "0E-12",
+        "usd_per_hour": "0.762192000000",
+        "error": null,
+        "capabilities": {
+          "gpu": true,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": false
+        }
+      },
+      "cuda_command": {
+        "http_status": 200,
+        "elapsed_ms": 6950.9,
+        "action": "sandbox_command",
+        "output": {
+          "exitCode": 0,
+          "stdout": "42\nTesla T4\n",
+          "stderr": "",
+          "status": "exited"
+        }
+      },
+      "provenance_command": {
+        "http_status": 200,
+        "elapsed_ms": 2727.4,
+        "action": "sandbox_command",
+        "output": {
+          "exitCode": 0,
+          "stdout": "Linux modal 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 x86_64 x86_64 GNU/Linux\n---NVIDIA---\nTesla T4, 15360 MiB\n---ENVKEYS---\nBLIS_NUM_THREADS\nHOME\nLD_LIBRARY_PATH\nMKL_NUM_THREADS\nMODAL_CLOUD_PROVIDER\nMODAL_CONTAINER_ARGUMENTS_PATH\nMODAL_IMAGE_ID\nMODAL_REGION\nMODAL_SANDBOX_ID\nMODAL_TASK_ID\nNVIDIA_DRIVER_CAPABILITIES\nNVIDIA_VISIBLE_DEVICES\nOMP_NUM_THREADS\nOPENBLAS_NUM_THREADS\nORT_INTER_OP_NUM_THREADS\nORT_INTRA_OP_NUM_THREADS\nPATH\nPIP_DEFAULT_TIMEOUT\nPIP_NO_CACHE_DIR\nPIP_ROOT_USER_ACTION\nPWD\nPYTHONHASHSEED\nPYTHONPATH\nPYTORCH_VERSION\nSOURCE_DATE_EPOCH\nSSL_CERT_DIR\nTERM\nUV_BREAK_SYSTEM_PACKAGES\n",
+          "stderr": "",
+          "status": "exited"
+        }
+      },
+      "provenance_summary": {
+        "sandbox": "b02acd12-542e-436b-9013-8afe7eae5ca6",
+        "uname_line": "Linux modal 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 x86_64 x86_64 GNU/Linux",
+        "gpu_device_name": "Tesla T4",
+        "nvidia_smi": "Tesla T4, 15360 MiB",
+        "usd_per_hour": "0.762192000000",
+        "capabilities": {
+          "gpu": true,
+          "files": true,
+          "sleep": false,
+          "resize": false,
+          "browser": false,
+          "desktop": false,
+          "commands": true,
+          "snapshots": false
+        },
+        "has_modal_env_marker": true,
+        "env_keys_count": 28,
+        "env_keys": [
+          "BLIS_NUM_THREADS",
+          "HOME",
+          "LD_LIBRARY_PATH",
+          "MKL_NUM_THREADS",
+          "MODAL_CLOUD_PROVIDER",
+          "MODAL_CONTAINER_ARGUMENTS_PATH",
+          "MODAL_IMAGE_ID",
+          "MODAL_REGION",
+          "MODAL_SANDBOX_ID",
+          "MODAL_TASK_ID",
+          "NVIDIA_DRIVER_CAPABILITIES",
+          "NVIDIA_VISIBLE_DEVICES",
+          "OMP_NUM_THREADS",
+          "OPENBLAS_NUM_THREADS",
+          "ORT_INTER_OP_NUM_THREADS",
+          "ORT_INTRA_OP_NUM_THREADS",
+          "PATH",
+          "PIP_DEFAULT_TIMEOUT",
+          "PIP_NO_CACHE_DIR",
+          "PIP_ROOT_USER_ACTION",
+          "PWD",
+          "PYTHONHASHSEED",
+          "PYTHONPATH",
+          "PYTORCH_VERSION",
+          "SOURCE_DATE_EPOCH",
+          "SSL_CERT_DIR",
+          "TERM",
+          "UV_BREAK_SYSTEM_PACKAGES"
+        ],
+        "leaked_secrets": []
+      },
+      "checks": {
+        "gpu_sandbox_running": true,
+        "capabilities_gpu_true": true,
+        "cuda_exit_zero": true,
+        "cuda_result_42": true,
+        "gpu_device_name_present": true,
+        "modal_gpu_provenance": true,
+        "gvisor_on_cpu_c138": true,
+        "distinct_lease_id_vs_c138": true,
+        "zero_inherited_app_secrets": true
+      },
+      "status": "PASS"
+    },
+    "C143": {
+      "fleet_boot": {
+        "c1": {
+          "label": "c1",
+          "sandbox": "c45398fe-e034-4304-9454-68e303b73daf",
+          "create": {
+            "http_status": 200,
+            "elapsed_ms": 814.4,
+            "action": "sandbox_create",
+            "output": {
+              "schema": "flymy.sandbox.v1",
+              "sandbox": "c45398fe-e034-4304-9454-68e303b73daf",
+              "status": "pending",
+              "expires_at": "2026-12-21T14:46:09.913177+00:00",
+              "held_usd": "0.000133333333",
+              "spent_usd": "0",
+              "usd_per_hour": "0.004000000000",
+              "error": null,
+              "capabilities": {
+                "commands": true,
+                "files": true,
+                "browser": true,
+                "desktop": true,
+                "snapshots": true,
+                "gpu": true,
+                "resize": true,
+                "sleep": true
+              }
+            }
+          },
+          "boot_status": "running",
+          "boot_ms": 5929.8,
+          "running_receipt": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "c45398fe-e034-4304-9454-68e303b73daf",
+            "status": "running",
+            "expires_at": "2026-12-21T14:46:09.913177+00:00",
+            "held_usd": "0.000133333333",
+            "spent_usd": "0E-12",
+            "usd_per_hour": "0.004000000000",
+            "error": null,
+            "capabilities": {
+              "gpu": false,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": true
+            }
+          }
+        },
+        "c2": {
+          "label": "c2",
+          "sandbox": "272b127e-04d9-487b-992f-8fadd18e1ad0",
+          "create": {
+            "http_status": 200,
+            "elapsed_ms": 1278.0,
+            "action": "sandbox_create",
+            "output": {
+              "schema": "flymy.sandbox.v1",
+              "sandbox": "272b127e-04d9-487b-992f-8fadd18e1ad0",
+              "status": "pending",
+              "expires_at": "2026-12-21T14:46:10.488728+00:00",
+              "held_usd": "0.000133333333",
+              "spent_usd": "0",
+              "usd_per_hour": "0.004000000000",
+              "error": null,
+              "capabilities": {
+                "commands": true,
+                "files": true,
+                "browser": true,
+                "desktop": true,
+                "snapshots": true,
+                "gpu": true,
+                "resize": true,
+                "sleep": true
+              }
+            }
+          },
+          "boot_status": "running",
+          "boot_ms": 5824.5,
+          "running_receipt": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "272b127e-04d9-487b-992f-8fadd18e1ad0",
+            "status": "running",
+            "expires_at": "2026-12-21T14:46:10.488728+00:00",
+            "held_usd": "0.000133333333",
+            "spent_usd": "0E-12",
+            "usd_per_hour": "0.004000000000",
+            "error": null,
+            "capabilities": {
+              "gpu": false,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": true
+            }
+          }
+        },
+        "c3": {
+          "label": "c3",
+          "sandbox": "eba3f348-955f-449c-b273-c3d4bebc47bd",
+          "create": {
+            "http_status": 200,
+            "elapsed_ms": 1503.7,
+            "action": "sandbox_create",
+            "output": {
+              "schema": "flymy.sandbox.v1",
+              "sandbox": "eba3f348-955f-449c-b273-c3d4bebc47bd",
+              "status": "pending",
+              "expires_at": "2026-12-21T14:46:10.353079+00:00",
+              "held_usd": "0.000133333333",
+              "spent_usd": "0",
+              "usd_per_hour": "0.004000000000",
+              "error": null,
+              "capabilities": {
+                "commands": true,
+                "files": true,
+                "browser": true,
+                "desktop": true,
+                "snapshots": true,
+                "gpu": true,
+                "resize": true,
+                "sleep": true
+              }
+            }
+          },
+          "boot_status": "running",
+          "boot_ms": 5822.2,
+          "running_receipt": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "eba3f348-955f-449c-b273-c3d4bebc47bd",
+            "status": "running",
+            "expires_at": "2026-12-21T14:46:10.353079+00:00",
+            "held_usd": "0.000133333333",
+            "spent_usd": "0E-12",
+            "usd_per_hour": "0.004000000000",
+            "error": null,
+            "capabilities": {
+              "gpu": false,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": true
+            }
+          }
+        },
+        "g": {
+          "label": "g",
+          "sandbox": "949e3010-4029-4031-a950-a02049319de4",
+          "create": {
+            "http_status": 200,
+            "elapsed_ms": 1472.2,
+            "action": "sandbox_create",
+            "output": {
+              "schema": "flymy.sandbox.v1",
+              "sandbox": "949e3010-4029-4031-a950-a02049319de4",
+              "status": "pending",
+              "expires_at": "2026-12-21T14:47:10.038895+00:00",
+              "held_usd": "0.038109600000",
+              "spent_usd": "0",
+              "usd_per_hour": "0.762192000000",
+              "error": null,
+              "capabilities": {
+                "commands": true,
+                "files": true,
+                "browser": true,
+                "desktop": true,
+                "snapshots": true,
+                "gpu": true,
+                "resize": true,
+                "sleep": true
+              }
+            }
+          },
+          "boot_status": "running",
+          "boot_ms": 7789.9,
+          "running_receipt": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "949e3010-4029-4031-a950-a02049319de4",
+            "status": "running",
+            "expires_at": "2026-12-21T14:47:10.038895+00:00",
+            "held_usd": "0.038109600000",
+            "spent_usd": "0E-12",
+            "usd_per_hour": "0.762192000000",
+            "error": null,
+            "capabilities": {
+              "gpu": true,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": false
+            }
+          }
+        }
+      },
+      "fleet_leases": {
+        "c1": "c45398fe-e034-4304-9454-68e303b73daf",
+        "c2": "272b127e-04d9-487b-992f-8fadd18e1ad0",
+        "c3": "eba3f348-955f-449c-b273-c3d4bebc47bd",
+        "g": "949e3010-4029-4031-a950-a02049319de4"
+      },
+      "fifth_concurrent_create": {
+        "http_status": 429,
+        "elapsed_ms": 427.5,
+        "action": "sandbox_create",
+        "output": {
+          "code": "server_limit",
+          "message": "this account already runs the maximum number of servers; stop one first"
+        }
+      },
+      "parallel_pane_writes": {
+        "c1": {
+          "http_status": 200,
+          "elapsed_ms": 892.5,
+          "action": "sandbox_write_file",
+          "output": {
+            "path": "/tmp/pane.txt",
+            "size": 7,
+            "written": true
+          }
+        },
+        "c2": {
+          "http_status": 200,
+          "elapsed_ms": 890.1,
+          "action": "sandbox_write_file",
+          "output": {
+            "path": "/tmp/pane.txt",
+            "size": 7,
+            "written": true
+          }
+        },
+        "c3": {
+          "http_status": 200,
+          "elapsed_ms": 867.6,
+          "action": "sandbox_write_file",
+          "output": {
+            "path": "/tmp/pane.txt",
+            "size": 7,
+            "written": true
+          }
+        },
+        "g": {
+          "http_status": 200,
+          "elapsed_ms": 2749.5,
+          "action": "sandbox_write_file",
+          "output": {
+            "path": "/tmp/pane.txt",
+            "size": 8,
+            "written": true
+          }
+        }
+      },
+      "parallel_detached_launches": {
+        "c1": {
+          "http_status": 200,
+          "elapsed_ms": 836.4,
+          "action": "sandbox_command",
+          "output": {
+            "processId": 5,
+            "status": "running"
+          }
+        },
+        "c2": {
+          "http_status": 200,
+          "elapsed_ms": 780.0,
+          "action": "sandbox_command",
+          "output": {
+            "processId": 5,
+            "status": "running"
+          }
+        },
+        "c3": {
+          "http_status": 200,
+          "elapsed_ms": 793.9,
+          "action": "sandbox_command",
+          "output": {
+            "processId": 5,
+            "status": "running"
+          }
+        },
+        "g": {
+          "http_status": 200,
+          "elapsed_ms": 2673.3,
+          "action": "sandbox_command",
+          "output": {
+            "processId": 11,
+            "status": "running"
+          }
+        }
+      },
+      "detached_pids": {
+        "c1": 5,
+        "c2": 5,
+        "c3": 5,
+        "g": 11
+      },
+      "c3_early_stop": {
+        "sandbox": "eba3f348-955f-449c-b273-c3d4bebc47bd",
+        "stop_call": {
+          "http_status": 200,
+          "elapsed_ms": 492.8,
+          "action": "sandbox_stop",
+          "output": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "eba3f348-955f-449c-b273-c3d4bebc47bd",
+            "status": "stopping",
+            "expires_at": "2026-12-21T14:46:10.353079+00:00",
+            "held_usd": "0.000122273754",
+            "spent_usd": "0.000011059579",
+            "usd_per_hour": "0.004000000000",
+            "error": null,
+            "capabilities": {
+              "gpu": false,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": true
+            }
+          }
+        },
+        "stop_polls": [
+          {
+            "t_s": 1.84,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 3.64,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 5.51,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 7.31,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 9.19,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 11.08,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 12.97,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 14.81,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 16.69,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 18.48,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 20.32,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 22.19,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 24.34,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 26.16,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 28.0,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 29.8,
+            "http_status": 200,
+            "status": "stopping",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0.000122273754"
+          },
+          {
+            "t_s": 31.62,
+            "http_status": 200,
+            "status": "stopped",
+            "spent_usd": "0.000011059579",
+            "held_usd": "0E-12"
+          }
+        ],
+        "final_receipt": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "eba3f348-955f-449c-b273-c3d4bebc47bd",
+          "status": "stopped",
+          "expires_at": "2026-12-21T14:46:10.353079+00:00",
+          "held_usd": "0E-12",
+          "spent_usd": "0.000011059579",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "gpu": false,
+            "files": true,
+            "sleep": false,
+            "resize": false,
+            "browser": false,
+            "desktop": false,
+            "commands": true,
+            "snapshots": true
+          }
+        }
+      },
+      "survivor_command_results": {
+        "c1": {
+          "polls": 1,
+          "terminal_read_1": {
+            "http_status": 200,
+            "elapsed_ms": 829.5,
+            "action": "sandbox_command_status",
+            "output": {
+              "processId": 5,
+              "status": "exited",
+              "exitCode": 0,
+              "stdout": "DONE-C1\n",
+              "stderr": ""
+            }
+          },
+          "terminal_read_2": {
+            "http_status": 200,
+            "elapsed_ms": 805.1,
+            "action": "sandbox_command_status",
+            "output": {
+              "processId": 5,
+              "status": "exited",
+              "exitCode": 0,
+              "stdout": "DONE-C1\n",
+              "stderr": ""
+            }
+          },
+          "identical_terminal_reads": true
+        },
+        "c2": {
+          "polls": 1,
+          "terminal_read_1": {
+            "http_status": 200,
+            "elapsed_ms": 873.0,
+            "action": "sandbox_command_status",
+            "output": {
+              "processId": 5,
+              "status": "exited",
+              "exitCode": 0,
+              "stdout": "DONE-C2\n",
+              "stderr": ""
+            }
+          },
+          "terminal_read_2": {
+            "http_status": 200,
+            "elapsed_ms": 762.9,
+            "action": "sandbox_command_status",
+            "output": {
+              "processId": 5,
+              "status": "exited",
+              "exitCode": 0,
+              "stdout": "DONE-C2\n",
+              "stderr": ""
+            }
+          },
+          "identical_terminal_reads": true
+        },
+        "g": {
+          "polls": 1,
+          "terminal_read_1": {
+            "http_status": 200,
+            "elapsed_ms": 2512.0,
+            "action": "sandbox_command_status",
+            "output": {
+              "processId": 11,
+              "status": "exited",
+              "exitCode": 0,
+              "stdout": "DONE-GPU\n42\nTesla T4\n",
+              "stderr": ""
+            }
+          },
+          "terminal_read_2": {
+            "http_status": 200,
+            "elapsed_ms": 2453.2,
+            "action": "sandbox_command_status",
+            "output": {
+              "processId": 11,
+              "status": "exited",
+              "exitCode": 0,
+              "stdout": "DONE-GPU\n42\nTesla T4\n",
+              "stderr": ""
+            }
+          },
+          "identical_terminal_reads": true
+        }
+      },
+      "survivor_pane_reads": {
+        "c1": {
+          "resp": {
+            "http_status": 200,
+            "elapsed_ms": 560.9,
+            "action": "sandbox_read_file",
+            "output": {
+              "path": "/tmp/pane.txt",
+              "encoding": "base64",
+              "content": "UEFORS1DMQ==",
+              "size": 7
+            }
+          },
+          "decoded": "PANE-C1"
+        },
+        "c2": {
+          "resp": {
+            "http_status": 200,
+            "elapsed_ms": 699.9,
+            "action": "sandbox_read_file",
+            "output": {
+              "path": "/tmp/pane.txt",
+              "encoding": "base64",
+              "content": "UEFORS1DMg==",
+              "size": 7
+            }
+          },
+          "decoded": "PANE-C2"
+        },
+        "g": {
+          "resp": {
+            "http_status": 200,
+            "elapsed_ms": 2688.1,
+            "action": "sandbox_read_file",
+            "output": {
+              "path": "/tmp/pane.txt",
+              "encoding": "base64",
+              "content": "UEFORS1HUFU=",
+              "size": 8
+            }
+          },
+          "decoded": "PANE-GPU"
+        }
+      },
+      "remaining_stops": {
+        "c1": {
+          "sandbox": "c45398fe-e034-4304-9454-68e303b73daf",
+          "stop_call": {
+            "http_status": 200,
+            "elapsed_ms": 625.7,
+            "action": "sandbox_stop",
+            "output": {
+              "schema": "flymy.sandbox.v1",
+              "sandbox": "c45398fe-e034-4304-9454-68e303b73daf",
+              "status": "stopping",
+              "expires_at": "2026-12-21T14:46:09.913177+00:00",
+              "held_usd": "0.000077017375",
+              "spent_usd": "0.000056315958",
+              "usd_per_hour": "0.004000000000",
+              "error": null,
+              "capabilities": {
+                "gpu": false,
+                "files": true,
+                "sleep": false,
+                "resize": false,
+                "browser": false,
+                "desktop": false,
+                "commands": true,
+                "snapshots": true
+              }
+            }
+          },
+          "stop_polls": [
+            {
+              "t_s": 1.79,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 3.62,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 5.42,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 7.24,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 9.06,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 10.94,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 12.75,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 14.58,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 16.49,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 18.34,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 20.26,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 22.06,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 23.88,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 25.71,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 27.54,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 29.38,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0.000077017375"
+            },
+            {
+              "t_s": 31.19,
+              "http_status": 200,
+              "status": "stopped",
+              "spent_usd": "0.000056315958",
+              "held_usd": "0E-12"
+            }
+          ],
+          "final_receipt": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "c45398fe-e034-4304-9454-68e303b73daf",
+            "status": "stopped",
+            "expires_at": "2026-12-21T14:46:09.913177+00:00",
+            "held_usd": "0E-12",
+            "spent_usd": "0.000056315958",
+            "usd_per_hour": "0.004000000000",
+            "error": null,
+            "capabilities": {
+              "gpu": false,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": true
+            }
+          }
+        },
+        "c2": {
+          "sandbox": "272b127e-04d9-487b-992f-8fadd18e1ad0",
+          "stop_call": {
+            "http_status": 200,
+            "elapsed_ms": 441.2,
+            "action": "sandbox_stop",
+            "output": {
+              "schema": "flymy.sandbox.v1",
+              "sandbox": "272b127e-04d9-487b-992f-8fadd18e1ad0",
+              "status": "stopping",
+              "expires_at": "2026-12-21T14:46:10.488728+00:00",
+              "held_usd": "0.000077416593",
+              "spent_usd": "0.000055916740",
+              "usd_per_hour": "0.004000000000",
+              "error": null,
+              "capabilities": {
+                "gpu": false,
+                "files": true,
+                "sleep": false,
+                "resize": false,
+                "browser": false,
+                "desktop": false,
+                "commands": true,
+                "snapshots": true
+              }
+            }
+          },
+          "stop_polls": [
+            {
+              "t_s": 1.88,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 3.74,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 5.57,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 7.38,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 9.23,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 11.14,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 12.98,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 14.79,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 16.69,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 18.55,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 20.45,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 22.25,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 24.08,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 25.91,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 27.73,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 29.56,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0.000077416593"
+            },
+            {
+              "t_s": 31.43,
+              "http_status": 200,
+              "status": "stopped",
+              "spent_usd": "0.000055916740",
+              "held_usd": "0E-12"
+            }
+          ],
+          "final_receipt": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "272b127e-04d9-487b-992f-8fadd18e1ad0",
+            "status": "stopped",
+            "expires_at": "2026-12-21T14:46:10.488728+00:00",
+            "held_usd": "0E-12",
+            "spent_usd": "0.000055916740",
+            "usd_per_hour": "0.004000000000",
+            "error": null,
+            "capabilities": {
+              "gpu": false,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": true
+            }
+          }
+        },
+        "g": {
+          "sandbox": "949e3010-4029-4031-a950-a02049319de4",
+          "stop_call": {
+            "http_status": 200,
+            "elapsed_ms": 461.9,
+            "action": "sandbox_stop",
+            "output": {
+              "schema": "flymy.sandbox.v1",
+              "sandbox": "949e3010-4029-4031-a950-a02049319de4",
+              "status": "stopping",
+              "expires_at": "2026-12-21T14:47:10.038895+00:00",
+              "held_usd": "0.027932734080",
+              "spent_usd": "0.010176865920",
+              "usd_per_hour": "0.762192000000",
+              "error": null,
+              "capabilities": {
+                "gpu": true,
+                "files": true,
+                "sleep": false,
+                "resize": false,
+                "browser": false,
+                "desktop": false,
+                "commands": true,
+                "snapshots": false
+              }
+            }
+          },
+          "stop_polls": [
+            {
+              "t_s": 1.85,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 3.69,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 5.58,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 7.41,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 9.22,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 11.11,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 12.94,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 14.76,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 16.66,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 18.55,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 20.39,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 22.21,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 24.07,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 25.91,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 27.74,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 29.59,
+              "http_status": 200,
+              "status": "stopping",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0.027932734080"
+            },
+            {
+              "t_s": 31.41,
+              "http_status": 200,
+              "status": "stopped",
+              "spent_usd": "0.010176865920",
+              "held_usd": "0E-12"
+            }
+          ],
+          "final_receipt": {
+            "schema": "flymy.sandbox.v1",
+            "sandbox": "949e3010-4029-4031-a950-a02049319de4",
+            "status": "stopped",
+            "expires_at": "2026-12-21T14:47:10.038895+00:00",
+            "held_usd": "0E-12",
+            "spent_usd": "0.010176865920",
+            "usd_per_hour": "0.762192000000",
+            "error": null,
+            "capabilities": {
+              "gpu": true,
+              "files": true,
+              "sleep": false,
+              "resize": false,
+              "browser": false,
+              "desktop": false,
+              "commands": true,
+              "snapshots": false
+            }
+          }
+        }
+      },
+      "reconciled_receipts": {
+        "c1": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "c45398fe-e034-4304-9454-68e303b73daf",
+          "status": "stopped",
+          "expires_at": "2026-12-21T14:46:09.913177+00:00",
+          "held_usd": "0E-12",
+          "spent_usd": "0.000056315958",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "gpu": false,
+            "files": true,
+            "sleep": false,
+            "resize": false,
+            "browser": false,
+            "desktop": false,
+            "commands": true,
+            "snapshots": true
+          }
+        },
+        "c2": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "272b127e-04d9-487b-992f-8fadd18e1ad0",
+          "status": "stopped",
+          "expires_at": "2026-12-21T14:46:10.488728+00:00",
+          "held_usd": "0E-12",
+          "spent_usd": "0.000055916740",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "gpu": false,
+            "files": true,
+            "sleep": false,
+            "resize": false,
+            "browser": false,
+            "desktop": false,
+            "commands": true,
+            "snapshots": true
+          }
+        },
+        "c3": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "eba3f348-955f-449c-b273-c3d4bebc47bd",
+          "status": "stopped",
+          "expires_at": "2026-12-21T14:46:10.353079+00:00",
+          "held_usd": "0E-12",
+          "spent_usd": "0.000011059579",
+          "usd_per_hour": "0.004000000000",
+          "error": null,
+          "capabilities": {
+            "gpu": false,
+            "files": true,
+            "sleep": false,
+            "resize": false,
+            "browser": false,
+            "desktop": false,
+            "commands": true,
+            "snapshots": true
+          }
+        },
+        "g": {
+          "schema": "flymy.sandbox.v1",
+          "sandbox": "949e3010-4029-4031-a950-a02049319de4",
+          "status": "stopped",
+          "expires_at": "2026-12-21T14:47:10.038895+00:00",
+          "held_usd": "0E-12",
+          "spent_usd": "0.010176865920",
+          "usd_per_hour": "0.762192000000",
+          "error": null,
+          "capabilities": {
+            "gpu": true,
+            "files": true,
+            "sleep": false,
+            "resize": false,
+            "browser": false,
+            "desktop": false,
+            "commands": true,
+            "snapshots": false
+          }
+        }
+      },
+      "checks": {
+        "four_concurrent_leases_live_3cpu_1gpu": true,
+        "fifth_concurrent_rejected": true,
+        "all_four_pane_writes_200": true,
+        "all_four_detached_launched_running_with_pid": true,
+        "c3_cancelled_cleanly": true,
+        "survivor_pane_markers_exact_zero_crosstalk": true,
+        "survivor_commands_clean_exit_0_including_gpu_cuda_42": true,
+        "all_three_survivor_terminal_reads_deterministic": true,
+        "all_four_stopped_and_settled": true
+      },
+      "status": "PASS"
+    }
+  },
+  "mcp_server": {
+    "name": "flymyai-agents-mcp",
+    "version": "0.7.0-rc.125",
+    "title": "FlyMyAI - all AI models, tools & agents in one place"
+  },
+  "balance_before": {
+    "username": "denis8",
+    "balance": "1.004899409569",
+    "pending_usd": "0.000261",
+    "available_usd": "1.004638"
+  },
+  "balance_after": {
+    "username": "denis8",
+    "balance": "2.001391524449",
+    "pending_usd": "0.000261",
+    "available_usd": "2.001131"
+  },
+  "cleanup": {
+    "emergency_stops": [],
+    "sandbox_list_after": {
+      "http_status": 200,
+      "total_listed": 4,
+      "active_count": 0,
+      "active": [],
+      "c143_standalone_sandboxes_summary": [
+        {
+          "sandbox": "272b127e-04d9-487b-992f-8fadd18e1ad0",
+          "status": "stopped",
+          "spent_usd": "0.000055916740",
+          "held_usd": "0E-12",
+          "usd_per_hour": "0.004000000000"
+        },
+        {
+          "sandbox": "eba3f348-955f-449c-b273-c3d4bebc47bd",
+          "status": "stopped",
+          "spent_usd": "0.000011059579",
+          "held_usd": "0E-12",
+          "usd_per_hour": "0.004000000000"
+        },
+        {
+          "sandbox": "949e3010-4029-4031-a950-a02049319de4",
+          "status": "stopped",
+          "spent_usd": "0.010176865920",
+          "held_usd": "0E-12",
+          "usd_per_hour": "0.762192000000"
+        },
+        {
+          "sandbox": "c45398fe-e034-4304-9454-68e303b73daf",
+          "status": "stopped",
+          "spent_usd": "0.000056315958",
+          "held_usd": "0E-12",
+          "usd_per_hour": "0.004000000000"
+        }
+      ]
+    },
+    "projects_stop_prod": {
+      "is_error": false,
+      "result": {
+        "schema": "flymy.project.v1",
+        "id": "app:denis8/r4-sandbox-ctrl",
+        "kind": "app",
+        "name": "denis8/r4-sandbox-ctrl",
+        "title": "denis8/r4-sandbox-ctrl",
+        "status": "stopped",
+        "pages": [
+          {
+            "site": "01a2978c-5ca2-b25b-d046-cb3c75b5f8b7",
+            "name": "Scratch private controller for Round 4 Unified Sandbox E2E (C138-C143)",
+            "version": 14,
+            "owner_only": true
+          }
+        ],
+        "active_at": "2026-12-21T14:45:39+00:00",
+        "agents_count": 0,
+        "agent_uuids": [],
+        "servers_count": 1,
+        "money": {
+          "today": {
+            "calls": 249,
+            "visitors": 1,
+            "calls_usd": "0.000000",
+            "servers_usd": "0.000071",
+            "server_calls": 1102,
+            "server_calls_usd": "0.000000",
+            "agent_usd": "0.000000",
+            "helpers_usd": "0.000000",
+            "generations_usd": "0.000000",
+            "usd": "0.000071",
+            "unsettled_usd": "0.000000"
+          },
+          "week": {
+            "calls": 249,
+            "visitors": 1,
+            "calls_usd": "0.000000",
+            "servers_usd": "0.000071",
+            "server_calls": 1102,
+            "server_calls_usd": "0.000000",
+            "agent_usd": "0.000000",
+            "helpers_usd": "0.000000",
+            "generations_usd": "0.000000",
+            "usd": "0.000071",
+            "unsettled_usd": "0.000000"
+          },
+          "month": {
+            "calls": 249,
+            "visitors": 1,
+            "calls_usd": "0.000000",
+            "servers_usd": "0.000071",
+            "server_calls": 1102,
+            "server_calls_usd": "0.000000",
+            "agent_usd": "0.000000",
+            "helpers_usd": "0.000000",
+            "generations_usd": "0.000000",
+            "usd": "0.000071",
+            "unsettled_usd": "0.000000"
+          }
+        },
+        "errors": {
+          "today": 51,
+          "week": 51,
+          "month": 51,
+          "latest": [
+            {
+              "at": "2026-12-21T14:44:19.029090+00:00",
+              "first_at": "2026-12-21T14:44:19.029090+00:00",
+              "count": 1,
+              "kind": "server_call",
+              "source": "server @sandbox:boxes.tool \u00b7 sandbox",
+              "code": "server_limit",
+              "message": "this account already runs the maximum number of servers; stop one first",
+              "link": {
+                "kind": "server",
+                "id": "ca1aefde-e2e7-5e6e-9b97-847f568f5807"
+              }
+            },
+            {
+              "at": "2026-12-21T12:55:42.461258+00:00",
+              "first_at": "2026-12-21T12:55:42.461258+00:00",
+              "count": 1,
+              "kind": "server_call",
+              "source": "server @sandbox:boxes.tool \u00b7 sandbox",
+              "code": "server_limit",
+              "message": "this account already runs the maximum number of servers; stop one first",
+              "link": {
+                "kind": "server",
+                "id": "13847405-2750-5938-afb9-64d7ef9fbe27"
+              }
+            },
+            {
+              "at": "2026-12-21T12:14:34.589460+00:00",
+              "first_at": "2026-12-21T12:11:47.837918+00:00",
+              "count": 4,
+              "kind": "server_call",
+              "source": "server @sandbox:boxes.tool \u00b7 sandbox",
+              "code": "server_limit",
+              "message": "this account already runs the maximum number of servers; stop one first",
+              "link": {
+                "kind": "server",
+                "id": "8e0e1df6-8378-544e-9a4e-7fe0d229c8a2"
+              }
+            },
+            {
+              "at": "2026-12-21T11:16:31.451035+00:00",
+              "first_at": "2026-12-21T11:16:31.451035+00:00",
+              "count": 1,
+              "kind": "server_call",
+              "source": "server @sandbox:boxes.tool \u00b7 sandbox",
+              "code": "broker_unsupported",
+              "message": "Sandbox operation could not be confirmed",
+              "link": {
+                "kind": "server",
+                "id": "e5033fa4-a06f-5587-8065-278532853796"
+              }
+            },
+            {
+              "at": "2026-12-21T11:16:28.383593+00:00",
+              "first_at": "2026-12-21T11:16:28.383593+00:00",
+              "count": 1,
+              "kind": "server_call",
+              "source": "server @sandbox:boxes.tool \u00b7 sandbox",
+              "code": "server_limit",
+              "message": "this account already runs the maximum number of servers; stop one first",
+              "link": {
+                "kind": "server",
+                "id": "e5033fa4-a06f-5587-8065-278532853796"
+              }
+            }
+          ]
+        },
+        "budget": {
+          "active": false,
+          "day": {
+            "cap_usd": "1.000000",
+            "spent_usd": "0.041589931477",
+            "held_usd": "0.003042000000",
+            "left_usd": "0.955368068523",
+            "unsettled_usd": "0.000000"
+          },
+          "month": {
+            "cap_usd": "5.000000",
+            "spent_usd": "0.041589931477",
+            "held_usd": "0.003042000000",
+            "left_usd": "4.955368068523",
+            "unsettled_usd": "0.000000"
+          }
+        },
+        "release": {
+          "number": 28,
+          "status": "succeeded",
+          "id": "1f612b90-94ea-4d4d-8041-1fcaaa104458"
+        },
+        "lifecycle": {
+          "state": "stopped",
+          "actions": {
+            "stop": false,
+            "start": true
+          },
+          "stopped": {
+            "at": "2026-12-21T14:45:39.099430+00:00",
+            "release": 28,
+            "servers": [
+              {
+                "id": "c289a39e-35df-447c-82c5-e049f6703476",
+                "name": "ctrl",
+                "refund_usd": "0.002971"
+              }
+            ],
+            "refund_usd": "0.002971",
+            "budgets_paused": 19,
+            "pages": 1
+          }
+        },
+        "money_as_of": "2026-12-21T14:45:39.365344+00:00",
+        "money_note": "agent_usd: what the project agent and the agents it works through were charged for their model and tool calls and for the images, videos and audio they generated (run_model); helpers_usd and generations_usd are parts of it, and it is in usd. unsettled_usd: what billing has not charged yet, at the price it will charge (calls every 10 minutes, generations within about 25). A budget's spent_usd counts charged spend only: add its unsettled_usd before you compare with a cap.",
+        "agents": [],
+        "public_chats": "none",
+        "public_chats_summary": {
+          "master": false,
+          "subagents_public": 0,
+          "subagents_total": 0
+        },
+        "servers": [
+          {
+            "id": "c289a39e-35df-447c-82c5-e049f6703476",
+            "name": "denis8/r4-sandbox-ctrl-ctrl",
+            "kind": "cpu",
+            "status": "stopping",
+            "provider": "fly",
+            "region": "",
+            "url": "https://fma-30b3-u228-c289a39e35df.fly.dev",
+            "version": 1,
+            "gpu": null,
+            "cpu": {
+              "cpus": 1,
+              "size": "shared-cpu-1x-256mb",
+              "cpu_kind": "shared",
+              "memory_mb": 256
+            },
+            "image": "flymy/stack-node@1",
+            "usd_per_hour": "0.003042000000",
+            "spent_usd": "0.000071278825",
+            "held_usd": "0.002970721175",
+            "billing": {
+              "schema": "flymy.compute-billing.v1",
+              "basis": "running_seconds",
+              "billed_seconds": "84.353639000000000000",
+              "billed_until": "2026-12-21T14:45:39.201278+00:00",
+              "rounding": "cumulative_usd_12dp"
+            },
+            "finance": {
+              "version": null,
+              "resolution": "legacy"
+            },
+            "lease": {
+              "mode": "renewable",
+              "extendable": true,
+              "max_ttl_seconds": 604800,
+              "expires_at": "2026-12-21T14:59:05.383877+00:00",
+              "remaining_seconds": 806,
+              "extension_refusal": null
+            },
+            "readiness": {
+              "state": "stopping",
+              "phase": "stopping",
+              "phase_started_at": "2026-12-21T14:45:39.201278+00:00",
+              "wake_started_at": "2026-12-21T14:44:12.800065+00:00",
+              "observed_at": "2026-12-21T14:45:39.375065+00:00",
+              "elapsed_seconds": 86,
+              "attempt": 1,
+              "eta_seconds": null,
+              "retry_after_seconds": 5,
+              "progress": null
+            },
+            "lease_owner": "user",
+            "agent_task_uuid": null,
+            "execution_id": null,
+            "expires_at": "2026-12-21T14:59:05.383877+00:00",
+            "idle_stop_seconds": 600,
+            "started_at": "2026-12-21T14:44:12.800065+00:00",
+            "running_at": "2026-12-21T14:44:14.847639+00:00",
+            "stopped_at": null,
+            "error": null,
+            "has_access_key": false,
+            "identity": {
+              "issued_to": "app:denis8/r4-sandbox-ctrl",
+              "issued_at": "2026-12-21T14:44:05.651897+00:00"
+            },
+            "backing": {
+              "kind": "always_on"
+            },
+            "handles": {
+              "workload": "ctrl",
+              "calls": [
+                {
+                  "name": "computer",
+                  "kind": "tool",
+                  "payer": "sponsor",
+                  "per_minute": 120,
+                  "tool": "sandbox",
+                  "actions": [
+                    "sandbox_create",
+                    "sandbox_list",
+                    "sandbox_status",
+                    "sandbox_command",
+                    "sandbox_command_status",
+                    "sandbox_read_file",
+                    "sandbox_write_file",
+                    "sandbox_desktop",
+                    "sandbox_stop",
+                    "sandbox_connect",
+                    "sandbox_revoke",
+                    "sandbox_resize",
+                    "sandbox_sleep",
+                    "sandbox_resume",
+                    "sandbox_snapshot_create",
+                    "sandbox_snapshot_list",
+                    "sandbox_snapshot_restore",
+                    "sandbox_snapshot_delete"
+                  ]
+                }
+              ],
+              "pool": null
+            }
+          }
+        ],
+        "recent_errors": [
+          {
+            "at": "2026-12-21T14:44:19.029090+00:00",
+            "where": "server @sandbox:boxes.tool call sandbox",
+            "what": "server_limit",
+            "detail": "this account already runs the maximum number of servers; stop one first"
+          },
+          {
+            "at": "2026-12-21T12:55:42.461258+00:00",
+            "where": "server @sandbox:boxes.tool call sandbox",
+            "what": "server_limit",
+            "detail": "this account already runs the maximum number of servers; stop one first"
+          },
+          {
+            "at": "2026-12-21T12:14:34.589460+00:00",
+            "where": "server @sandbox:boxes.tool call sandbox",
+            "what": "server_limit",
+            "detail": "this account already runs the maximum number of servers; stop one first"
+          },
+          {
+            "at": "2026-12-21T12:14:34.565757+00:00",
+            "where": "server @sandbox:boxes.tool call sandbox",
+            "what": "server_limit",
+            "detail": "this account already runs the maximum number of servers; stop one first"
+          },
+          {
+            "at": "2026-12-21T12:11:47.853508+00:00",
+            "where": "server @sandbox:boxes.tool call sandbox",
+            "what": "server_limit",
+            "detail": "this account already runs the maximum number of servers; stop one first"
+          },
+          {
+            "at": "2026-12-21T12:11:47.837918+00:00",
+            "where": "server @sandbox:boxes.tool call sandbox",
+            "what": "server_limit",
+            "detail": "this account already runs the maximum number of servers; stop one first"
+          },
+          {
+            "at": "2026-12-21T11:16:31.451035+00:00",
+            "where": "server @sandbox:boxes.tool call sandbox",
+            "what": "broker_unsupported",
+            "detail": "Sandbox operation could not be confirmed"
+          },
+          {
+            "at": "2026-12-21T11:16:28.383593+00:00",
+            "where": "server @sandbox:boxes.tool call sandbox",
+            "what": "server_limit",
+            "detail": "this account already runs the maximum number of servers; stop one first"
+          },
+          {
+            "at": "2026-12-21T11:16:18.969186+00:00",
+            "where": "server @sandbox:boxes.tool call sandbox",
+            "what": "sandbox_not_ready",
+            "detail": "The sandbox is not running under a live lease"
+          },
+          {
+            "at": "2026-12-21T11:15:28.477583+00:00",
+            "where": "server @sandbox:boxes.tool call sandbox",
+            "what": "sandbox_not_ready",
+            "detail": "The sandbox is not running under a live lease"
+          }
+        ],
+        "graph": {
+          "nodes": [
+            {
+              "id": "page:01a2978c-5ca2-b25b-d046-cb3c75b5f8b7",
+              "column": "front",
+              "kind": "page",
+              "name": "Scratch private controller for Round 4 Unified Sandbox E2E (C138-C143)",
+              "site": "01a2978c-5ca2-b25b-d046-cb3c75b5f8b7",
+              "version": 14
+            },
+            {
+              "id": "route:01a2978c-5ca2-b25b-d046-cb3c75b5f8b7:box",
+              "column": "logic",
+              "kind": "route",
+              "name": "box",
+              "target_kind": "server",
+              "per_minute": 120
+            },
+            {
+              "id": "server:c289a39e-35df-447c-82c5-e049f6703476",
+              "column": "nodes",
+              "kind": "server",
+              "name": "denis8/r4-sandbox-ctrl-ctrl",
+              "status": "stopping",
+              "gpu": null,
+              "usd_per_hour": "0.003042000000",
+              "spent_usd": "0.000071278825",
+              "expires_at": "2026-12-21T14:59:05.383877+00:00",
+              "backing": {
+                "kind": "always_on"
+              },
+              "readiness": {
+                "state": "stopping",
+                "phase": "stopping",
+                "phase_started_at": "2026-12-21T14:45:39.201278+00:00",
+                "wake_started_at": "2026-12-21T14:44:12.800065+00:00",
+                "observed_at": "2026-12-21T14:45:39.375065+00:00",
+                "elapsed_seconds": 86,
+                "attempt": 1,
+                "eta_seconds": null,
+                "retry_after_seconds": 5,
+                "progress": null
+              },
+              "lease": {
+                "mode": "renewable",
+                "extendable": true,
+                "max_ttl_seconds": 604800,
+                "expires_at": "2026-12-21T14:59:05.383877+00:00",
+                "remaining_seconds": 806,
+                "extension_refusal": null
+              }
+            },
+            {
+              "id": "route:01a2978c-5ca2-b25b-d046-cb3c75b5f8b7:schema",
+              "column": "logic",
+              "kind": "route",
+              "name": "schema",
+              "target_kind": "server",
+              "per_minute": 60
+            },
+            {
+              "id": "route:server:c289a39e-35df-447c-82c5-e049f6703476:computer",
+              "column": "logic",
+              "kind": "route",
+              "name": "computer",
+              "target_kind": "tool",
+              "per_minute": 120,
+              "caller": "server"
+            },
+            {
+              "id": "tool:boxes.tool",
+              "column": "nodes",
+              "kind": "tool",
+              "tool": "sandbox",
+              "name": "sandbox",
+              "resource": "boxes.tool",
+              "actions": [
+                "execute_code",
+                "execute_code_with_outputs"
+              ],
+              "budget": {
+                "active": false,
+                "day": {
+                  "cap_usd": "1.000000",
+                  "spent_usd": "0.039551715599",
+                  "held_usd": "0",
+                  "left_usd": "0.960448284401"
+                }
+              },
+              "per_minute": 120,
+              "spent_today_usd": "0.000000",
+              "calls_today": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "page:01a2978c-5ca2-b25b-d046-cb3c75b5f8b7",
+              "to": "route:01a2978c-5ca2-b25b-d046-cb3c75b5f8b7:box",
+              "kind": "calls"
+            },
+            {
+              "from": "route:01a2978c-5ca2-b25b-d046-cb3c75b5f8b7:box",
+              "to": "server:c289a39e-35df-447c-82c5-e049f6703476",
+              "kind": "proxies to"
+            },
+            {
+              "from": "page:01a2978c-5ca2-b25b-d046-cb3c75b5f8b7",
+              "to": "route:01a2978c-5ca2-b25b-d046-cb3c75b5f8b7:schema",
+              "kind": "calls"
+            },
+            {
+              "from": "route:01a2978c-5ca2-b25b-d046-cb3c75b5f8b7:schema",
+              "to": "server:c289a39e-35df-447c-82c5-e049f6703476",
+              "kind": "proxies to"
+            },
+            {
+              "from": "server:c289a39e-35df-447c-82c5-e049f6703476",
+              "to": "route:server:c289a39e-35df-447c-82c5-e049f6703476:computer",
+              "kind": "calls"
+            },
+            {
+              "from": "route:server:c289a39e-35df-447c-82c5-e049f6703476:computer",
+              "to": "tool:boxes.tool",
+              "kind": "uses"
+            }
+          ]
+        },
+        "storages": [],
+        "tools": [
+          {
+            "tool": "sandbox",
+            "name": "sandbox",
+            "resource": "boxes.tool",
+            "actions": [
+              "execute_code",
+              "execute_code_with_outputs"
+            ],
+            "budget": {
+              "active": false,
+              "day": {
+                "cap_usd": "1.000000",
+                "spent_usd": "0.039551715599",
+                "held_usd": "0",
+                "left_usd": "0.960448284401"
+              }
+            },
+            "per_minute": 120,
+            "spent_today_usd": "0.000000",
+            "calls_today": 0,
+            "agents": [],
+            "servers": [
+              {
+                "server": "ctrl",
+                "route": "computer"
+              }
+            ]
+          }
+        ],
+        "triggers": [],
+        "summary": null,
+        "releases": [
+          {
+            "number": 28,
+            "status": "succeeded",
+            "id": "1f612b90-94ea-4d4d-8041-1fcaaa104458",
+            "created_at": "2026-12-21T14:45:38.669954+00:00"
+          },
+          {
+            "number": 27,
+            "status": "succeeded",
+            "id": "172e7eaa-32ea-4cd3-84f3-7ee159e3aff8",
+            "created_at": "2026-12-21T14:44:04.525733+00:00"
+          },
+          {
+            "number": 26,
+            "status": "succeeded",
+            "id": "b6d986a9-0e71-4af0-914c-786686374e1b",
+            "created_at": "2026-12-21T12:58:15.133830+00:00"
+          },
+          {
+            "number": 25,
+            "status": "succeeded",
+            "id": "872a9338-a704-47b5-ae67-3f5406cd5aac",
+            "created_at": "2026-12-21T12:52:43.924199+00:00"
+          },
+          {
+            "number": 24,
+            "status": "succeeded",
+            "id": "4380ee69-19b6-49d4-98a0-b92a08e0beb4",
+            "created_at": "2026-12-21T12:15:28.114192+00:00"
+          },
+          {
+            "number": 23,
+            "status": "succeeded",
+            "id": "f3d1d9bd-9d70-44e2-a4a0-97b6e2367bc4",
+            "created_at": "2026-12-21T12:08:44.377738+00:00"
+          },
+          {
+            "number": 22,
+            "status": "succeeded",
+            "id": "94481a9f-8fb2-4d52-934b-b76810d59ad7",
+            "created_at": "2026-12-21T11:17:42.208733+00:00"
+          },
+          {
+            "number": 21,
+            "status": "succeeded",
+            "id": "a2ed23ef-e0cd-46b7-a06a-548534ba3189",
+            "created_at": "2026-12-21T11:13:26.818603+00:00"
+          },
+          {
+            "number": 20,
+            "status": "succeeded",
+            "id": "930ed275-951c-4ac2-bc1a-598deeaa31d1",
+            "created_at": "2026-12-21T11:10:22.153437+00:00"
+          },
+          {
+            "number": 19,
+            "status": "succeeded",
+            "id": "2e5c2d24-5da8-401f-8f1f-676dd588db57",
+            "created_at": "2026-12-21T11:06:47.681194+00:00"
+          }
+        ],
+        "public": false,
+        "role": "owner",
+        "template": null,
+        "setup": {
+          "chat": null,
+          "started": false
+        }
+      }
+    },
+    "compute_list_active_after": [],
+    "active_servers_total": 0
+  },
+  "bugs_found": [
+    {
+      "id": "BUG-R4-SBX-10",
+      "severity": "P2",
+      "title": "Failed invalid from_snapshot lease lingers in status=stopping for >6m instead of settling immediately to failed",
+      "location": "src/apps/compute/providers/broker_sandbox.py:89-103,655-673",
+      "details": "Lease 94e4e4a9-8f41-42b7-96b2-559278dbfe0f (from_snapshot=nonexistent-snap-999) properly failed closed (never reached running, spent_usd=0), moving starting->stopping in 1.68s, but lingered in status=stopping with held_usd=0.000067 past expires_at, occupying 1 of 5 account server slots and causing C143 c2 to hit 429 server_limit."
+    }
+  ],
+  "scorecard": {
+    "C138": "PASS",
+    "C139": "PASS (prior verified, unchanged)",
+    "C140": "PASS",
+    "C141": "PASS",
+    "C142": "PASS",
+    "C143": "PASS"
+  },
+  "summary_pass_ratio": "6/6",
+  "completed_at_utc": "2026-12-21T14:45:42.187002Z",
+  "cumulative_sandbox_leases_spent_usd": "0.021666616751",
+  "v084_pass_balance_before": {
+    "username": "denis8",
+    "balance": "0.503988707638",
+    "pending_usd": "0.000903",
+    "available_usd": "0.503086"
+  },
+  "backend_bonus_checks": {
+    "zero_byte_write": {
+      "write_http": 400,
+      "write_output": {
+        "code": "invalid_input",
+        "message": "content_base64 is a nonempty string of at most 1398104 bytes"
+      },
+      "read_output": null,
+      "fixed": false
+    },
+    "omitted_size_create": {
+      "http_status": 200,
+      "quoted_usd_per_hour": "0.002000000000",
+      "sandbox": "f6efd69f-ecd6-440e-a34f-a9254b20f583",
+      "boot_status": "failed",
+      "boot_ms": null,
+      "error": "broker_no_matching_offer",
+      "fixed": false
+    }
+  },
+  "v084_pass_balance_after": {
+    "username": "denis8",
+    "balance": "0.495446045514",
+    "pending_usd": "0.000388",
+    "available_usd": "0.495058"
+  },
+  "v084_pass_sandbox_leases_spent_usd": "0.007021331580",
+  "v085_pass_balance_before": {
+    "username": "denis8",
+    "balance": "1.520958226948",
+    "pending_usd": "0.000000",
+    "available_usd": "1.520958"
+  },
+  "backend_v311027_fix_verifications": {
+    "bug_r4_sbx_08_omitted_size_cpu": {
+      "fixed": true,
+      "sandbox": "1bef2976-7b01-4cb6-a1d1-5dabfabb9f2a",
+      "usd_per_hour": "0.004000000000",
+      "boot_ms": 2221.3
+    },
+    "bug_r4_sbx_05_zero_byte_write": {
+      "fixed": true,
+      "write_http": 200,
+      "write_output": {
+        "path": "/tmp/empty.bin",
+        "size": 0,
+        "written": true
+      },
+      "read_output": {
+        "path": "/tmp/empty.bin",
+        "encoding": "base64",
+        "content": "",
+        "size": 0
+      }
+    }
+  },
+  "v085_pass_balance_after": {
+    "username": "denis8",
+    "balance": "1.520169448739",
+    "pending_usd": "0.000639",
+    "available_usd": "1.519530"
+  },
+  "v085_pass_sandbox_leases_spent_usd": "0.000450024997",
+  "c143_standalone_balance_before": {
+    "username": "denis8",
+    "balance": "1.325992223154",
+    "pending_usd": "0.000093",
+    "available_usd": "1.325899"
+  },
+  "c143_standalone_balance_after": {
+    "username": "denis8",
+    "balance": "1.314532833610",
+    "pending_usd": "0.000093",
+    "available_usd": "1.314440"
+  },
+  "c143_standalone_sandbox_spend_usd": "0.010300158197"
+}

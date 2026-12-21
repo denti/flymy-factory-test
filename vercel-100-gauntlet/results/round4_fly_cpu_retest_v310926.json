@@ -1,0 +1,1398 @@
+{
+  "timestamp_utc": "2026-12-21T09:30:13Z",
+  "suite": "Round 4 Fly.io CPU Live Post-Fix Retest (C132, C134, C135, C136)",
+  "target_release": "backend:v3.10926",
+  "mcp_server": {
+    "name": "flymyai-agents-mcp",
+    "version": "0.7.0-rc.125",
+    "title": "FlyMyAI - all AI models, tools & agents in one place"
+  },
+  "catalog_hash": "sha256:e8baefb805075f8f287b87511f76133867bc472339e0bce094560485e3447d9c",
+  "catalog_cpu_count": 18,
+  "catalog_cpu_available_count": 18,
+  "verified_retest_spend_usd": 0.001254,
+  "earlier_harness_fix_attempts_spend_usd_est": 0.000301,
+  "total_fly_cpu_spend_usd": 0.001555,
+  "cleanup_verification": {
+    "active_fly_cpu_scratch_servers": [],
+    "active_fly_cpu_scratch_count": 0,
+    "other_active_servers_untouched": [
+      {
+        "id": "0a0e413a-9971-4983-8d98-034e1857942a",
+        "name": "denis8/vg-r4-pytorch-ctrl-47219-torch_srv",
+        "kind": "gpu",
+        "status": "starting",
+        "provider": "broker"
+      },
+      {
+        "id": "227bb0b7-d384-426e-8111-784cd8aa9f56",
+        "name": "denis8/vg-r4-pytorch-retest-69831-torch_srv",
+        "kind": "gpu",
+        "status": "stopping",
+        "provider": "broker"
+      }
+    ],
+    "clean": true
+  },
+  "scorecard": [
+    {
+      "id": "C132",
+      "name": "18/18 distinct selectable Fly.io CPU tiers via explicit size + 3 live deploys + BUG-R4-FLY-08",
+      "status": "PASS",
+      "bugs_fixed": [
+        "BUG-R4-FLY-01",
+        "BUG-R4-FLY-08"
+      ],
+      "bugs_remaining": [],
+      "summary": "18/18 distinct planned sizes via explicit size (0 collisions, 0 rate mismatches, all 6 performance-* tiers resolved accurately). 3/3 live preview Fly.io CPU deploys (shared-cpu-1x-256mb, performance-1x-2048mb, performance-1x-4096mb) returned HTTP 200 on GET /tier.txt (205-406ms) with exact markers and exact compute_get.cpu.size/rate receipts. Project-wide projects_stop(environment='preview') without resource stopped 3/3 isolated preview servers cleanly (BUG-R4-FLY-08 FIXED)."
+    },
+    {
+      "id": "C134",
+      "name": "Express/Node preview wake with managed secret SIGNING_KEY across v1 -> v2",
+      "status": "PASS",
+      "bugs_fixed": [
+        "BUG-R4-FLY-02"
+      ],
+      "bugs_remaining": [],
+      "summary": "12/12 checks passed on preview: idempotent apps_secrets_generate (v1, identical updated_at), both v1 and v2 preview wakes succeeded cleanly (NO secret_missing - BUG-R4-FLY-02 FIXED), distinct builds (c134-v1-49463 vs c134-v2-49463) and servers, identical 64-hex HMAC for 'r4' and 'r5' across v1->v2, distinct HMAC r4 vs r5, keyLen=32, metadata-only receipts, only signer_srv bound, zero leaks in plans/logs/list."
+    },
+    {
+      "id": "C135",
+      "name": "Python preview wake runtime handles + 412 CAS conflict + c=8 N=32 concurrency benchmark",
+      "status": "PASS",
+      "bugs_fixed": [
+        "BUG-R4-FLY-03"
+      ],
+      "bugs_remaining": [],
+      "summary": "7/7 checks passed on preview: concurrent apps_storage_write race yielded 1 win (v=2, 650.2ms) + 1 HTTP 412 precondition_failed (690.2ms); preview Site Bridge cart returned 200 OK with runtime storage handle files_status=200 matching apps_storage_read ({'v':2}) AND runtime private-storage KV CAS 200->200->409->200 (BUG-R4-FLY-03 FIXED). Live preview Site Bridge concurrency bench (c=8, N=32): 32/32 HTTP 200, 32/32 exact storage matches, 0% errors, 0 timeouts, 10.45 RPS, p50=673.9ms, p95=944.1ms, p99=971.2ms, max=971.2ms."
+    },
+    {
+      "id": "C136",
+      "name": "LIVE Fly.io CPU idle_stop: 2m enforcement",
+      "status": "FAIL",
+      "bugs_fixed": [],
+      "bugs_remaining": [
+        "BUG-R4-FLY-05"
+      ],
+      "summary": "Tick 1 (t=0.0s, 200 OK, ticks=1) and Tick 2 (t=95.6s, 200 OK, ticks=2, same bootedAt) succeeded and server stayed running at t=130.4s, but after 217.8s (~3m38s) of complete silence after Tick 2 (polling only read-only compute_get every 15s) the Fly.io CPU machine remained status='running' (stop_reason=None, stopped_at=None) while billing continued accruing ($0.000105 -> $0.000269 at teardown). BUG-R4-FLY-05 STILL REPRODUCES on backend:v3.10926."
+    }
+  ],
+  "bug_verification": {
+    "BUG-R4-FLY-01": {
+      "status": "FIXED",
+      "case": "C132",
+      "evidence": "18/18 distinct sizes planned with explicit size, 0 collisions, 0 rate mismatches, live performance-1x-2048mb & performance-1x-4096mb verified."
+    },
+    "BUG-R4-FLY-02": {
+      "status": "FIXED",
+      "case": "C134",
+      "evidence": "Preview wake projects_start(environment='preview', resource='signer_srv') injected SIGNING_KEY cleanly on both v1 and v2 with zero secret_missing errors."
+    },
+    "BUG-R4-FLY-03": {
+      "status": "FIXED",
+      "case": "C135",
+      "evidence": "Preview-woken Fly.io server handles returned 200 OK on both runtime/storage/cart_files/file/ and runtime/private/cart_kv/ (seed 200, win 200, conflict 409, read 200)."
+    },
+    "BUG-R4-FLY-05": {
+      "status": "STILL_FAILING",
+      "case": "C136",
+      "evidence": "idle_stop: 2m (idle_stop_seconds=120) did NOT stop Fly.io CPU server b75f88d4-3cdf-4280-ab60-37a97e3a35bf after 217.8s of zero HTTP traffic after Tick 2; status stayed running and spend rose from $0.000105 to $0.000269."
+    },
+    "BUG-R4-FLY-08": {
+      "status": "FIXED",
+      "case": "C132",
+      "evidence": "Project-wide projects_stop(environment='preview') without resource stopped 3/3 isolated preview Fly.io CPU servers cleanly (plus C134 v2 and C135 api_srv)."
+    }
+  },
+  "concurrency_benchmark_summary": {
+    "concurrency": 8,
+    "total_requests": 32,
+    "http_200_count": 32,
+    "exact_storage_match_count": 32,
+    "error_count": 0,
+    "error_rate_pct": 0.0,
+    "timeout_count": 0,
+    "distinct_trace_ids": 32,
+    "wall_ms": 3062.0,
+    "rps": 10.45,
+    "latency_ms": {
+      "min": 535.6,
+      "p50": 673.9,
+      "p95": 944.1,
+      "p99": 971.2,
+      "max": 971.2
+    },
+    "server_status_after_bench": "running",
+    "sample_errors": []
+  },
+  "cases": {
+    "C132": {
+      "server_info": {
+        "name": "flymyai-agents-mcp",
+        "version": "0.7.0-rc.125",
+        "title": "FlyMyAI - all AI models, tools & agents in one place"
+      },
+      "catalog_hash": "sha256:e8baefb805075f8f287b87511f76133867bc472339e0bce094560485e3447d9c",
+      "catalog_cpu_count": 18,
+      "catalog_cpu_available_count": 18,
+      "distinct_planned_count": 18,
+      "distinct_planned_sizes": [
+        "performance-1x-2048mb",
+        "performance-1x-4096mb",
+        "performance-1x-8192mb",
+        "performance-2x-16384mb",
+        "performance-2x-4096mb",
+        "performance-2x-8192mb",
+        "shared-cpu-1x-1024mb",
+        "shared-cpu-1x-2048mb",
+        "shared-cpu-1x-256mb",
+        "shared-cpu-1x-512mb",
+        "shared-cpu-2x-1024mb",
+        "shared-cpu-2x-2048mb",
+        "shared-cpu-2x-4096mb",
+        "shared-cpu-2x-512mb",
+        "shared-cpu-4x-1024mb",
+        "shared-cpu-4x-2048mb",
+        "shared-cpu-4x-4096mb",
+        "shared-cpu-4x-8192mb"
+      ],
+      "collisions": [],
+      "rate_mismatches": [],
+      "plan_matrix_18_rows": [
+        {
+          "catalog_size": "shared-cpu-1x-256mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 256,
+          "catalog_usd_per_hour": "0.003042000000",
+          "planned_size": "shared-cpu-1x-256mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 1,
+          "planned_memory_mb": 256,
+          "planned_usd_per_hour": "0.003042000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-1x-512mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 512,
+          "catalog_usd_per_hour": "0.005126000000",
+          "planned_size": "shared-cpu-1x-512mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 1,
+          "planned_memory_mb": 512,
+          "planned_usd_per_hour": "0.005126000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-1x-1024mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 1024,
+          "catalog_usd_per_hour": "0.009306000000",
+          "planned_size": "shared-cpu-1x-1024mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 1,
+          "planned_memory_mb": 1024,
+          "planned_usd_per_hour": "0.009306000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-1x-2048mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 2048,
+          "catalog_usd_per_hour": "0.017640000000",
+          "planned_size": "shared-cpu-1x-2048mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 1,
+          "planned_memory_mb": 2048,
+          "planned_usd_per_hour": "0.017640000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-2x-512mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 512,
+          "catalog_usd_per_hour": "0.006084000000",
+          "planned_size": "shared-cpu-2x-512mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 2,
+          "planned_memory_mb": 512,
+          "planned_usd_per_hour": "0.006084000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-2x-1024mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 1024,
+          "catalog_usd_per_hour": "0.010249000000",
+          "planned_size": "shared-cpu-2x-1024mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 2,
+          "planned_memory_mb": 1024,
+          "planned_usd_per_hour": "0.010249000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-2x-2048mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 2048,
+          "catalog_usd_per_hour": "0.018598000000",
+          "planned_size": "shared-cpu-2x-2048mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 2,
+          "planned_memory_mb": 2048,
+          "planned_usd_per_hour": "0.018598000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-2x-4096mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 4096,
+          "catalog_usd_per_hour": "0.035266000000",
+          "planned_size": "shared-cpu-2x-4096mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 2,
+          "planned_memory_mb": 4096,
+          "planned_usd_per_hour": "0.035266000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-4x-1024mb",
+          "catalog_cpus": 4,
+          "catalog_memory_mb": 1024,
+          "catalog_usd_per_hour": "0.012168000000",
+          "planned_size": "shared-cpu-4x-1024mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 4,
+          "planned_memory_mb": 1024,
+          "planned_usd_per_hour": "0.012168000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-4x-2048mb",
+          "catalog_cpus": 4,
+          "catalog_memory_mb": 2048,
+          "catalog_usd_per_hour": "0.020498000000",
+          "planned_size": "shared-cpu-4x-2048mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 4,
+          "planned_memory_mb": 2048,
+          "planned_usd_per_hour": "0.020498000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-4x-4096mb",
+          "catalog_cpus": 4,
+          "catalog_memory_mb": 4096,
+          "catalog_usd_per_hour": "0.037166000000",
+          "planned_size": "shared-cpu-4x-4096mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 4,
+          "planned_memory_mb": 4096,
+          "planned_usd_per_hour": "0.037166000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "shared-cpu-4x-8192mb",
+          "catalog_cpus": 4,
+          "catalog_memory_mb": 8192,
+          "catalog_usd_per_hour": "0.070499000000",
+          "planned_size": "shared-cpu-4x-8192mb",
+          "planned_cpu_kind": "shared",
+          "planned_cpus": 4,
+          "planned_memory_mb": 8192,
+          "planned_usd_per_hour": "0.070499000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "performance-1x-2048mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 2048,
+          "catalog_usd_per_hour": "0.045832000000",
+          "planned_size": "performance-1x-2048mb",
+          "planned_cpu_kind": "performance",
+          "planned_cpus": 1,
+          "planned_memory_mb": 2048,
+          "planned_usd_per_hour": "0.045832000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "performance-1x-4096mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 4096,
+          "catalog_usd_per_hour": "0.062500000000",
+          "planned_size": "performance-1x-4096mb",
+          "planned_cpu_kind": "performance",
+          "planned_cpus": 1,
+          "planned_memory_mb": 4096,
+          "planned_usd_per_hour": "0.062500000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "performance-1x-8192mb",
+          "catalog_cpus": 1,
+          "catalog_memory_mb": 8192,
+          "catalog_usd_per_hour": "0.095832000000",
+          "planned_size": "performance-1x-8192mb",
+          "planned_cpu_kind": "performance",
+          "planned_cpus": 1,
+          "planned_memory_mb": 8192,
+          "planned_usd_per_hour": "0.095832000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "performance-2x-4096mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 4096,
+          "catalog_usd_per_hour": "0.091667000000",
+          "planned_size": "performance-2x-4096mb",
+          "planned_cpu_kind": "performance",
+          "planned_cpus": 2,
+          "planned_memory_mb": 4096,
+          "planned_usd_per_hour": "0.091667000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "performance-2x-8192mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 8192,
+          "catalog_usd_per_hour": "0.124999000000",
+          "planned_size": "performance-2x-8192mb",
+          "planned_cpu_kind": "performance",
+          "planned_cpus": 2,
+          "planned_memory_mb": 8192,
+          "planned_usd_per_hour": "0.124999000000",
+          "exact_match": true
+        },
+        {
+          "catalog_size": "performance-2x-16384mb",
+          "catalog_cpus": 2,
+          "catalog_memory_mb": 16384,
+          "catalog_usd_per_hour": "0.191668000000",
+          "planned_size": "performance-2x-16384mb",
+          "planned_cpu_kind": "performance",
+          "planned_cpus": 2,
+          "planned_memory_mb": 16384,
+          "planned_usd_per_hour": "0.191668000000",
+          "exact_match": true
+        }
+      ],
+      "live_runtime_count": 3,
+      "live_runtime_receipts": [
+        {
+          "tier": "shared-cpu-1x-256mb",
+          "app": "denis8/vg-r4-rt-c132-0r-73667",
+          "server_id": "550f2c92-3376-42fc-a65e-9522eac17c2c",
+          "url": "https://fma-30b3-u228-550f2c923376.fly.dev",
+          "http_status": 200,
+          "http_latency_ms": 207.2,
+          "http_attempts": 1,
+          "http_body": "tier=shared-cpu-1x-256mb;build=r4-retest-73667-a",
+          "expected_marker": "tier=shared-cpu-1x-256mb;build=r4-retest-73667-a",
+          "marker_match": true,
+          "reported_cpu": {
+            "cpus": 1,
+            "size": "shared-cpu-1x-256mb",
+            "cpu_kind": "shared",
+            "memory_mb": 256
+          },
+          "cpu_size_match": true,
+          "usd_per_hour": "0.003042000000",
+          "rate_match": true,
+          "billed_seconds": "3.058359000000000000",
+          "spent_usd": "0.000002584313",
+          "project_wide_stop_err": false,
+          "project_wide_stop_resp": {
+            "schema": "flymy.project-lifecycle.v1",
+            "project": "app:denis8/vg-r4-rt-c132-0r-73667",
+            "url": "https://app.flymy.ai/projects/denis8/vg-r4-rt-c132-0r-73667",
+            "environment": "preview",
+            "release": "2b8734cb-9f65-4992-baeb-ee8bd34576ce",
+            "app": "denis8/vg-r4-rt-c132-0r-73667",
+            "number": 2,
+            "version_number": 1,
+            "status": "succeeded",
+            "state": "stopped",
+            "changes": [
+              {
+                "kind": "server",
+                "action": "stop",
+                "detail": "stops now and is deleted: billed up to this moment, the rest of its hold is refunded to the wallet",
+                "resource": "static_srv",
+                "usd_per_hour": "0.003042"
+              },
+              {
+                "kind": "budget",
+                "action": "pause",
+                "detail": "1 budgets and pools paused: every paid step is refused before it runs",
+                "resource": "budgets"
+              }
+            ],
+            "usd_per_hour": "0.000000",
+            "profile": "2026-09-27",
+            "modules": [
+              {
+                "module": "flymy/rented-server",
+                "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+                "version": "1.11.0",
+                "instance": "static_srv",
+                "constraint": "flymy/rented-server@^1"
+              }
+            ],
+            "agents": {},
+            "servers": {
+              "static_srv": {
+                "server": null,
+                "usd_per_hour": "0.003042",
+                "image": {
+                  "ref": "flymy/stack-static@1",
+                  "digest": "sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6"
+                }
+              }
+            },
+            "sites": {},
+            "storages": {},
+            "notes": [
+              "The project stops: it keeps its agents, pages, links, storage and budgets, runs nothing and spends nothing until a start (runtime.state: running)."
+            ],
+            "steps": [
+              {
+                "at": "2026-12-21T09:14:33.972100+00:00",
+                "step": "budgets: 1 paused"
+              },
+              {
+                "at": "2026-12-21T09:14:34.052524+00:00",
+                "step": "server static_srv: stopped 550f2c92-3376-42fc-a65e-9522eac17c2c; the rest of its hold ($0.003039) is refunded"
+              },
+              {
+                "at": "2026-12-21T09:14:34.128178+00:00",
+                "step": "done"
+              }
+            ],
+            "error": null,
+            "created_at": "2026-12-21T09:14:33.757021+00:00",
+            "finished_at": "2026-12-21T09:14:34.105334+00:00"
+          },
+          "project_wide_stop_worked": true,
+          "final_status": "stopped",
+          "prior_transient_attempt": {
+            "server_id": "56fd8b01-b502-4387-9e3f-2c210df11df6",
+            "error": {
+              "code": "fly_outcome_unknown",
+              "message": "ReadTimeout; the provider shows no server for it, so the create is not repeated"
+            }
+          }
+        },
+        {
+          "tier": "performance-1x-2048mb",
+          "app": "denis8/vg-r4-rt-c132-1-82287",
+          "server_id": "2f7517ed-0b39-433a-a5a0-8337f37fc006",
+          "url": "https://fma-30b3-u228-2f7517ed0b39.fly.dev",
+          "http_status": 200,
+          "http_latency_ms": 205.0,
+          "http_attempts": 1,
+          "http_body": "tier=performance-1x-2048mb;build=r4-retest-82287-b",
+          "expected_marker": "tier=performance-1x-2048mb;build=r4-retest-82287-b",
+          "marker_match": true,
+          "reported_cpu": {
+            "cpus": 1,
+            "size": "performance-1x-2048mb",
+            "cpu_kind": "performance",
+            "memory_mb": 2048
+          },
+          "cpu_size_match": true,
+          "usd_per_hour": "0.045832000000",
+          "rate_match": true,
+          "billed_seconds": "30.216875000000000000",
+          "spent_usd": "0.000384694393",
+          "project_wide_stop_err": false,
+          "project_wide_stop_resp": {
+            "schema": "flymy.project-lifecycle.v1",
+            "project": "app:denis8/vg-r4-rt-c132-1-82287",
+            "url": "https://app.flymy.ai/projects/denis8/vg-r4-rt-c132-1-82287",
+            "environment": "preview",
+            "release": "d5ff2736-f37f-40eb-9828-d0b34ab3d5de",
+            "app": "denis8/vg-r4-rt-c132-1-82287",
+            "number": 2,
+            "version_number": 1,
+            "status": "succeeded",
+            "state": "stopped",
+            "changes": [
+              {
+                "kind": "server",
+                "action": "stop",
+                "detail": "stops now and is deleted: billed up to this moment, the rest of its hold is refunded to the wallet",
+                "resource": "static_srv",
+                "usd_per_hour": "0.045832"
+              },
+              {
+                "kind": "budget",
+                "action": "pause",
+                "detail": "1 budgets and pools paused: every paid step is refused before it runs",
+                "resource": "budgets"
+              }
+            ],
+            "usd_per_hour": "0.000000",
+            "profile": "2026-09-27",
+            "modules": [
+              {
+                "module": "flymy/rented-server",
+                "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+                "version": "1.11.0",
+                "instance": "static_srv",
+                "constraint": "flymy/rented-server@^1"
+              }
+            ],
+            "agents": {},
+            "servers": {
+              "static_srv": {
+                "server": null,
+                "usd_per_hour": "0.045832",
+                "image": {
+                  "ref": "flymy/stack-static@1",
+                  "digest": "sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6"
+                }
+              }
+            },
+            "sites": {},
+            "storages": {},
+            "notes": [
+              "The project stops: it keeps its agents, pages, links, storage and budgets, runs nothing and spends nothing until a start (runtime.state: running)."
+            ],
+            "steps": [
+              {
+                "at": "2026-12-21T09:13:40.991419+00:00",
+                "step": "budgets: 1 paused"
+              },
+              {
+                "at": "2026-12-21T09:13:41.086976+00:00",
+                "step": "server static_srv: stopped 2f7517ed-0b39-433a-a5a0-8337f37fc006; the rest of its hold ($0.045447) is refunded"
+              },
+              {
+                "at": "2026-12-21T09:13:41.164400+00:00",
+                "step": "done"
+              }
+            ],
+            "error": null,
+            "created_at": "2026-12-21T09:13:40.748289+00:00",
+            "finished_at": "2026-12-21T09:13:41.142376+00:00"
+          },
+          "project_wide_stop_worked": true,
+          "final_status": "stopped"
+        },
+        {
+          "tier": "performance-1x-4096mb",
+          "app": "denis8/vg-r4-rt-c132-2-82287",
+          "server_id": "cf171e03-2a73-40cd-82b6-35d65358b7eb",
+          "url": "https://fma-30b3-u228-cf171e032a73.fly.dev",
+          "http_status": 200,
+          "http_latency_ms": 405.9,
+          "http_attempts": 1,
+          "http_body": "tier=performance-1x-4096mb;build=r4-retest-82287-c",
+          "expected_marker": "tier=performance-1x-4096mb;build=r4-retest-82287-c",
+          "marker_match": true,
+          "reported_cpu": {
+            "cpus": 1,
+            "size": "performance-1x-4096mb",
+            "cpu_kind": "performance",
+            "memory_mb": 4096
+          },
+          "cpu_size_match": true,
+          "usd_per_hour": "0.062500000000",
+          "rate_match": true,
+          "billed_seconds": "30.716235000000000000",
+          "spent_usd": "0.000533267969",
+          "project_wide_stop_err": false,
+          "project_wide_stop_resp": {
+            "schema": "flymy.project-lifecycle.v1",
+            "project": "app:denis8/vg-r4-rt-c132-2-82287",
+            "url": "https://app.flymy.ai/projects/denis8/vg-r4-rt-c132-2-82287",
+            "environment": "preview",
+            "release": "af9a5671-8919-4d87-a8ce-4f82615f6312",
+            "app": "denis8/vg-r4-rt-c132-2-82287",
+            "number": 2,
+            "version_number": 1,
+            "status": "succeeded",
+            "state": "stopped",
+            "changes": [
+              {
+                "kind": "server",
+                "action": "stop",
+                "detail": "stops now and is deleted: billed up to this moment, the rest of its hold is refunded to the wallet",
+                "resource": "static_srv",
+                "usd_per_hour": "0.062500"
+              },
+              {
+                "kind": "budget",
+                "action": "pause",
+                "detail": "1 budgets and pools paused: every paid step is refused before it runs",
+                "resource": "budgets"
+              }
+            ],
+            "usd_per_hour": "0.000000",
+            "profile": "2026-09-27",
+            "modules": [
+              {
+                "module": "flymy/rented-server",
+                "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+                "version": "1.11.0",
+                "instance": "static_srv",
+                "constraint": "flymy/rented-server@^1"
+              }
+            ],
+            "agents": {},
+            "servers": {
+              "static_srv": {
+                "server": null,
+                "usd_per_hour": "0.062500",
+                "image": {
+                  "ref": "flymy/stack-static@1",
+                  "digest": "sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6"
+                }
+              }
+            },
+            "sites": {},
+            "storages": {},
+            "notes": [
+              "The project stops: it keeps its agents, pages, links, storage and budgets, runs nothing and spends nothing until a start (runtime.state: running)."
+            ],
+            "steps": [
+              {
+                "at": "2026-12-21T09:13:43.495269+00:00",
+                "step": "budgets: 1 paused"
+              },
+              {
+                "at": "2026-12-21T09:13:43.588547+00:00",
+                "step": "server static_srv: stopped cf171e03-2a73-40cd-82b6-35d65358b7eb; the rest of its hold ($0.061967) is refunded"
+              },
+              {
+                "at": "2026-12-21T09:13:43.663245+00:00",
+                "step": "done"
+              }
+            ],
+            "error": null,
+            "created_at": "2026-12-21T09:13:43.251228+00:00",
+            "finished_at": "2026-12-21T09:13:43.640523+00:00"
+          },
+          "project_wide_stop_worked": true,
+          "final_status": "stopped"
+        }
+      ],
+      "bug_r4_fly_08_checks": [
+        {
+          "tier": "shared-cpu-1x-256mb",
+          "app": "denis8/vg-r4-rt-c132-0r-73667",
+          "server_id": "550f2c92-3376-42fc-a65e-9522eac17c2c",
+          "passed": true
+        },
+        {
+          "tier": "performance-1x-2048mb",
+          "app": "denis8/vg-r4-rt-c132-1-82287",
+          "server_id": "2f7517ed-0b39-433a-a5a0-8337f37fc006",
+          "passed": true
+        },
+        {
+          "tier": "performance-1x-4096mb",
+          "app": "denis8/vg-r4-rt-c132-2-82287",
+          "server_id": "cf171e03-2a73-40cd-82b6-35d65358b7eb",
+          "passed": true
+        }
+      ],
+      "bug_r4_fly_08_fixed": true,
+      "c132_pass": true,
+      "spend_usd": 0.000920547
+    },
+    "C134": {
+      "app": "denis8/vg-r4-rt-c134-49463",
+      "env": "preview",
+      "gen1": {
+        "err": false,
+        "resp": {
+          "schema": "flymy.app-secret.v1",
+          "app": "denis8/vg-r4-rt-c134-49463",
+          "name": "SIGNING_KEY",
+          "set": true,
+          "version": 1,
+          "generated": true,
+          "updated_at": "2026-12-21T09:26:44.693859+00:00",
+          "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-r4-rt-c134-49463&secret_name=SIGNING_KEY"
+        }
+      },
+      "gen2": {
+        "err": false,
+        "resp": {
+          "schema": "flymy.app-secret.v1",
+          "app": "denis8/vg-r4-rt-c134-49463",
+          "name": "SIGNING_KEY",
+          "set": true,
+          "version": 1,
+          "generated": true,
+          "updated_at": "2026-12-21T09:26:44.693859+00:00",
+          "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-r4-rt-c134-49463&secret_name=SIGNING_KEY"
+        }
+      },
+      "v1": {
+        "release_id": "6d938ea8-a980-4f2f-96fb-02fb893ec05d",
+        "version_number": 1,
+        "site_id": "01a297ec-c643-bdac-5d34-f4380f3c2200",
+        "site_version": 1,
+        "server_id": "e0b828d8-238f-467a-94d1-c3104886efd2",
+        "server_status": "running",
+        "wake_ok": true,
+        "plan_has_secret_value_field": false,
+        "plan_changes": [
+          {
+            "resource": "signer_srv",
+            "kind": "server",
+            "action": "park",
+            "detail": "Parked until an isolated preview start.",
+            "usd_per_hour": "0.003042",
+            "usd_at_most": "0.000000",
+            "image": {
+              "ref": "flymy/stack-node@1",
+              "digest": "sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402"
+            }
+          },
+          {
+            "resource": "web",
+            "kind": "site",
+            "action": "create",
+            "detail": "1 files; sign (server)"
+          }
+        ],
+        "sign_r4": {
+          "status": 200,
+          "latency_ms": 459.2,
+          "trace_id": "1cb73bf405b94757b5761a92d88f31b1",
+          "body": {
+            "output": {
+              "build": "c134-v1-49463",
+              "message": "r4",
+              "hmac": "850964e2c4fd259001c5f23d289bb894acfb86bcc2b0964b8017418054b9ca26",
+              "keyLen": 32
+            }
+          },
+          "attempts": 1
+        },
+        "sign_r5": {
+          "status": 200,
+          "latency_ms": 462.2,
+          "trace_id": "8a901c277ace49a58126e274a3e7c409",
+          "body": {
+            "output": {
+              "build": "c134-v1-49463",
+              "message": "r5",
+              "hmac": "d68ad8b178898c1846a146a1fe260172dd05ce9994bcadc2b992170d1630583f",
+              "keyLen": 32
+            }
+          },
+          "attempts": 1
+        },
+        "logs_err": false,
+        "logs_lines_count": 14,
+        "logs_snippet": "{'schema': 'flymy.compute-logs.v1', 'server_id': 'e0b828d8-238f-467a-94d1-c3104886efd2', 'status': 'running', 'availability': 'live', 'ready_code': None, 'health': None, 'health_observed_at': None, 'logs': {'lines': ['2026-12-21T09:26:54Z [info] Pulling container image docker-hub-mirror.fly.io/library/node@sha256:2c752226d477b4a886378baa95b9af252be59301b725fdb0b7e15208131505a8', '2026-12-21T09:26:56Z [info] Successfully prepared image docker-hub-mirror.fly.io/library/node@sha256:2c752226d477b4a886378baa95b9af252be59301b725fdb0b7e15208131505a8 (2.732414264s)', '2026-12-21T09:26:57Z [info] Confi"
+      },
+      "v2": {
+        "release_id": "09655e6d-3873-48b9-a9b2-103947c528cd",
+        "version_number": 2,
+        "site_id": "01a297ed-1614-ba44-71c6-20d0211e32c3",
+        "site_version": 1,
+        "server_id": "f0d8b301-d445-49ac-ab61-95b794012409",
+        "server_status": "running",
+        "wake_ok": true,
+        "plan_has_secret_value_field": false,
+        "plan_changes": [
+          {
+            "resource": "signer_srv",
+            "kind": "server",
+            "action": "park",
+            "detail": "Parked until an isolated preview start.",
+            "usd_per_hour": "0.003042",
+            "usd_at_most": "0.000000",
+            "image": {
+              "ref": "flymy/stack-node@1",
+              "digest": "sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402"
+            }
+          },
+          {
+            "resource": "web",
+            "kind": "site",
+            "action": "keep",
+            "detail": "1 files; sign (server)"
+          }
+        ],
+        "sign_r4": {
+          "status": 200,
+          "latency_ms": 569.2,
+          "trace_id": "b8d63d62852841f3b4be0e87a110eb95",
+          "body": {
+            "output": {
+              "build": "c134-v2-49463",
+              "message": "r4",
+              "hmac": "850964e2c4fd259001c5f23d289bb894acfb86bcc2b0964b8017418054b9ca26",
+              "keyLen": 32
+            }
+          },
+          "attempts": 1
+        },
+        "sign_r5": {
+          "status": 200,
+          "latency_ms": 513.8,
+          "trace_id": "d7b35cc13faa4a0880f2928518ddc985",
+          "body": {
+            "output": {
+              "build": "c134-v2-49463",
+              "message": "r5",
+              "hmac": "d68ad8b178898c1846a146a1fe260172dd05ce9994bcadc2b992170d1630583f",
+              "keyLen": 32
+            }
+          },
+          "attempts": 1
+        },
+        "logs_err": false,
+        "logs_lines_count": 14,
+        "logs_snippet": "{'schema': 'flymy.compute-logs.v1', 'server_id': 'f0d8b301-d445-49ac-ab61-95b794012409', 'status': 'running', 'availability': 'live', 'ready_code': None, 'health': None, 'health_observed_at': None, 'logs': {'lines': ['2026-12-21T09:27:14Z [info] Pulling container image docker-hub-mirror.fly.io/library/node@sha256:2c752226d477b4a886378baa95b9af252be59301b725fdb0b7e15208131505a8', '2026-12-21T09:27:16Z [info] Successfully prepared image docker-hub-mirror.fly.io/library/node@sha256:2c752226d477b4a886378baa95b9af252be59301b725fdb0b7e15208131505a8 (2.585820365s)', '2026-12-21T09:27:17Z [info] Confi"
+      },
+      "secrets_list": {
+        "err": false,
+        "resp": {
+          "schema": "flymy.app-secrets.v1",
+          "app": "denis8/vg-r4-rt-c134-49463",
+          "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-r4-rt-c134-49463",
+          "secrets": [
+            {
+              "name": "SIGNING_KEY",
+              "set": true,
+              "version": 1,
+              "generated": true,
+              "updated_at": "2026-12-21T09:26:44.693859+00:00",
+              "declared": true,
+              "used_by": [
+                "modules.signer_srv.with.env.SIGNING_KEY"
+              ],
+              "input_url": "https://app.flymy.ai/projects?secret_app=denis8%2Fvg-r4-rt-c134-49463&secret_name=SIGNING_KEY"
+            }
+          ]
+        }
+      },
+      "stop_resp": {
+        "err": false,
+        "resp": {
+          "schema": "flymy.project-lifecycle.v1",
+          "project": "app:denis8/vg-r4-rt-c134-49463",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-rt-c134-49463",
+          "environment": "preview",
+          "release": "a0d9bf7c-f55d-40f9-8a89-e4a7c8fef5aa",
+          "app": "denis8/vg-r4-rt-c134-49463",
+          "number": 3,
+          "version_number": 2,
+          "status": "succeeded",
+          "state": "stopped",
+          "changes": [
+            {
+              "kind": "server",
+              "action": "stop",
+              "detail": "stops now and is deleted: billed up to this moment, the rest of its hold is refunded to the wallet",
+              "resource": "signer_srv",
+              "usd_per_hour": "0.003042"
+            },
+            {
+              "kind": "site",
+              "action": "stop",
+              "detail": "offline: its calls are refused (project_stopped) and visitors see it is stopped by its owner; the page, its versions and its link are kept",
+              "resource": "web"
+            },
+            {
+              "kind": "budget",
+              "action": "pause",
+              "detail": "4 budgets and pools paused: every paid step is refused before it runs",
+              "resource": "budgets"
+            }
+          ],
+          "usd_per_hour": "0.000000",
+          "profile": "2026-09-27",
+          "modules": [
+            {
+              "module": "flymy/rented-server",
+              "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+              "version": "1.11.0",
+              "instance": "signer_srv",
+              "constraint": "flymy/rented-server@^1"
+            },
+            {
+              "module": "flymy/site-bridge",
+              "sha256": "ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9",
+              "version": "1.3.0",
+              "instance": "web",
+              "constraint": "flymy/site-bridge@^1"
+            }
+          ],
+          "agents": {},
+          "servers": {
+            "signer_srv": {
+              "server": null,
+              "usd_per_hour": "0.003042",
+              "image": {
+                "ref": "flymy/stack-node@1",
+                "digest": "sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402"
+              }
+            }
+          },
+          "sites": {
+            "web": {
+              "owner_only": true,
+              "waiting": [],
+              "parked_calls": [
+                "sign"
+              ]
+            }
+          },
+          "storages": {},
+          "notes": [
+            "The project stops: it keeps its agents, pages, links, storage and budgets, runs nothing and spends nothing until a start (runtime.state: running)."
+          ],
+          "steps": [
+            {
+              "at": "2026-12-21T09:27:28.132411+00:00",
+              "step": "budgets: 4 paused"
+            },
+            {
+              "at": "2026-12-21T09:27:28.186611+00:00",
+              "step": "site web: offline, its calls are refused"
+            },
+            {
+              "at": "2026-12-21T09:27:28.266429+00:00",
+              "step": "server signer_srv: stopped f0d8b301-d445-49ac-ab61-95b794012409; the rest of its hold ($0.003035) is refunded"
+            },
+            {
+              "at": "2026-12-21T09:27:28.349844+00:00",
+              "step": "done"
+            }
+          ],
+          "error": null,
+          "created_at": "2026-12-21T09:27:27.863028+00:00",
+          "finished_at": "2026-12-21T09:27:28.324524+00:00"
+        }
+      },
+      "server_billing": [
+        {
+          "id": "e0b828d8-238f-467a-94d1-c3104886efd2",
+          "status": "stopped",
+          "billed_seconds": "54.608117000000000000",
+          "spent_usd": "0.000046143859"
+        },
+        {
+          "id": "f0d8b301-d445-49ac-ab61-95b794012409",
+          "status": "stopped",
+          "billed_seconds": "8.696155000000000000",
+          "spent_usd": "0.000007348251"
+        }
+      ],
+      "spend_usd": 5.3492e-05,
+      "checks": {
+        "bug_r4_fly_02_fixed_preview_wake": true,
+        "idempotent_generate": true,
+        "distinct_builds": true,
+        "distinct_servers": true,
+        "same_hmac_r4": true,
+        "same_hmac_r5": true,
+        "diff_hmac_r4_vs_r5": true,
+        "key_len_32": true,
+        "single_secret_version": true,
+        "only_signer_bound": true,
+        "metadata_only_no_value_key": true,
+        "all_servers_stopped": true
+      },
+      "c134_pass": true
+    },
+    "C135": {
+      "app": "denis8/vg-r4-rt-c135-11766",
+      "env": "preview",
+      "release_id": "8e646ea1-8a7d-4c44-909f-003c51ba677d",
+      "version_number": 1,
+      "storages_in_status": {
+        "cart_files_res": {
+          "storage": "d5532153-1b6c-4ddb-8eeb-74d84898408f",
+          "type": "files",
+          "scope": "app",
+          "retention": "1d"
+        },
+        "cart_kv_mod.storage": {
+          "storage": "9d8bb21f-e5ab-4c2f-9c58-c296dcb142fa",
+          "type": "kv",
+          "scope": "app",
+          "retention": "1d"
+        }
+      },
+      "server_id": "6fe49372-3d04-458a-892d-48e25e232956",
+      "wake_ok": true,
+      "site_id": "01a297ef-04be-59c2-d708-0fca62eb99ec",
+      "site_version": 1,
+      "seed": {
+        "err": false,
+        "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d",
+        "resp": {
+          "schema": "flymy.app-storage-object.v1",
+          "app": "denis8/vg-r4-rt-c135-11766",
+          "storage": "cart_files_res",
+          "object": {
+            "path": "cart.json",
+            "key": "a2eeef9650da458e82f135e0d5e0bd16.json",
+            "storage": "cart_files_res",
+            "url": "https://storage.googleapis.com/open-inference-results/agent-files/228/app-storage/d55321531b6c4ddb8eeb74d84898408f/a2eeef9650da458e82f135e0d5e0bd16.json",
+            "content_type": "application/json",
+            "bytes": 7,
+            "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d",
+            "created_at": "2026-12-21T09:29:28.876874+00:00",
+            "expires_at": "2026-12-22T09:29:28.876874+00:00"
+          },
+          "replaced": null
+        }
+      },
+      "race_results": [
+        {
+          "val": 1,
+          "err": true,
+          "latency_ms": 690.2,
+          "resp": {
+            "outcome": "rejected",
+            "retryable": false,
+            "operation_key": "c135-race-v1-1797845369127-248730",
+            "detail": {
+              "code": "backend_rejected",
+              "status": 412,
+              "backend_code": "precondition_failed"
+            },
+            "message": "Nothing started: Backend POST /agents/apps/storage/file/ failed: 412 {\"code\":\"precondition_failed\",\"message\":\"cart.json is not the version you read: it is sha256 0b3a178d3458979eb4524c685a11f329077b77c0b98c630b02b928918d1b4f11\"}. Fix the arguments and use a new operation_key."
+          }
+        },
+        {
+          "val": 2,
+          "err": false,
+          "latency_ms": 650.2,
+          "resp": {
+            "schema": "flymy.app-storage-object.v1",
+            "app": "denis8/vg-r4-rt-c135-11766",
+            "storage": "cart_files_res",
+            "object": {
+              "path": "cart.json",
+              "key": "db468e13b09042e4bccf2237f830a0ca.json",
+              "storage": "cart_files_res",
+              "url": "https://storage.googleapis.com/open-inference-results/agent-files/228/app-storage/d55321531b6c4ddb8eeb74d84898408f/db468e13b09042e4bccf2237f830a0ca.json",
+              "content_type": "application/json",
+              "bytes": 8,
+              "sha256": "0b3a178d3458979eb4524c685a11f329077b77c0b98c630b02b928918d1b4f11",
+              "created_at": "2026-12-21T09:29:29.763208+00:00",
+              "expires_at": "2026-12-22T09:29:29.763208+00:00"
+            },
+            "replaced": {
+              "sha256": "ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d",
+              "bytes": 7
+            }
+          }
+        }
+      ],
+      "storage_read": {
+        "err": false,
+        "winner_json": {
+          "v": 2
+        },
+        "resp": {
+          "schema": "flymy.app-storage-file.v1",
+          "app": "denis8/vg-r4-rt-c135-11766",
+          "path": "cart.json",
+          "key": "db468e13b09042e4bccf2237f830a0ca.json",
+          "storage": "cart_files_res",
+          "url": "https://storage.googleapis.com/open-inference-results/agent-files/228/app-storage/d55321531b6c4ddb8eeb74d84898408f/db468e13b09042e4bccf2237f830a0ca.json",
+          "content_type": "application/json",
+          "bytes": 8,
+          "sha256": "0b3a178d3458979eb4524c685a11f329077b77c0b98c630b02b928918d1b4f11",
+          "created_at": "2026-12-21T09:29:29.763208+00:00",
+          "expires_at": "2026-12-22T09:29:29.763208+00:00",
+          "text": true,
+          "offset": 0,
+          "length": 8,
+          "next_offset": null,
+          "content": "{\"v\": 2}"
+        }
+      },
+      "site_bridge_cart": {
+        "status": 200,
+        "latency_ms": 1581.1,
+        "trace_id": "0624b8f535c0472dbeecc90f246ac4ea",
+        "body": {
+          "output": {
+            "api_url": "https://backend.flymy.ai",
+            "token_status": 200,
+            "path": "cart.json",
+            "req_idx": null,
+            "files_status": 200,
+            "files_json": {
+              "v": 2
+            },
+            "kv_cas": {
+              "seed": [
+                200,
+                "{\"key\":\"cart.json\",\"revision\":1,\"sha256\":\"ec4f95abcb4e2e3dbe856c3eb2f81995eacb3823d40aa2e78ed4c5e1798f664d\",\"size_bytes\":7}"
+              ],
+              "win": [
+                200,
+                "{\"key\":\"cart.json\",\"revision\":2,\"sha256\":\"afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91\",\"size_bytes\":7}"
+              ],
+              "conflict": [
+                409,
+                "{\"code\":\"precondition_failed\",\"message\":\"Private value changed; read it before writing\"}"
+              ],
+              "read": [
+                200,
+                "{\"object\":{\"key\":\"cart.json\",\"value\":{\"v\":1},\"revision\":2,\"sha256\":\"afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91\",\"updated_at\":\"2026-12-21T09:29:33.868908+00:00\"}}"
+              ]
+            }
+          }
+        },
+        "attempts": 1
+      },
+      "concurrency_benchmark": {
+        "concurrency": 8,
+        "total_requests": 32,
+        "http_200_count": 32,
+        "exact_storage_match_count": 32,
+        "error_count": 0,
+        "error_rate_pct": 0.0,
+        "timeout_count": 0,
+        "distinct_trace_ids": 32,
+        "wall_ms": 3062.0,
+        "rps": 10.45,
+        "latency_ms": {
+          "min": 535.6,
+          "p50": 673.9,
+          "p95": 944.1,
+          "p99": 971.2,
+          "max": 971.2
+        },
+        "server_status_after_bench": "running",
+        "sample_errors": []
+      },
+      "post_stop_status": "stopped",
+      "billed_seconds": "12.974511000000000000",
+      "spent_usd": "0.000010963462",
+      "spend_usd": 1.0963e-05,
+      "checks": {
+        "race_one_win": true,
+        "race_one_412_precondition_failed": true,
+        "bug_r4_fly_03_fixed_files_handle_200": true,
+        "files_reader_matches_winner": true,
+        "bug_r4_fly_03_fixed_kv_cas_preview": true,
+        "concurrency_bench_32_of_32_ok": true,
+        "server_stopped_cleanly": true
+      },
+      "c135_pass": true
+    },
+    "C136": {
+      "app": "denis8/vg-r4-rt-c136-00634",
+      "env": "preview",
+      "timeline": [
+        {
+          "since_tick2_s": 49.8,
+          "status": "running",
+          "stop_reason": null,
+          "stopped_at": null,
+          "spent_usd": "0.000104706920",
+          "billed_seconds": "123.913515000000000000",
+          "error": null
+        },
+        {
+          "since_tick2_s": 65.1,
+          "status": "running",
+          "stop_reason": null,
+          "stopped_at": null,
+          "spent_usd": "0.000104706920",
+          "billed_seconds": "123.913515000000000000",
+          "error": null
+        },
+        {
+          "since_tick2_s": 80.3,
+          "status": "running",
+          "stop_reason": null,
+          "stopped_at": null,
+          "spent_usd": "0.000104706920",
+          "billed_seconds": "123.913515000000000000",
+          "error": null
+        },
+        {
+          "since_tick2_s": 95.6,
+          "status": "running",
+          "stop_reason": null,
+          "stopped_at": null,
+          "spent_usd": "0.000104706920",
+          "billed_seconds": "123.913515000000000000",
+          "error": null
+        },
+        {
+          "since_tick2_s": 110.9,
+          "status": "running",
+          "stop_reason": null,
+          "stopped_at": null,
+          "spent_usd": "0.000104706920",
+          "billed_seconds": "123.913515000000000000",
+          "error": null
+        },
+        {
+          "since_tick2_s": 126.1,
+          "status": "running",
+          "stop_reason": null,
+          "stopped_at": null,
+          "spent_usd": "0.000104706920",
+          "billed_seconds": "123.913515000000000000",
+          "error": null
+        },
+        {
+          "since_tick2_s": 141.4,
+          "status": "running",
+          "stop_reason": null,
+          "stopped_at": null,
+          "spent_usd": "0.000104706920",
+          "billed_seconds": "123.913515000000000000",
+          "error": null
+        },
+        {
+          "since_tick2_s": 156.7,
+          "status": "running",
+          "stop_reason": null,
+          "stopped_at": null,
+          "spent_usd": "0.000104706920",
+          "billed_seconds": "123.913515000000000000",
+          "error": null
+        },
+        {
+          "since_tick2_s": 171.9,
+          "status": "running",
+          "stop_reason": null,
+          "stopped_at": null,
+          "spent_usd": "0.000104706920",
+          "billed_seconds": "123.913515000000000000",
+          "error": null
+        },
+        {
+          "since_tick2_s": 187.2,
+          "status": "running",
+          "stop_reason": null,
+          "stopped_at": null,
+          "spent_usd": "0.000104706920",
+          "billed_seconds": "123.913515000000000000",
+          "error": null
+        },
+        {
+          "since_tick2_s": 202.5,
+          "status": "running",
+          "stop_reason": null,
+          "stopped_at": null,
+          "spent_usd": "0.000104706920",
+          "billed_seconds": "123.913515000000000000",
+          "error": null
+        },
+        {
+          "since_tick2_s": 217.8,
+          "status": "running",
+          "stop_reason": null,
+          "stopped_at": null,
+          "spent_usd": "0.000104706920",
+          "billed_seconds": "123.913515000000000000",
+          "error": null
+        }
+      ],
+      "release_id": "394523b8-74ce-4a89-9d52-e0965b9f3aef",
+      "version_number": 1,
+      "plan_changes": [
+        {
+          "resource": "idle_node",
+          "kind": "server",
+          "action": "park",
+          "detail": "Parked until an isolated preview start.",
+          "usd_per_hour": "0.003042",
+          "usd_at_most": "0.000000",
+          "image": {
+            "ref": "flymy/stack-node@1",
+            "digest": "sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402"
+          }
+        },
+        {
+          "resource": "web",
+          "kind": "site",
+          "action": "create",
+          "detail": "1 files; tick (server)"
+        }
+      ],
+      "server_id": "b75f88d4-3cdf-4280-ab60-37a97e3a35bf",
+      "initial_compute_get": {
+        "id": "b75f88d4-3cdf-4280-ab60-37a97e3a35bf",
+        "status": "running",
+        "idle_stop_seconds": 120,
+        "expires_at": "2026-12-21T09:30:20.866920+00:00",
+        "usd_per_hour": "0.003042000000",
+        "url": "https://fma-30b3-u228-b75f88d43cdf.fly.dev",
+        "cpu": {
+          "cpus": 1,
+          "size": "shared-cpu-1x-256mb",
+          "cpu_kind": "shared",
+          "memory_mb": 256
+        }
+      },
+      "site_id": "01a297e8-b6bc-3799-ca03-abe8a8ebcac8",
+      "site_version": 1,
+      "tick1": {
+        "status": 200,
+        "latency_ms": 496.7,
+        "trace_id": "454fd2da247547adbb9724b823381927",
+        "body": {
+          "output": {
+            "seq": 1,
+            "ticks": 1,
+            "bootedAt": 1797844952802,
+            "now": 1797844955074
+          }
+        },
+        "attempts": 1
+      },
+      "tick2": {
+        "status": 200,
+        "latency_ms": 591.8,
+        "trace_id": "7e584bd86d9b4b3db54dfea6e5f3be51",
+        "body": {
+          "output": {
+            "seq": 2,
+            "ticks": 2,
+            "bootedAt": 1797844952802,
+            "now": 1797845050687
+          }
+        },
+        "attempts": 1
+      },
+      "tick2_offset_s": 95.6,
+      "at_t130s": {
+        "offset_from_tick1_s": 130.4,
+        "since_tick2_s": 34.8,
+        "status": "running",
+        "stop_reason": null,
+        "spent_usd": "0.000104706920",
+        "billed_seconds": "123.913515000000000000"
+      },
+      "idle_stopped_at_since_tick2_s": null,
+      "idle_stopped_receipt": null,
+      "final_status": "stopped",
+      "final_stop_reason": null,
+      "final_spent_usd": "0.000269400613",
+      "spend_usd": 0.000269401,
+      "checks": {
+        "tick1_200": true,
+        "tick2_200_same_boot": true,
+        "running_at_t130s": true,
+        "auto_stopped_on_idle": false,
+        "stopped_within_window_105_to_210s": false,
+        "stop_reason_is_idle": false,
+        "zero_further_billing_after_stop": false
+      },
+      "bug_r4_fly_05_fixed": false,
+      "c136_pass": false
+    }
+  }
+}

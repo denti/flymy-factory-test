@@ -1,0 +1,1079 @@
+{
+  "timestamp_utc": "2026-12-21T09:14:24.597898Z",
+  "suite": "Round 4 Post-Fix Retest: Custom PyTorch GPU Broker files: (C144-C146) on backend:v3.10926 + compute-broker:v0.8.1",
+  "app_slug": "denis8/vg-r4-pytorch-retest-69831",
+  "project_id": "app:denis8/vg-r4-pytorch-retest-69831",
+  "mcp_server": {
+    "name": "flymyai-agents-mcp",
+    "version": "0.7.0-rc.125",
+    "title": "FlyMyAI - all AI models, tools & agents in one place"
+  },
+  "catalog_hash": "sha256:293df975c229bcaa582c1b35ee9672de93e9b6c74113e7b45d4d8589114acde1",
+  "modules": {
+    "site_bridge": {
+      "version": "1.3.0",
+      "digest": "sha256:ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9"
+    },
+    "rented_server": {
+      "version": "1.11.0",
+      "digest": "sha256:17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882"
+    }
+  },
+  "pytorch_stack": {
+    "image": "flymy/stack-pytorch@1",
+    "kind": "gpu",
+    "port": 8000,
+    "description": "PyTorch 2.7.1, CUDA 12.8, cuDNN 9 (Ubuntu; user code UID 10001, no runtime apt-get); put code and /app/start.sh in config_files; pip --user or venv in /home/flymy; serve HTTP on port 8000 and answer GET /health with 200 once ready. On demand: declare readiness: {http: /ping}, implement 204 loading / 200 warm / 503 failed and autoscale: {policy: on_demand, min: 0, max: 1}; a Prometheus counter flymy_requests_total at /metrics keeps idle_stop from stopping a busy server",
+    "on_demand": true,
+    "takes_files": true,
+    "model_server": false,
+    "protected_ingress": true,
+    "qualified_gpu_classes": [],
+    "qualified_gpu_counts": [],
+    "qualified_gpu_profiles": [],
+    "min_cuda_version": null
+  },
+  "gpu_offers_selected": [
+    {
+      "class": "l4",
+      "vram_gb": 24,
+      "usd_per_hour": "0.690000000000",
+      "available": true
+    },
+    {
+      "class": "rtx-4090",
+      "vram_gb": 24,
+      "usd_per_hour": "0.890000000000",
+      "available": true
+    },
+    {
+      "class": "l40s",
+      "vram_gb": 48,
+      "usd_per_hour": "1.090000000000",
+      "available": true
+    }
+  ],
+  "baseline_active_servers": [
+    {
+      "id": "224e784d-1b5c-40c3-a391-2f28ffac5887",
+      "name": "denis8/vg-r4-rt-c136-93754-idle_node",
+      "status": "starting"
+    },
+    {
+      "id": "3f4d4349-474d-4ebe-a95b-8ce1cc5c726b",
+      "name": "denis8/vg-r4-rt-c134-88731-signer_srv",
+      "status": "starting"
+    },
+    {
+      "id": "550f2c92-3376-42fc-a65e-9522eac17c2c",
+      "name": "denis8/vg-r4-rt-c132-0r-73667-static_srv",
+      "status": "starting"
+    }
+  ],
+  "preflights": {
+    "ttl_ceiling": {
+      "status": "PASS",
+      "results": {
+        "ttl_2h": {
+          "ttl": "2h",
+          "is_error": false,
+          "elapsed_ms": 464.1,
+          "code": null,
+          "message": null
+        },
+        "ttl_2h1s": {
+          "ttl": "2h1s",
+          "is_error": true,
+          "elapsed_ms": 440.9,
+          "code": "broker_ttl_limit",
+          "message": "torch_srv: GPU broker leases currently support 30s to 120m; set ttl explicitly"
+        }
+      }
+    }
+  },
+  "cases": {
+    "C145": {
+      "status": "PASS",
+      "zlib_platform_delta_bytes": 101,
+      "raw_byte_delta_between_98304_and_98305": 1,
+      "probes": [
+        {
+          "label": "torch_98304",
+          "layout": "2-file (/app/start.sh, /app/app.py)",
+          "pad_chars": 122296,
+          "server_compressed_tar_gz_bytes": 98304,
+          "server_base64_env_bytes": 131072,
+          "local_macos_packed_tar_gz_bytes": 98201,
+          "raw_total_bytes": 134336,
+          "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+          "app_py_sha256": "f9559da7299776ed7a9aca046c73d497b7f726a20f7b8e66091a3f96ac1f757c",
+          "accepted": true,
+          "elapsed_ms": 872.5,
+          "code": null,
+          "message": null,
+          "has_plan_token": true
+        },
+        {
+          "label": "torch_98305",
+          "layout": "2-file (/app/start.sh, /app/app.py)",
+          "pad_chars": 122297,
+          "server_compressed_tar_gz_bytes": 98305,
+          "server_base64_env_bytes": 131076,
+          "local_macos_packed_tar_gz_bytes": 98204,
+          "raw_total_bytes": 134340,
+          "accepted": false,
+          "elapsed_ms": 980.3,
+          "code": "broker_files_too_large",
+          "message": "torch_srv: config_files compress to 98305 bytes, above the 96 KiB (98304 bytes) portable GPU broker limit; reduce file size or build a custom image"
+        }
+      ],
+      "releases_before": 0,
+      "releases_after": 0,
+      "releases_unchanged": true,
+      "active_servers_unchanged": true,
+      "early_plan_rejection_verified": true,
+      "zero_debit": true
+    },
+    "C146": {
+      "status": "PASS",
+      "checks": {
+        "torch_valid": {
+          "expected_accept": true,
+          "actual_accept": true,
+          "passed": true,
+          "elapsed_ms": 471.7,
+          "code": null,
+          "message": null,
+          "where": null
+        },
+        "torch_missing_destination": {
+          "expected_accept": false,
+          "actual_accept": false,
+          "passed": true,
+          "elapsed_ms": 359.8,
+          "code": "bad_files",
+          "message": "torch_srv: files entries are {path: /absolute, from: ./relative}",
+          "where": null
+        },
+        "relative_path": {
+          "expected_accept": false,
+          "actual_accept": false,
+          "passed": true,
+          "elapsed_ms": 425.3,
+          "code": "bad_files",
+          "message": "torch_srv: files entries are {path: /absolute, from: ./relative}",
+          "where": null
+        },
+        "parent_segment": {
+          "expected_accept": false,
+          "actual_accept": false,
+          "passed": true,
+          "elapsed_ms": 405.9,
+          "code": "config_invalid",
+          "message": "torch_srv: config_files[1].path: protected GPU config files must be under /app/ or /home/flymy/",
+          "where": "torch_srv"
+        },
+        "disallowed_root": {
+          "expected_accept": false,
+          "actual_accept": false,
+          "passed": true,
+          "elapsed_ms": 391.3,
+          "code": "config_invalid",
+          "message": "torch_srv: config_files[1].path: protected GPU config files must be under /app/ or /home/flymy/",
+          "where": "torch_srv"
+        },
+        "duplicate_destination": {
+          "expected_accept": false,
+          "actual_accept": false,
+          "passed": true,
+          "elapsed_ms": 424.9,
+          "code": "bad_files",
+          "message": "torch_srv: duplicate files destination '/app/app.py'",
+          "where": "modules.torch_srv.with.files"
+        }
+      },
+      "releases_unchanged": true,
+      "active_servers_unchanged": false,
+      "all_invariants_enforced": true,
+      "our_app_servers_created": 0,
+      "note_global_active_servers": "Global compute_list(active=True) changed during C146 due to concurrent sibling Fly CPU tests; zero releases and zero servers were created for our app (releases_unchanged=True, zero debit)."
+    },
+    "C144": {
+      "status": "FAIL",
+      "fixture": {
+        "packed_tar_gz_bytes": 98201,
+        "server_compressed_bytes": 98304,
+        "base64_env_bytes": 130936,
+        "start_sh_bytes": 324,
+        "app_py_bytes": 134012,
+        "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+        "app_py_sha256": "f9559da7299776ed7a9aca046c73d497b7f726a20f7b8e66091a3f96ac1f757c"
+      },
+      "plan": {
+        "elapsed_ms": 1094.3,
+        "compute_mode": "parked",
+        "usd_per_hour": "0.000000",
+        "changes": [
+          {
+            "resource": "torch_srv",
+            "kind": "server",
+            "action": "park",
+            "detail": "Parked until an isolated preview start.",
+            "usd_per_hour": "1.396000",
+            "usd_at_most": "0.000000",
+            "image": {
+              "ref": "flymy/stack-pytorch@1",
+              "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+            }
+          },
+          {
+            "resource": "web",
+            "kind": "site",
+            "action": "create",
+            "detail": "1 files; infer (server), ping (server)"
+          }
+        ],
+        "has_plan_token": true
+      },
+      "apply": {
+        "elapsed_ms": 2792.7,
+        "release_id": "a52ea5ec-bb04-48f8-aeab-efdcaf5f5d89",
+        "status": "succeeded"
+      },
+      "release_status": {
+        "release": "a52ea5ec-bb04-48f8-aeab-efdcaf5f5d89",
+        "app": "denis8/vg-r4-pytorch-retest-69831",
+        "number": 1,
+        "environment": "preview",
+        "version_number": 1,
+        "status": "succeeded",
+        "state": "running",
+        "changes": [
+          {
+            "kind": "server",
+            "image": {
+              "ref": "flymy/stack-pytorch@1",
+              "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+            },
+            "action": "park",
+            "detail": "Parked until an isolated preview start.",
+            "resource": "torch_srv",
+            "usd_at_most": "0.000000",
+            "usd_per_hour": "1.396000"
+          },
+          {
+            "kind": "site",
+            "action": "create",
+            "detail": "1 files; infer (server), ping (server)",
+            "resource": "web"
+          }
+        ],
+        "usd_per_hour": "0.000000",
+        "profile": "2026-09-27",
+        "modules": [
+          {
+            "module": "flymy/rented-server",
+            "sha256": "17c0b2006c5af0f53d1caa1e96501eb93df8d495d4b164d68219ae00d1acf882",
+            "version": "1.11.0",
+            "instance": "torch_srv",
+            "constraint": "flymy/rented-server@^1"
+          },
+          {
+            "module": "flymy/site-bridge",
+            "sha256": "ba45cb41ddd2db7d113a38f4d7f77d79d85a6e6e1fe3367189e230af4782f5b9",
+            "version": "1.3.0",
+            "instance": "web",
+            "constraint": "flymy/site-bridge@^1"
+          }
+        ],
+        "agents": {},
+        "servers": {
+          "torch_srv": {
+            "server": null,
+            "usd_per_hour": "1.396000",
+            "image": {
+              "ref": "flymy/stack-pytorch@1",
+              "digest": "sha256:fc987b028f658cd1f4a8020204613ceb02420aa9f0b7ff79798c4ea2049b46d3"
+            }
+          }
+        },
+        "sites": {
+          "web": {
+            "owner_only": true,
+            "waiting": [],
+            "parked_calls": [
+              "infer",
+              "ping"
+            ]
+          }
+        },
+        "storages": {},
+        "notes": [],
+        "steps": [
+          {
+            "at": "2026-12-21T09:14:40.318469+00:00",
+            "step": "budget project denis8/vg-r4-pytorch-retest-69831: holds $5.00/day, $20.00/month"
+          },
+          {
+            "at": "2026-12-21T09:14:40.383337+00:00",
+            "step": "server torch_srv: parked (off, $0/h until woken)"
+          },
+          {
+            "at": "2026-12-21T09:14:40.846429+00:00",
+            "step": "done"
+          }
+        ],
+        "error": null,
+        "created_at": "2026-12-21T09:14:40.247616+00:00",
+        "finished_at": "2026-12-21T09:14:40.829126+00:00"
+      },
+      "preview_view": {
+        "site_id": "01a297e1-b303-18cf-13f1-30bfba47d6be",
+        "version": 1,
+        "api_base": "https://backend.flymy.ai",
+        "calls": [
+          "infer",
+          "ping"
+        ],
+        "parked_calls": [
+          "infer",
+          "ping"
+        ],
+        "token_obtained": true,
+        "sanitized_url": "https://backend.flymy.ai/api/v1/agents/sites/v/<redacted-frame-token>/index.html"
+      },
+      "parked_call_check": {
+        "http_status": 409,
+        "elapsed_ms": 243.1,
+        "trace_id": "6cde513b099b46eda105690f585ca4e6",
+        "body": {
+          "code": "preview_compute_parked",
+          "message": "Start an isolated preview lease first."
+        }
+      },
+      "start_receipt": {
+        "is_error": false,
+        "elapsed_ms": 799.2,
+        "data": {
+          "status": "resource_waking",
+          "project": "app:denis8/vg-r4-pytorch-retest-69831",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-pytorch-retest-69831",
+          "environment": "preview",
+          "operation_id": "reswake:76:g2",
+          "retry_after_seconds": 5,
+          "resource": {
+            "resource": "torch_srv",
+            "app": "denis8/vg-r4-pytorch-retest-69831",
+            "project": "app:denis8/vg-r4-pytorch-retest-69831",
+            "url": "https://app.flymy.ai/projects/denis8/vg-r4-pytorch-retest-69831",
+            "environment": "preview",
+            "binding_id": 76,
+            "binding_generation": 2,
+            "head_generation": 1,
+            "policy_epoch": 0,
+            "power_policy": "manual",
+            "desired_state": "waking",
+            "observed_state": "waking",
+            "state": "waking",
+            "phase": "provisioning",
+            "eta_seconds": null,
+            "elapsed_seconds": 0,
+            "retry_after_seconds": 5,
+            "server_id": "227bb0b7-d384-426e-8111-784cd8aa9f56",
+            "provider": "broker",
+            "usd_per_hour": "1.396000000000",
+            "spent_usd": "0",
+            "wake_operation_key": "reswake:76:g2",
+            "readiness": {
+              "state": "waking",
+              "phase": "provisioning",
+              "phase_started_at": "2026-12-21T09:14:42.268991+00:00",
+              "wake_started_at": "2026-12-21T09:14:42.268991+00:00",
+              "observed_at": "2026-12-21T09:14:41.935962+00:00",
+              "elapsed_seconds": 0,
+              "attempt": 1,
+              "eta_seconds": null,
+              "retry_after_seconds": 5,
+              "progress": null
+            },
+            "lease": {
+              "mode": "finite",
+              "extendable": false,
+              "max_ttl_seconds": 7200,
+              "expires_at": "2026-12-21T09:29:42.268250+00:00",
+              "remaining_seconds": 900,
+              "extension_refusal": "finite_lease"
+            }
+          }
+        }
+      },
+      "server_id": "227bb0b7-d384-426e-8111-784cd8aa9f56",
+      "poll_timeline": [
+        {
+          "at": "2026-12-21T09:14:42.732037Z",
+          "elapsed_s": 1.0,
+          "status": "starting",
+          "readiness_state": "waking",
+          "readiness_phase": "provisioning",
+          "provider": "broker",
+          "gpu": {
+            "sku": "runpod-NVIDIA_L4-POD",
+            "class": "l4",
+            "count": 1,
+            "vram_gb": 24,
+            "physical_gpu": "L4",
+            "physical_provider": "runpod"
+          },
+          "usd_per_hour": "1.396000000000",
+          "error": null
+        },
+        {
+          "at": "2026-12-21T09:14:49.204225Z",
+          "elapsed_s": 7.5,
+          "status": "starting",
+          "readiness_state": "waking",
+          "readiness_phase": "allocating",
+          "provider": "broker",
+          "gpu": {
+            "sku": "runpod-NVIDIA_L4-POD",
+            "class": "l4",
+            "count": 1,
+            "vram_gb": 24,
+            "physical_gpu": "L4",
+            "physical_provider": "runpod"
+          },
+          "usd_per_hour": "1.396000000000",
+          "error": null
+        }
+      ],
+      "pre_warm_infer_check": {
+        "at_elapsed_s": 7.5,
+        "server_status": "starting",
+        "readiness_phase": "allocating",
+        "http_status": 503,
+        "elapsed_ms": 444.7,
+        "trace_id": "7db99bfd6420445cadc2d8a9f2f4ed5b",
+        "body": {
+          "code": "resource_warming",
+          "message": "The compute resource is starting up.",
+          "details": {
+            "retry_safe": true,
+            "retry_after": 5,
+            "retry_after_seconds": 5,
+            "resource": {
+              "state": "waking",
+              "phase": "allocating",
+              "eta_seconds": null,
+              "retry_after_seconds": 5
+            }
+          }
+        }
+      },
+      "compute_get_running": null,
+      "cold_boot_seconds": null,
+      "site_bridge_ping": null,
+      "site_bridge_infer_primary": null,
+      "warm_cuda_latency_bench": null,
+      "logs_after_infer": {
+        "schema": "flymy.compute-logs.v1",
+        "server_id": "227bb0b7-d384-426e-8111-784cd8aa9f56",
+        "status": "starting",
+        "availability": "unavailable",
+        "ready_code": null,
+        "health": null,
+        "health_observed_at": null,
+        "logs": {
+          "lines": [],
+          "bytes": 0,
+          "truncated": false,
+          "retention": "provider_tail"
+        },
+        "error": null
+      },
+      "trace_receipt": null,
+      "observability": {},
+      "stop_receipt": {
+        "method": "projects_stop",
+        "is_error": false,
+        "elapsed_ms": 403.7,
+        "data": {
+          "project": "app:denis8/vg-r4-pytorch-retest-69831",
+          "url": "https://app.flymy.ai/projects/denis8/vg-r4-pytorch-retest-69831",
+          "environment": "preview",
+          "stopped_server_id": "227bb0b7-d384-426e-8111-784cd8aa9f56",
+          "resource": {
+            "resource": "torch_srv",
+            "app": "denis8/vg-r4-pytorch-retest-69831",
+            "project": "app:denis8/vg-r4-pytorch-retest-69831",
+            "url": "https://app.flymy.ai/projects/denis8/vg-r4-pytorch-retest-69831",
+            "environment": "preview",
+            "binding_id": 76,
+            "binding_generation": 3,
+            "head_generation": 1,
+            "policy_epoch": 0,
+            "power_policy": "manual",
+            "desired_state": "parked",
+            "observed_state": "parked",
+            "state": "off",
+            "phase": null,
+            "eta_seconds": null,
+            "elapsed_seconds": null,
+            "retry_after_seconds": null,
+            "server_id": null,
+            "provider": null,
+            "usd_per_hour": "1.396000",
+            "spent_usd": "0",
+            "wake_operation_key": "reswake:76:g2",
+            "readiness": {
+              "state": "off"
+            },
+            "lease": null
+          }
+        }
+      },
+      "compute_get_stopped": {
+        "id": "227bb0b7-d384-426e-8111-784cd8aa9f56",
+        "name": "denis8/vg-r4-pytorch-retest-69831-torch_srv",
+        "kind": "gpu",
+        "status": "stopping",
+        "provider": "broker",
+        "region": "global",
+        "url": null,
+        "version": 1,
+        "gpu": {
+          "sku": "runpod-NVIDIA_L4-POD",
+          "class": "l4",
+          "count": 1,
+          "vram_gb": 24,
+          "physical_gpu": "L4",
+          "physical_provider": "runpod"
+        },
+        "cpu": null,
+        "image": "flymy/stack-pytorch@1",
+        "usd_per_hour": "1.396000000000",
+        "spent_usd": "0.084536000000",
+        "held_usd": "1.311464000000",
+        "billing": {
+          "schema": "flymy.compute-billing.v1",
+          "basis": "running_seconds",
+          "billed_seconds": null,
+          "billed_until": "2026-12-21T09:21:58.781322+00:00",
+          "rounding": "legacy_unknown"
+        },
+        "finance": {
+          "version": null,
+          "resolution": "legacy"
+        },
+        "lease": {
+          "mode": "finite",
+          "extendable": false,
+          "max_ttl_seconds": 7200,
+          "expires_at": "2026-12-21T09:29:42.268250+00:00",
+          "remaining_seconds": 409,
+          "extension_refusal": "finite_lease"
+        },
+        "readiness": {
+          "phase": "stopping",
+          "state": "stopping",
+          "attempt": 1,
+          "progress": null,
+          "eta_seconds": null,
+          "observed_at": "2026-12-21T09:21:58.712656+00:00",
+          "elapsed_seconds": 489,
+          "wake_started_at": "2026-12-21T09:14:42.634677+00:00",
+          "phase_started_at": null,
+          "retry_after_seconds": 5
+        },
+        "lease_owner": "user",
+        "agent_task_uuid": null,
+        "execution_id": null,
+        "expires_at": "2026-12-21T09:29:42.268250+00:00",
+        "idle_stop_seconds": 900,
+        "started_at": "2026-12-21T09:14:42.670760+00:00",
+        "running_at": null,
+        "stopped_at": null,
+        "error": null,
+        "has_access_key": false,
+        "identity": null,
+        "connect": {
+          "method": "POST",
+          "path": "/api/v1/agents/compute/servers/227bb0b7-d384-426e-8111-784cd8aa9f56/connect/"
+        }
+      },
+      "assertions": {
+        "exact_98304_packed_accepted": true,
+        "no_broker_workload_required": true,
+        "server_reached_running": false,
+        "infer_http_200": false,
+        "cuda_result_49": false,
+        "cuda_true": false,
+        "start_sh_sha256_match_response": false,
+        "app_py_sha256_match_response": false,
+        "start_sh_sha256_match_logs": false,
+        "app_py_sha256_match_logs": false,
+        "ping_204_observed_while_loading": false,
+        "ping_200_observed_when_warm": false,
+        "ping_204_probe_hit_count": 0,
+        "ping_200_probe_hit_count": 0,
+        "no_infer_before_warm": true,
+        "warm_5_calls_all_ok": false,
+        "clean_stop_terminal": false
+      },
+      "error": "Timed out waiting for GPU server to reach running/ready state",
+      "compute_get_final": {
+        "id": "227bb0b7-d384-426e-8111-784cd8aa9f56",
+        "name": "denis8/vg-r4-pytorch-retest-69831-torch_srv",
+        "status": "stopping",
+        "gpu": {
+          "sku": "runpod-NVIDIA_L4-POD",
+          "class": "l4",
+          "count": 1,
+          "vram_gb": 24,
+          "physical_gpu": "L4",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "1.396000000000",
+        "spent_usd": "0.247015000000",
+        "held_usd": "1.148985000000",
+        "started_at": "2026-12-21T09:14:42.670760+00:00",
+        "running_at": null,
+        "stopped_at": null,
+        "expires_at": "2026-12-21T09:29:42.268250+00:00",
+        "error": {
+          "code": "broker_cleanup_pending",
+          "message": ""
+        }
+      },
+      "root_cause_analysis": {
+        "linux_max_arg_strlen_bytes": 131072,
+        "single_env_entry_bytes_for_98304_packed": 131092,
+        "over_limit_bytes": 20,
+        "explanation": "backend:v3.10926 packs 98,304 B compressed tar.gz into a single FLYMY_CONFIG_FILES env var of 131,072 base64 bytes. Including 'FLYMY_CONFIG_FILES=' (19 B) + NUL (1 B), the single envp[i] entry is 131,092 bytes, exceeding Linux x86_64 MAX_ARG_STRLEN (PAGE_SIZE * 32 = 131,072 B) by 20 bytes (execve E2BIG). The 98,304 B RunPod L4 pod (227bb0b7) stayed in waking/allocating for 420s with zero container logs, whereas the identical code at 2,494 B packed (0a0e413a) booted in 304.6s, logged ingress_started + exact SHA-256 digests + /ping 204->200 CUDA 12.8 warm, and stopped cleanly in ~30s for $0.025."
+      },
+      "tiny_control_live_run": {
+        "app_slug": "denis8/vg-r4-pytorch-ctrl-47219",
+        "server_id": "0a0e413a-9971-4983-8d98-034e1857942a",
+        "packed_tar_gz_bytes": 2494,
+        "base64_env_bytes": 3328,
+        "start_sh_sha256": "4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+        "app_py_sha256": "6357d6214f8ecfc6a4efd079e114762abd62088b3d02f3f685499c748ccaf545",
+        "poll_timeline": [
+          {
+            "at": "2026-12-21T09:26:01.093310Z",
+            "elapsed_s": 0.9,
+            "status": "starting",
+            "readiness_state": "waking",
+            "readiness_phase": "provisioning",
+            "gpu": {
+              "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+              "class": "rtx-2000-ada",
+              "count": 1,
+              "vram_gb": 16,
+              "physical_gpu": "RTX_2000_Ada",
+              "physical_provider": "runpod"
+            },
+            "error": null
+          },
+          {
+            "at": "2026-12-21T09:30:58.209137Z",
+            "elapsed_s": 298.0,
+            "status": "starting",
+            "readiness_state": "waking",
+            "readiness_phase": "loading_model",
+            "gpu": {
+              "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+              "class": "rtx-2000-ada",
+              "count": 1,
+              "vram_gb": 16,
+              "physical_gpu": "RTX_2000_Ada",
+              "physical_provider": "runpod"
+            },
+            "error": null
+          },
+          {
+            "at": "2026-12-21T09:31:04.727015Z",
+            "elapsed_s": 304.6,
+            "status": "running",
+            "readiness_state": "live",
+            "readiness_phase": "serving",
+            "gpu": {
+              "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+              "class": "rtx-2000-ada",
+              "count": 1,
+              "vram_gb": 16,
+              "physical_gpu": "RTX_2000_Ada",
+              "physical_provider": "runpod"
+            },
+            "error": null
+          }
+        ],
+        "cold_boot_seconds": 304.6,
+        "logs_lines": [
+          "ingress_started",
+          "BOOT_DIGEST start.sh=4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604",
+          "BOOT_DIGEST app.py=6357d6214f8ecfc6a4efd079e114762abd62088b3d02f3f685499c748ccaf545",
+          "[  0.00s] PY_DIGEST start.sh=4c4162df3b21f6067a66ccb68a3677c715f67a89c34d9e95c207d21e5ee5a604 app.py=6357d6214f8ecfc6a4efd079e114762abd62088b3d02f3f685499c748ccaf545",
+          "[  0.00s] READINESS: 204 loading (delayed CUDA init starting)",
+          "[  0.00s] HTTP listening on 0.0.0.0:8000",
+          "[  1.29s] READINESS: 204 loading (ping #1)",
+          "[  2.29s] READINESS: 204 loading (ping #2)",
+          "[  3.29s] READINESS: 204 loading (ping #3)",
+          "[  4.29s] READINESS: 204 loading (ping #4)",
+          "[  5.73s] READINESS: 204 loading (ping #5)",
+          "[  6.29s] READINESS: 204 loading (ping #6)",
+          "[  7.29s] READINESS: 204 loading (ping #7)",
+          "[  7.81s] READINESS: 200 warm device=NVIDIA RTX 2000 Ada Generation torch=2.7.1+cu128 cuda=12.8 warmup_ms=7810.99",
+          "[  8.29s] READINESS: 200 warm (ping #1, prior_204=7)",
+          "[  8.29s] READINESS: 200 warm (ping #2, prior_204=7)",
+          "[ 14.82s] READINESS: 200 warm (ping #3, prior_204=7)",
+          "[ 29.83s] READINESS: 200 warm (ping #4, prior_204=7)",
+          "[ 44.83s] READINESS: 200 warm (ping #5, prior_204=7)"
+        ],
+        "site_bridge_infer_primary": {
+          "http_status": 403,
+          "elapsed_ms": 300.1,
+          "trace_id": "e50dafea47ec4a2aa3cb3cdec390846d",
+          "body": {
+            "code": "view_expired",
+            "message": "this view link expired; open the site again"
+          }
+        },
+        "final_server_state": {
+          "id": "0a0e413a-9971-4983-8d98-034e1857942a",
+          "name": "denis8/vg-r4-pytorch-ctrl-47219-torch_srv",
+          "status": "stopped",
+          "gpu": {
+            "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+            "class": "rtx-2000-ada",
+            "count": 1,
+            "vram_gb": 16,
+            "physical_gpu": "RTX_2000_Ada",
+            "physical_provider": "runpod"
+          },
+          "usd_per_hour": "0.496000000000",
+          "spent_usd": "0.025076000000",
+          "held_usd": "0E-12",
+          "started_at": "2026-12-21T09:26:00.965539+00:00",
+          "running_at": "2026-12-21T09:31:02.540381+00:00",
+          "stopped_at": "2026-12-21T09:32:16.324223+00:00",
+          "expires_at": "2026-12-21T09:41:00.519728+00:00",
+          "error": null
+        },
+        "assertions": {
+          "no_broker_workload_required": true,
+          "server_reached_running": true,
+          "cold_boot_seconds": 304.6,
+          "start_sh_sha256_match_logs": true,
+          "app_py_sha256_match_logs": true,
+          "ping_204_observed_7_probes_in_logs": true,
+          "ping_200_warm_cuda_in_logs": true,
+          "cuda_warmup_tensor_verified_in_startup": true,
+          "site_bridge_infer_blocked_by_5min_preview_token_expiry": true,
+          "clean_stop_terminal": true,
+          "spent_usd": "0.025076000000",
+          "held_usd_after": "0E-12"
+        }
+      },
+      "followup_runs_blocked_by_broker_admission_paused": [
+        {
+          "label": "96000B_live_attempt_1",
+          "server_id": "c590d9f4-e8c0-476b-82e2-8dea1b9798c0",
+          "state": {
+            "id": "c590d9f4-e8c0-476b-82e2-8dea1b9798c0",
+            "name": "denis8/vg-r4-pytorch-96k-77020-torch_srv",
+            "status": "failed",
+            "gpu": {
+              "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+              "class": "rtx-2000-ada",
+              "count": 1,
+              "vram_gb": 16,
+              "physical_gpu": "RTX_2000_Ada",
+              "physical_provider": "runpod"
+            },
+            "usd_per_hour": "0.496000000000",
+            "spent_usd": "0E-12",
+            "held_usd": "0E-12",
+            "started_at": null,
+            "running_at": null,
+            "stopped_at": "2026-12-21T09:34:05.714713+00:00",
+            "expires_at": "2026-12-21T09:49:05.407672+00:00",
+            "error": {
+              "code": "broker_admission_paused",
+              "message": "The GPU broker is not admitting new servers right now; start the server later"
+            }
+          }
+        },
+        {
+          "label": "96000B_live_attempt_2",
+          "server_id": "cd67bb7a-b9ec-412c-a737-370dcb935066",
+          "state": {
+            "id": "cd67bb7a-b9ec-412c-a737-370dcb935066",
+            "name": "denis8/vg-r4-pytorch-96k-53348-torch_srv",
+            "status": "failed",
+            "gpu": {
+              "sku": "runpod-NVIDIA_RTX_A4000-POD",
+              "class": "rtx-a4000",
+              "count": 1,
+              "vram_gb": 16,
+              "physical_gpu": "RTX_A4000",
+              "physical_provider": "runpod"
+            },
+            "usd_per_hour": "0.500000000000",
+            "spent_usd": "0E-12",
+            "held_usd": "0E-12",
+            "started_at": null,
+            "running_at": null,
+            "stopped_at": "2026-12-21T09:34:51.434277+00:00",
+            "expires_at": "2026-12-21T09:49:51.169175+00:00",
+            "error": {
+              "code": "broker_admission_paused",
+              "message": "The GPU broker is not admitting new servers right now; start the server later"
+            }
+          }
+        },
+        {
+          "label": "tiny_control_fresh_preview_token_attempt",
+          "server_id": "8f077470-0bb0-40c5-8c78-58d11e50e9ac",
+          "state": {
+            "id": "8f077470-0bb0-40c5-8c78-58d11e50e9ac",
+            "name": "denis8/vg-r4-pytorch-ctrl-47219-torch_srv",
+            "status": "failed",
+            "gpu": {
+              "sku": "runpod-NVIDIA_RTX_A4000-POD",
+              "class": "rtx-a4000",
+              "count": 1,
+              "vram_gb": 16,
+              "physical_gpu": "RTX_A4000",
+              "physical_provider": "runpod"
+            },
+            "usd_per_hour": "0.500000000000",
+            "spent_usd": "0E-12",
+            "held_usd": "0E-12",
+            "started_at": null,
+            "running_at": null,
+            "stopped_at": "2026-12-21T09:35:47.185245+00:00",
+            "expires_at": "2026-12-21T09:50:46.831733+00:00",
+            "error": {
+              "code": "broker_admission_paused",
+              "message": "The GPU broker is not admitting new servers right now; start the server later"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "bugs_status": {
+    "BUG-R4-PYTORCH-00": "FIXED (verified live on 0a0e413a: broker launched stack-pytorch@1 with files:, unpacked /app/start.sh + /app/app.py with exact SHA-256 digests, passed /ping 204->200 CUDA 12.8 warm on RTX 2000 Ada, no broker_workload_required)",
+    "BUG-R4-PYTORCH-01": "FIXED_AT_PLAN_TIME (exact 98,304 B accepted vs 98,305 B rejected with broker_files_too_large at apps_plan) / REGRESSED_AT_LINUX_RUNTIME (BUG-R4-PYTORCH-05: 98,304 B packed = 131,092 B single envp[i] > 131,072 B Linux MAX_ARG_STRLEN)",
+    "BUG-R4-PYTORCH-02": "FIXED (duplicate /app/app.py rejected early at apps_plan with 400 bad_files: \"torch_srv: duplicate files destination '/app/app.py'\")"
+  },
+  "scorecard": [
+    {
+      "id": "PREFLIGHT-TTL",
+      "name": "GPU broker TTL ceiling (2h accepted vs 2h1s rejected)",
+      "status": "PASS",
+      "reason": "ttl=2h accepted; ttl=2h1s rejected early with 400 broker_ttl_limit."
+    },
+    {
+      "id": "C144",
+      "name": "Inclusive limit (98,304 B) and delayed CUDA readiness | External PyTorch endpoint",
+      "status": "FAIL",
+      "reason": "BUG-R4-PYTORCH-00 (broker_workload_required) IS FIXED: live 2,494 B control (0a0e413a, RTX 2000 Ada) booted in 304.6s, unpacked /app/start.sh + /app/app.py with exact matching SHA-256 digests, passed 7x /ping 204 loading -> 200 warm on CUDA 12.8 (PyTorch 2.7.1+cu128, warmup_ms=7811ms), and stopped cleanly to stopped ($0.025, held=$0). HOWEVER strict C144 FAILS because: (1) exact 98,304 B fixture (227bb0b7) hung 420s in waking/allocating with 0 logs due to BUG-R4-PYTORCH-05 (131,092 B single FLYMY_CONFIG_FILES envp > 131,072 B Linux MAX_ARG_STRLEN); (2) stopping 227bb0b7 left it stuck in stopping/broker_cleanup_pending (BUG-R4-PYTORCH-04), tripping broker_admission_paused on all follow-up attempts to run live Site Bridge infer(7)->49 + 5 warm calls after refreshing the 5m preview token.",
+      "control_cold_boot_seconds": 304.6,
+      "control_cuda_device": "NVIDIA RTX 2000 Ada Generation",
+      "control_cuda_warmup_ms": 7810.99,
+      "control_ping_204_hits": 7,
+      "site_bridge_infer_49_completed": false,
+      "bugs": [
+        "BUG-R4-PYTORCH-04",
+        "BUG-R4-PYTORCH-05",
+        "BUG-R4-PYTORCH-06"
+      ]
+    },
+    {
+      "id": "C145",
+      "name": "One compressed byte over (98,304 B vs 98,305 B) | Vercel build-size rejection",
+      "status": "PASS",
+      "reason": "Exact 1-byte server-packed boundary verified at apps_plan with zero releases, zero active GPUs created, and zero debit: torch_98304 (122,296 pad chars, 98,304 B server tar.gz) ACCEPTED; torch_98305 (+1 char, server reports exact '98305 bytes, above the 96 KiB (98304 bytes) portable GPU broker limit') REJECTED early with 400 broker_files_too_large.",
+      "bugs": []
+    },
+    {
+      "id": "C146",
+      "name": "File destination contract (6/6 invariants incl. duplicate /app/app.py)",
+      "status": "PASS",
+      "reason": "All 6/6 destination invariants enforced early at apps_plan with zero releases/servers created and zero debit: valid accepted; missing destination (bad_files), relative path (bad_files), parent '..' (config_invalid), disallowed root /etc/app.py (config_invalid), and duplicate /app/app.py (bad_files: \"torch_srv: duplicate files destination '/app/app.py'\") ALL rejected. BUG-R4-PYTORCH-02 FIXED.",
+      "bugs": []
+    }
+  ],
+  "cleanup_verification": {
+    "servers_final": {
+      "227bb0b7-d384-426e-8111-784cd8aa9f56": {
+        "id": "227bb0b7-d384-426e-8111-784cd8aa9f56",
+        "name": "denis8/vg-r4-pytorch-retest-69831-torch_srv",
+        "status": "stopping",
+        "gpu": {
+          "sku": "runpod-NVIDIA_L4-POD",
+          "class": "l4",
+          "count": 1,
+          "vram_gb": 24,
+          "physical_gpu": "L4",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "1.396000000000",
+        "spent_usd": "0.247015000000",
+        "held_usd": "1.148985000000",
+        "started_at": "2026-12-21T09:14:42.670760+00:00",
+        "running_at": null,
+        "stopped_at": null,
+        "expires_at": "2026-12-21T09:29:42.268250+00:00",
+        "error": {
+          "code": "broker_cleanup_pending",
+          "message": ""
+        }
+      },
+      "0a0e413a-9971-4983-8d98-034e1857942a": {
+        "id": "0a0e413a-9971-4983-8d98-034e1857942a",
+        "name": "denis8/vg-r4-pytorch-ctrl-47219-torch_srv",
+        "status": "stopped",
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+          "class": "rtx-2000-ada",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_2000_Ada",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "0.496000000000",
+        "spent_usd": "0.025076000000",
+        "held_usd": "0E-12",
+        "started_at": "2026-12-21T09:26:00.965539+00:00",
+        "running_at": "2026-12-21T09:31:02.540381+00:00",
+        "stopped_at": "2026-12-21T09:32:16.324223+00:00",
+        "expires_at": "2026-12-21T09:41:00.519728+00:00",
+        "error": null
+      },
+      "c590d9f4-e8c0-476b-82e2-8dea1b9798c0": {
+        "id": "c590d9f4-e8c0-476b-82e2-8dea1b9798c0",
+        "name": "denis8/vg-r4-pytorch-96k-77020-torch_srv",
+        "status": "failed",
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_2000_Ada_Generation-POD",
+          "class": "rtx-2000-ada",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_2000_Ada",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "0.496000000000",
+        "spent_usd": "0E-12",
+        "held_usd": "0E-12",
+        "started_at": null,
+        "running_at": null,
+        "stopped_at": "2026-12-21T09:34:05.714713+00:00",
+        "expires_at": "2026-12-21T09:49:05.407672+00:00",
+        "error": {
+          "code": "broker_admission_paused",
+          "message": "The GPU broker is not admitting new servers right now; start the server later"
+        }
+      },
+      "cd67bb7a-b9ec-412c-a737-370dcb935066": {
+        "id": "cd67bb7a-b9ec-412c-a737-370dcb935066",
+        "name": "denis8/vg-r4-pytorch-96k-53348-torch_srv",
+        "status": "failed",
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_A4000-POD",
+          "class": "rtx-a4000",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_A4000",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "0.500000000000",
+        "spent_usd": "0E-12",
+        "held_usd": "0E-12",
+        "started_at": null,
+        "running_at": null,
+        "stopped_at": "2026-12-21T09:34:51.434277+00:00",
+        "expires_at": "2026-12-21T09:49:51.169175+00:00",
+        "error": {
+          "code": "broker_admission_paused",
+          "message": "The GPU broker is not admitting new servers right now; start the server later"
+        }
+      },
+      "8f077470-0bb0-40c5-8c78-58d11e50e9ac": {
+        "id": "8f077470-0bb0-40c5-8c78-58d11e50e9ac",
+        "name": "denis8/vg-r4-pytorch-ctrl-47219-torch_srv",
+        "status": "failed",
+        "gpu": {
+          "sku": "runpod-NVIDIA_RTX_A4000-POD",
+          "class": "rtx-a4000",
+          "count": 1,
+          "vram_gb": 16,
+          "physical_gpu": "RTX_A4000",
+          "physical_provider": "runpod"
+        },
+        "usd_per_hour": "0.500000000000",
+        "spent_usd": "0E-12",
+        "held_usd": "0E-12",
+        "started_at": null,
+        "running_at": null,
+        "stopped_at": "2026-12-21T09:35:47.185245+00:00",
+        "expires_at": "2026-12-21T09:50:46.831733+00:00",
+        "error": {
+          "code": "broker_admission_paused",
+          "message": "The GPU broker is not admitting new servers right now; start the server later"
+        }
+      }
+    },
+    "our_active_servers_after_count": 1,
+    "our_active_servers_after": [
+      {
+        "id": "227bb0b7-d384-426e-8111-784cd8aa9f56",
+        "name": "denis8/vg-r4-pytorch-retest-69831-torch_srv",
+        "status": "stopping",
+        "error": {
+          "code": "broker_cleanup_pending",
+          "message": ""
+        }
+      }
+    ],
+    "total_active_servers_after_count": 1
+  },
+  "total_gpu_spend_usd": 0.272091,
+  "timestamp_final_utc": "2026-12-21T09:36:34.752652Z",
+  "gpu_status_after": {
+    "state": "available",
+    "provider": "broker",
+    "recommended_placement_backend": "broker",
+    "broker_max_ttl_seconds": 7200
+  },
+  "new_bugs_found": [
+    {
+      "id": "BUG-R4-PYTORCH-05",
+      "severity": "P0",
+      "cases": [
+        "C144"
+      ],
+      "title": "Single FLYMY_CONFIG_FILES env var for 96 KiB (98,304 B) compressed tar.gz exceeds Linux kernel MAX_ARG_STRLEN (131,072 B) by 20 bytes",
+      "details": "pack_config_files() in backend:v3.10926 puts 98,304 B compressed tar.gz (= 131,072 B base64) into one FLYMY_CONFIG_FILES env var. The Linux envp[i] string 'FLYMY_CONFIG_FILES=' (19 B) + 131,072 B + NUL (1 B) = 131,092 B > MAX_ARG_STRLEN (131,072 B), causing container execve() E2BIG. Server 227bb0b7 (98,304 B) hung in waking/allocating for 420s with 0 log lines, whereas 0a0e413a (2,494 B, same code) booted in 304.6s and passed /ping 204->200 CUDA warm. Fix: split packed base64 across 2+ env vars (e.g. FLYMY_CONFIG_FILES_0, FLYMY_CONFIG_FILES_1 <= 64 KiB each) and concatenate in unpack script."
+    },
+    {
+      "id": "BUG-R4-PYTORCH-04",
+      "severity": "P0",
+      "cases": [
+        "C144"
+      ],
+      "title": "Stopping a broker GPU server while waking/allocating gets stuck in stopping (broker_cleanup_pending), accrues spend past stop & TTL, and trips global broker_admission_paused",
+      "details": "Calling projects_stop + compute_stop on 227bb0b7 during waking/allocating left it stuck in status=stopping with error.code=broker_cleanup_pending while spent_usd continued rising ($0.0593 -> $0.0845 -> $0.1063 -> $0.1991 -> $0.2230) past stop (09:21:42Z) and past TTL expires_at (09:29:42Z) with $1.1730 held. Subsequently all new broker GPU starts (c590d9f4, cd67bb7a, 8f077470) failed in <1s with broker_admission_paused, while compute_catalog still reported gpu_status.state='available'."
+    },
+    {
+      "id": "BUG-R4-PYTORCH-06",
+      "severity": "P2",
+      "cases": [
+        "C144"
+      ],
+      "title": "Preview frame token (5-minute TTL) expires during ~305s stack-pytorch@1 cold GPU boot",
+      "details": "projects_preview issues a frame token with 5-minute TTL, while cold-pulling flymy/stack-pytorch@1 on RunPod took 304.6s (5m04s), causing HTTP 403 view_expired on immediate post-boot Site Bridge calls unless the caller refreshes projects_preview after boot."
+    }
+  ]
+}
