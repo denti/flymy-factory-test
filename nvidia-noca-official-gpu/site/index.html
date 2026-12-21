@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NVIDIA NOCA Official Runtime - FlyMy.AI GPU</title>
+  <style>
+    :root {
+      --bg: #070b0f;
+      --panel: #0f1620;
+      --panel-2: #141e2b;
+      --border: rgba(148, 163, 184, 0.16);
+      --nv: #76b900;
+      --nv-soft: rgba(118, 185, 0, 0.14);
+      --text: #eef2f6;
+      --muted: #8ea0b5;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", sans-serif;
+      background: radial-gradient(circle at top right, rgba(118,185,0,0.09), transparent 40%), var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(15, 22, 32, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .nv-badge {
+      background: var(--nv);
+      color: #051100;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+    h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .sub a { color: var(--nv); text-decoration: none; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.ok { border-color: rgba(118,185,0,0.45); color: #b7f550; background: var(--nv-soft); }
+    .pill.warn { border-color: rgba(245,158,11,0.45); color: #fcd34d; }
+    .pill.err { border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 13px;
+      resize: vertical;
+    }
+    textarea:focus, input:focus { outline: 1px solid var(--nv); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { border-color: rgba(148,163,184,0.4); }
+    button.primary { background: var(--nv); color: #051100; border-color: var(--nv); }
+    button.primary:hover { filter: brightness(1.08); }
+    button.danger { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+    button.chip { font-size: 11px; padding: 5px 9px; font-weight: 500; color: var(--muted); }
+    button.chip:hover { color: var(--text); border-color: var(--nv); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    label.toggle {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); cursor: pointer;
+    }
+    .approval-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .approval-box.active { display: flex; }
+    .events {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .ev {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .ev.plan { border-left-color: var(--nv); }
+    .ev.approval { border-left-color: var(--warn); }
+    .ev.error { border-left-color: var(--danger); }
+    .ev-head {
+      display: flex; justify-content: space-between; gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted); font-size: 11px; margin-bottom: 5px;
+    }
+    .ev-type { color: var(--text); font-weight: 700; }
+    pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #cbd5e1;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .file-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .file-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #b7f550;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="nv-badge">NVIDIA NOCA</span>
+      <div>
+        <h1>Official NVIDIA/NOCA Runtime on FlyMy.AI GPU</h1>
+        <div class="sub">
+          Unmodified <a href="https://github.com/NVIDIA/NOCA/commit/532a0fc983640b6540d47e6d6e0007792c27620c" target="_blank" rel="noreferrer">github.com/NVIDIA/NOCA @ 532a0fc</a> (Apache-2.0):
+          <code>noca-agent</code> + <code>controllers/terminal_controller</code> (TLS) + GPU vLLM <code>Qwen2.5-7B-Instruct-AWQ</code>
+        </div>
+      </div>
+    </div>
+    <div class="pills">
+      <span id="pill-runtime" class="pill">Runtime: checking...</span>
+      <span id="pill-ctrl" class="pill">terminal_controller: --</span>
+      <span id="pill-gpu" class="pill">GPU vLLM: --</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>
+        <span>Launch Real noca-agent Task</span>
+        <button id="btn-refresh" class="chip" type="button">Refresh Health</button>
+      </h2>
+
+      <div class="row">
+        <button class="chip preset" type="button" data-q="Use the terminal controller to inspect README.txt, then create a file named noca_report.txt containing the current UTC date, kernel version from uname -a, and the phrase VERIFIED_BY_NVIDIA_NOCA_ON_FLYMY_GPU, then read back noca_report.txt to verify it.">
+          Preset 1: System Audit + File Proof
+        </button>
+        <button class="chip preset" type="button" data-q="Use the terminal controller to write a small Python script fib.py that prints the first 10 Fibonacci numbers as JSON, execute it with python3, and save its output into fib_out.json.">
+          Preset 2: Write &amp; Run Python
+        </button>
+        <button class="chip preset" type="button" data-q="Use the terminal controller to list files in the workspace and compute the SHA-256 checksum of README.txt, then save it to checksum.txt.">
+          Preset 3: SHA-256 Checksum
+        </button>
+      </div>
+
+      <textarea id="task-query" rows="5">Use the terminal controller to inspect README.txt, then create a file named noca_report.txt containing the current UTC date, kernel version from uname -a, and the phrase VERIFIED_BY_NVIDIA_NOCA_ON_FLYMY_GPU, then read back noca_report.txt to verify it.</textarea>
+
+      <div class="row" style="justify-content: space-between;">
+        <label class="toggle">
+          <input id="chk-auto-approve" type="checkbox" checked />
+          Pre-approve tools (<code>--approve-tools</code>)
+        </label>
+        <div class="row">
+          <button id="btn-probe-gpu" type="button">Probe GPU vLLM</button>
+          <button id="btn-run" class="primary" type="button">Run noca-agent</button>
+        </div>
+      </div>
+
+      <div id="approval-box" class="approval-box">
+        <strong style="color:#fcd34d;font-size:13px;">NVIDIA NOCA Approval Gate Paused</strong>
+        <pre id="approval-detail"></pre>
+        <div class="row">
+          <button id="btn-approve" class="primary" type="button">Approve &amp; Resume</button>
+          <button id="btn-deny" class="danger" type="button">Deny</button>
+        </div>
+      </div>
+
+      <h2><span>Target Workspace (NVIDIA terminal_controller)</span><button id="btn-ws" class="chip" type="button">Reload</button></h2>
+      <div id="workspace-list" class="events" style="max-height: 240px;"></div>
+
+      <h2><span>Runtime Bootstrap Log</span></h2>
+      <pre id="boot-log" style="background:var(--panel-2);padding:10px;border-radius:10px;border:1px solid var(--border);max-height:170px;">Connecting to FlyMy.AI Site Bridge...</pre>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span id="events-title">Live NVIDIA noca-agent Event Stream (SQLite + SSE)</span>
+        <span id="task-status-badge" class="pill">idle</span>
+      </h2>
+      <div id="events-list" class="events">
+        <div class="ev">
+          <div class="ev-head"><span class="ev-type">ready</span><span>waiting for task</span></div>
+          <pre>Click "Run noca-agent" to execute the real NVIDIA/NOCA CLI:
+  noca-agent --config agent.toml run --task-id &lt;id&gt; --query "..." --mode sequential
+Every plan, terminal_controller HTTPS call, approval pause, and evidence-backed assessment below comes directly from NVIDIA's unmodified noca-agent.</pre>
+        </div>
+      </div>
+      <h2><span>Final Assessment / Task Result</span></h2>
+      <pre id="result-box" style="background:var(--panel-2);padding:12px;border-radius:10px;border:1px solid var(--border);min-height:80px;">No completed task yet.</pre>
+    </section>
+  </main>
+
+  <script src="/flymy-site.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let currentTaskId = null;
+    let lastSeq = 0;
+    let pendingRequestId = null;
+    let pollTimer = null;
+
+    async function rpc(action, extra = {}) {
+      if (!window.flymy || !window.flymy.call) {
+        throw new Error("flymy-site.js bridge not available");
+      }
+      return await window.flymy.call("noca_rpc", { action, ...extra });
+    }
+
+    function setPill(id, text, cls) {
+      const el = $(id);
+      el.textContent = text;
+      el.className = "pill" + (cls ? " " + cls : "");
+    }
+
+    async function refreshHealth() {
+      try {
+        const h = await rpc("health");
+        if (h.status === "ready") {
+          setPill("pill-runtime", `noca-agent: READY (${h.uptime_s}s)`, "ok");
+        } else if (h.status === "failed") {
+          setPill("pill-runtime", `Runtime FAILED: ${h.stage}`, "err");
+        } else {
+          setPill("pill-runtime", `Bootstrapping: ${h.stage}`, "warn");
+        }
+        const ch = h.terminal_controller_health;
+        if (ch && ch.ok) {
+          setPill("pill-ctrl", "terminal_controller :8002 TLS OK", "ok");
+        } else {
+          setPill("pill-ctrl", "terminal_controller: " + (ch?.error || "starting"), "warn");
+        }
+        if (h.vllm_last_ms) {
+          setPill("pill-gpu", `GPU vLLM: ${h.vllm_last_ms}ms (${h.vllm_calls} calls)`, "ok");
+        } else if (h.vllm_last_error) {
+          setPill("pill-gpu", "GPU vLLM: error (parked?)", "err");
+        }
+        $("boot-log").textContent = (h.log || []).join("\n") || JSON.stringify(h, null, 2);
+      } catch (err) {
+        setPill("pill-runtime", "Runtime offline / parked", "err");
+        $("boot-log").textContent = "Health error: " + (err?.message || String(err));
+      }
+    }
+
+    async function probeGpu() {
+      setPill("pill-gpu", "GPU vLLM: probing...", "warn");
+      try {
+        const r = await rpc("probe_vllm");
+        if (r.ok) {
+          setPill("pill-gpu", `GPU vLLM OK · ${r.latency_ms}ms · "${r.reply}"`, "ok");
+        } else {
+          setPill("pill-gpu", `GPU vLLM ERR: ${r.error}`, "err");
+        }
+      } catch (err) {
+        setPill("pill-gpu", `GPU probe failed: ${err?.message || err}`, "err");
+      }
+    }
+
+    async function refreshWorkspace() {
+      try {
+        const w = await rpc("workspace");
+        const list = $("workspace-list");
+        list.innerHTML = "";
+        for (const f of (w.files || [])) {
+          const div = document.createElement("div");
+          div.className = "file-item";
+          div.innerHTML = `<div class="file-path">${f.path} (${f.size} B)</div><pre></pre>`;
+          div.querySelector("pre").textContent = f.preview || "";
+          list.appendChild(div);
+        }
+        if (!(w.files || []).length) {
+          list.innerHTML = `<div class="sub">No files in workspace yet.</div>`;
+        }
+      } catch (err) {
+        $("workspace-list").innerHTML = `<div class="sub">Workspace unavailable: ${err?.message || err}</div>`;
+      }
+    }
+
+    function appendEvent(ev) {
+      const list = $("events-list");
+      const kind = String(ev.type || ev.event_type || ev.kind || "event");
+      let cls = "ev";
+      if (/plan|assess|complete/i.test(kind)) cls += " plan";
+      else if (/approv|human|question/i.test(kind)) cls += " approval";
+      else if (/fail|error/i.test(kind)) cls += " error";
+      const div = document.createElement("div");
+      div.className = cls;
+      const seq = ev.sequence ?? ev.seq ?? "-";
+      div.innerHTML = `<div class="ev-head"><span class="ev-type">#${seq} · ${kind}</span><span>${ev.created_at || ev.timestamp || ""}</span></div><pre></pre>`;
+      div.querySelector("pre").textContent = JSON.stringify(ev.payload ?? ev.data ?? ev, null, 2);
+      list.appendChild(div);
+      list.scrollTop = list.scrollHeight;
+    }
+
+    async function pollTask() {
+      if (!currentTaskId) return;
+      try {
+        const evRes = await rpc("events", { task_id: currentTaskId, after: lastSeq, limit: 100 });
+        const events = evRes?.data?.events || [];
+        for (const ev of events) {
+          const s = ev.sequence ?? ev.seq ?? 0;
+          if (s > lastSeq) lastSeq = s;
+          appendEvent(ev);
+        }
+        const stRes = await rpc("status", { task_id: currentTaskId });
+        const st = stRes?.data || {};
+        const status = st.status || (stRes?._runner?.running ? "running" : "unknown");
+        setPill("task-status-badge", `${currentTaskId}: ${status}`,
+          status === "completed" ? "ok" : status === "failed" ? "err" : "warn");
+
+        const pending = st.pending_requests || [];
+        if (pending.length > 0) {
+          pendingRequestId = pending[0].request_id || pending[0].id;
+          $("approval-detail").textContent = JSON.stringify(pending[0], null, 2);
+          $("approval-box").classList.add("active");
+        } else {
+          pendingRequestId = null;
+          $("approval-box").classList.remove("active");
+        }
+
+        if (["completed", "failed", "stopped"].includes(status)) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+          const res = await rpc("result", { task_id: currentTaskId });
+          $("result-box").textContent = JSON.stringify(res, null, 2);
+          refreshWorkspace();
+          refreshHealth();
+        }
+      } catch (err) {
+        $("result-box").textContent = "Poll error: " + (err?.message || String(err));
+      }
+    }
+
+    async function startTask() {
+      const query = $("task-query").value.trim();
+      if (!query) return;
+      $("btn-run").disabled = true;
+      $("events-list").innerHTML = "";
+      $("result-box").textContent = "Running official NVIDIA noca-agent against GPU vLLM...";
+      lastSeq = 0;
+      try {
+        const r = await rpc("start_task", {
+          query,
+          approve_tools: $("chk-auto-approve").checked,
+        });
+        if (!r.ok) throw new Error(r.error || JSON.stringify(r));
+        currentTaskId = r.task_id;
+        $("events-title").textContent = `Live NVIDIA noca-agent Events · ${currentTaskId}`;
+        appendEvent({ sequence: 0, type: "cli_launch", payload: r });
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(pollTask, 1500);
+        setTimeout(pollTask, 600);
+      } catch (err) {
+        $("result-box").textContent = "Launch error: " + (err?.message || String(err));
+      } finally {
+        $("btn-run").disabled = false;
+      }
+    }
+
+    async function sendDecision(decision) {
+      if (!currentTaskId || !pendingRequestId) return;
+      await rpc("respond", { task_id: currentTaskId, request_id: pendingRequestId, decision });
+      $("approval-box").classList.remove("active");
+      if (!pollTimer) pollTimer = setInterval(pollTask, 1500);
+    }
+
+    document.querySelectorAll(".preset").forEach((btn) => {
+      btn.addEventListener("click", () => { $("task-query").value = btn.dataset.q; });
+    });
+    $("btn-refresh").addEventListener("click", refreshHealth);
+    $("btn-probe-gpu").addEventListener("click", probeGpu);
+    $("btn-ws").addEventListener("click", refreshWorkspace);
+    $("btn-run").addEventListener("click", startTask);
+    $("btn-approve").addEventListener("click", () => sendDecision("approve"));
+    $("btn-deny").addEventListener("click", () => sendDecision("deny"));
+
+    refreshHealth();
+    refreshWorkspace();
+    setInterval(refreshHealth, 12000);
+  </script>
+</body>
+</html>
