@@ -1,0 +1,112 @@
+apiVersion: flymy.ai/v1alpha1
+kind: App
+metadata:
+  name: denis8/vg-s2-multimodal-flagship
+  title: Multimodal AI Studio (Vercel AI SDK Migration)
+  description: Multi-route multimodal AI SaaS with Vision VLM, Typed Decision Triage, Image Generation, and encrypted per-viewer private storage.
+  version: "1.0.0"
+  labels:
+    gauntlet: vercel-100
+    shard: "2"
+runtime:
+  compatibility_date: "2026-09-27"
+access:
+  visibility: public
+  permissions:
+    - camera
+    - microphone
+billing:
+  payer: sponsor
+  sponsor:
+    per_day_usd: "0.50"
+    per_visitor_day_usd: "0.10"
+    then: stop
+  budgets:
+    project:
+      per_day_usd: "0.50"
+      per_month_usd: "5.00"
+resources:
+  vision_vlm:
+    kind: ModelAccess
+    model: gemini-3.8-flash
+    capabilities:
+      - vision
+  audio_vlm:
+    kind: ModelAccess
+    model: gemini-3.8-flash
+    capabilities:
+      - vision
+  triage_jev:
+    kind: ModelAccess
+    model: typesafe/jev-1.13
+    capabilities:
+      - typed_decision
+  image_gen:
+    kind: ModelAccess
+    model: flymyai/nano-banana-2
+    capabilities:
+      - image_generation
+    reserve_usd: "0.071"
+modules:
+  vault:
+    use: flymy/private-storage@^1
+    with:
+      scope: viewer
+      retention: 30d
+  web:
+    use: flymy/site-bridge@^1
+    with:
+      path: site
+      settings:
+        app_name: "Multimodal AI Studio"
+        migration_source: "vercel-ai-sdk-next15"
+      calls:
+        inspect:
+          target: ${resources.vision_vlm}
+          max_request_kb: 2048
+          rate_limit:
+            per_minute: 20
+            per: viewer
+          input:
+            inputs:
+              - image_data_url
+              - prompt
+            thinking_level: low
+            max_output_tokens: 256
+            system: "You are a concise multimodal vision analyst. Answer in 1-2 crisp sentences."
+        transcribe:
+          target: ${resources.audio_vlm}
+          max_request_kb: 2048
+          rate_limit:
+            per_minute: 20
+            per: viewer
+          input:
+            inputs:
+              - audio_data_url
+              - prompt
+            thinking_level: medium
+            max_output_tokens: 512
+            system: "Transcribe the spoken audio accurately and summarize key intent."
+        triage:
+          target: ${resources.triage_jev}
+          rate_limit:
+            per_minute: 20
+            per: viewer
+          input:
+            questions:
+              priority:
+                type: choice
+                instructions: "Classify the incoming support request priority."
+                criteria:
+                  low: "General inquiry or cosmetic UI suggestion"
+                  medium: "Degraded flow with clear workaround"
+                  high: "Major product feature unavailable"
+                  urgent: "Production outage, security incident, or billing failure"
+              needs_escalation:
+                type: noul
+                instructions: "Should this ticket page the on-call engineer immediately?"
+        generate:
+          target: ${resources.image_gen}
+          rate_limit:
+            per_minute: 20
+            per: viewer

@@ -1,0 +1,225 @@
+{
+  "shard": 1,
+  "cases": [
+    {
+      "id": "C001",
+      "name": "Next.js static export inspection",
+      "vercel_pattern": "Next.js App Router with next.config.mjs output: 'export'",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "apps_source_upload succeeds and apps_migration_inspect returns verdict=candidate, framework=nextjs, target=site, output_directory=out.",
+      "actual": "Uploaded 4 files (SourceRevision 80929664-8f3a-42a2-9418-07cadc02a15a); apps_migration_inspect returned verdict='candidate', framework='nextjs', target='site', output_directory='out', findings=[missing_lockfile warning].",
+      "bug_details": null,
+      "live_url": null
+    },
+    {
+      "id": "C002",
+      "name": "Vite React SPA + vercel.json inspect & import",
+      "vercel_pattern": "Vite React SPA with vercel.json SPA rewrites, redirects, and custom headers",
+      "status": "PASS",
+      "severity": "low",
+      "expected": "Upload, static inspect, and apps_import_vercel succeed, surface rewrites/redirects/headers findings, and produce a draft flymy.yaml.",
+      "actual": "Inspect returned verdict='candidate', framework='vite', target='site', output_directory='dist' with warnings vercel_rewrites_review, vercel_redirects_need_migration (1), vercel_headers_need_migration (2). apps_import_vercel generated build_plan and draft flymy.yaml using flymy/site-bridge@^1.",
+      "bug_details": "Minor UX improvement: despite detecting catch-all SPA rewrite '/(.*) -> /index.html' in vercel.json, the generated draft_manifest omits 'spa_fallback: true' under flymy/site-bridge@^1.",
+      "live_url": null
+    },
+    {
+      "id": "C003",
+      "name": "Next.js App Router Server Actions + SSR + API Route",
+      "vercel_pattern": "Next.js App Router with 'use server', dynamic cookies(), force-dynamic, and app/api/route.ts",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "Scanner accurately flags needs_changes or unsupported instead of falsely claiming static compatibility.",
+      "actual": "Without output:'export', scanner returned verdict='needs_changes', framework='nextjs', target='workload' with blocker next_missing_output_mode and info api_routes_detected (app/api/route.ts). Additional verification with output:'export' + 'use server' + cookies() also flagged blockers next_server_actions_require_runtime (app/actions.ts:1) and next_dynamic_server_api_unsupported (app/actions.ts:3, app/page.tsx) with exact line numbers.",
+      "bug_details": null,
+      "live_url": null
+    },
+    {
+      "id": "C004",
+      "name": "Astro static site + vercel.json redirects",
+      "vercel_pattern": "Astro static build (output: 'static') with vercel.json redirect rule",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "Inspect returns verdict=candidate, framework=astro, target=site; import flags redirect migration and outputs draft flymy.yaml.",
+      "actual": "Inspect returned verdict='candidate', framework='astro', target='site', output_directory='dist', warning vercel_redirects_need_migration (1). apps_import_vercel produced build_plan (npm run build -> dist) and draft flymy.yaml.",
+      "bug_details": null,
+      "live_url": null
+    },
+    {
+      "id": "C005",
+      "name": "SvelteKit static adapter inspection",
+      "vercel_pattern": "SvelteKit with @sveltejs/adapter-static and prerender=true",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "Inspect identifies SvelteKit static build as candidate for site hosting with build output directory.",
+      "actual": "Inspect returned verdict='candidate', framework='sveltekit', target='site', output_directory='build'.",
+      "bug_details": null,
+      "live_url": null
+    },
+    {
+      "id": "C006",
+      "name": "Turborepo monorepo subdirectory vs root inspection",
+      "vercel_pattern": "Turborepo monorepo with turbo.json, apps/web (Vite SPA), and apps/api (Express)",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "apps_migration_inspect(root='apps/web') detects Vite site candidate while root='.' reports unknown and root='apps/api' detects Node workload.",
+      "actual": "root='apps/web' -> verdict='candidate', framework='vite', target='site', file_count=2; root='.' -> verdict='unknown', framework='unknown', target='unknown', framework_unrecognized, file_count=6; root='apps/api' -> verdict='needs_changes', framework='express', target='workload', blocker node_server_targets_workload.",
+      "bug_details": null,
+      "live_url": null
+    },
+    {
+      "id": "C007",
+      "name": "Secret and junk file sanitization on source upload",
+      "vercel_pattern": "Dirty repo upload containing .env, .env.local (fake OPENAI_API_KEY), .git/config, node_modules/, and index.html",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "apps_source_upload strips .env*, .git, and node_modules, keeps only index.html, never echoes secret values, and surfaces sensitive_files_excluded warning.",
+      "actual": "Stored file_count=1 (index.html, 63 bytes) with excluded_counts={'sensitive_env': 2, 'vcs': 1, 'dependencies': 1}; zero secret values echoed; apps_migration_inspect reported excluded_sensitive_files=2 and warning sensitive_files_excluded.",
+      "bug_details": null,
+      "live_url": null
+    },
+    {
+      "id": "C008",
+      "name": "Vercel Cron + Edge Middleware + external proxy rewrite import",
+      "vercel_pattern": "vercel.json with crons, functions (edge/memory/maxDuration), external proxy rewrite, plus Next.js middleware.ts",
+      "status": "PLATFORM_BUG",
+      "severity": "medium",
+      "expected": "apps_import_vercel flags crons, functions, external proxy rewrites, and edge middleware accurately and emits a compatible draft manifest or omits misleading static-only site YAML when target=workload.",
+      "actual": "Blocker detection worked well: vercel_crons_detected, vercel_functions_detected, vercel_proxy_rewrites_unsupported, edge_middleware_unsupported (middleware.ts), and next_missing_output_mode all surfaced with target='workload' and verdict='needs_changes'. However, draft_manifest STILL emitted a plain static flymy/site-bridge@^1 manifest with zero workload/flow/cron scaffolding, and offline remediation text referenced 'flymy/rented-server@^1' whereas static scan remediation referenced 'GS4 CPU Workload' / 'flymy/stack-node@1'.",
+      "bug_details": "P2: apps_import_vercel generates a static flymy/site-bridge@^1 draft_manifest even when target='workload' with 5 blockers (crons, functions, edge middleware, external proxy). Remediation module naming is also inconsistent between offline importer ('flymy/rented-server@^1') and static scanner ('flymy/stack-node@1' / 'GS4 CPU Workload').",
+      "live_url": null
+    },
+    {
+      "id": "C009",
+      "name": "Adversarial path traversal & malformed paths in apps_source_upload",
+      "vercel_pattern": "Malformed archive entries: ../../etc/passwd, src/../../etc/passwd, /etc/hosts, NUL byte, empty path, backslash traversal",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "All 6 adversarial upload paths fail closed with 400 Bad Request.",
+      "actual": "All 6 variants rejected with 400 Bad Request: unsafe_path for '../../etc/passwd', 'src/../../etc/passwd', '/etc/hosts', and '..\\\\..\\\\windows\\\\system32'; DRF validation errors for NUL byte ('Null characters are not allowed.') and blank path ('This field may not be blank.').",
+      "bug_details": null,
+      "live_url": null
+    },
+    {
+      "id": "C010",
+      "name": "Invalid/corrupt vercel_json and missing fields in apps_import_vercel",
+      "vercel_pattern": "Malformed inputs: missing vercel_json/token, string vercel_json, empty {}, bad field types, token without project, nonexistent source_revision UUID",
+      "status": "PASS",
+      "severity": "low",
+      "expected": "Clean actionable 4xx error messages with zero 500 tracebacks.",
+      "actual": "Zero 500s: missing input -> 400 missing_vercel_input; string vercel_json -> 400 Expected a dictionary; token without project -> 400 missing_vercel_project; nonexistent source_revision -> 404 source_not_found; empty {} and bad nested types ({rewrites:'not-a-list', crons:12345}) returned 200 verdict='unknown' without crashing.",
+      "bug_details": "Minor: invalid field types inside vercel_json dict (e.g. rewrites as string, crons as int) are silently ignored rather than returning a 400 or validation warning.",
+      "live_url": null
+    },
+    {
+      "id": "C011",
+      "name": "Prebuilt SPA artifact upload -> list -> preview deploy -> projects_preview",
+      "vercel_pattern": "Vite-style SPA dist/ (index.html, assets/app.js, style.css, logo.svg) deployed as prebuilt artifact to isolated preview",
+      "status": "PLATFORM_BUG",
+      "severity": "critical",
+      "expected": "apps_artifact_upload(spa_fallback=True) -> apps_artifacts_list -> apps_plan(artifact=..., environment='preview') + apps_apply -> projects_preview HTTP 200 OK.",
+      "actual": "Catch-22 blocks ALL prebuilt artifact preview deploys: (1) apps_artifact_upload(environment='preview') fails with 400 {'code':'preview_unavailable','environment':'Only prod is available.'}; (2) uploading with default environment succeeds (artifact 70afda0f-9190-4bd6-9bd2-84cd43fbdf63, listed in apps_artifacts_list), but apps_plan(app='denis8/vg-s1-spa-flagship', artifact='70afda0f-...', environment='preview') fails with 404 {'code':'artifact_not_found','message':'Build artifact not found','where':'artifact'} (even after prod exists!). Workaround verified: deploying the same dist/ via apps_plan(files=[flymy.yaml, dist/*], environment='preview') + apps_apply succeeded and projects_preview returned a live frame_url serving HTTP 200 OK.",
+      "bug_details": "P0 Catch-22: apps_artifact_upload rejects environment='preview' with preview_unavailable, while apps_plan(artifact=..., environment='preview') filters/looks up BuildArtifact by environment='preview' and fails 404 artifact_not_found for artifacts stored under environment='default'. Prebuilt web artifacts cannot be preview-deployed at all (only prod works). Additionally, apps_plan(app=<existing-prod-app>, environment='preview') without files fails with 400 not_applied.",
+      "live_url": "https://app.flymy.ai/sites/01a29607-8a14-b71e-b662-e8d6486ba3cd"
+    },
+    {
+      "id": "C012",
+      "name": "Deep SPA client route (/dashboard/billing/42) fallback verification",
+      "vercel_pattern": "Client-side SPA deep route /dashboard/billing/42 serving index.html instead of 404",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "Requesting /dashboard/billing/42 on a spa_fallback-enabled deployment returns HTTP 200 OK serving index.html.",
+      "actual": "Verified HTTP 200 OK (text/html; charset=utf-8 serving index.html) on BOTH (a) artifact-deployed prod site with spa_fallback=True (denis8/vg-s1-c012-art-spa, both /dashboard/billing/42 and /dashboard/billing/42/) and (b) flagship denis8/vg-s1-spa-flagship preview frame_url and prod frame_url with spa_fallback: true in flymy.yaml. Also confirmed omitting spa_fallback in flymy.yaml returns 404 'not found'.",
+      "bug_details": "Note: because of C011, spa_fallback=True artifacts cannot be tested in preview via artifact UUID; manual flymy.yaml with spa_fallback: true was required to test preview deep routes.",
+      "live_url": "https://app.flymy.ai/sites/01a29607-8a14-b71e-b662-e8d6486ba3cd"
+    },
+    {
+      "id": "C013",
+      "name": "Multi-page Next.js out/ static artifact hosting",
+      "vercel_pattern": "Next.js static export out/ with index.html, pricing/index.html, about/index.html, _next/static/app.js",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "All exported routes (/, /pricing/, /pricing, /about/, /about, /_next/static/app.js) serve 200 OK.",
+      "actual": "Uploaded artifact 62fd2ec5-dcf7-4cc8-a2b2-72f9bf1af12a, deployed to prod on denis8/vg-s1-c013-next-out (site 01a29602-faf0-3fa6-a6ae-9f3bfa91e2e3, cleaned up after test). All 9 paths (/, /index.html, /pricing/index.html, /pricing/, /pricing, /about/index.html, /about/, /about, /_next/static/app.js) returned 200 OK with expected HTML/JS content and Content-Types. Scanner also emitted helpful relative_base_hint for '/_next/static/app.js'.",
+      "bug_details": null,
+      "live_url": null
+    },
+    {
+      "id": "C014",
+      "name": "Binary assets via content_base64 byte-exact delivery & Content-Type",
+      "vercel_pattern": "Static bundle containing binary PNG (1x1), SVG, and JSON manifest uploaded via content_base64",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "Live HTTP serves pixel.png, dot.svg, and manifest.json byte-exact with accurate Content-Type headers.",
+      "actual": "Deployed denis8/vg-s1-c014-binary (cleaned up after test). Verified 200 OK and identical SHA-256 byte-exact delivery for all 3 files: pixel.png (image/png, 70/70 bytes), dot.svg (image/svg+xml, 113/113 bytes), manifest.json (application/json, 76/76 bytes).",
+      "bug_details": null,
+      "live_url": null
+    },
+    {
+      "id": "C015",
+      "name": "Custom entry HTML (app.html) in apps_artifact_upload",
+      "vercel_pattern": "Static site with non-default entry point app.html instead of index.html",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "apps_artifact_upload(entry='app.html') deploys and serves app.html as the site entry.",
+      "actual": "Deployed denis8/vg-s1-c015-custom-entry (cleaned up after test). get_site confirmed entry='app.html'; live view URL ended with /app.html and returned 200 OK (text/html; charset=utf-8) at both /app.html and directory root /, plus /app.js (200 OK, text/javascript; charset=utf-8).",
+      "bug_details": null,
+      "live_url": null
+    },
+    {
+      "id": "C016",
+      "name": "Artifact file count boundary (199 max vs 200 rejected)",
+      "vercel_pattern": "Large Vite/Next static output hitting the 199 authored-file site cap",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "199 authored files accepted; 200 authored files rejected cleanly with 4xx.",
+      "actual": "199 files succeeded (200 OK, artifact 6b90301a-5cd0-43cc-927b-8d8a7b643473, file_count=199); 200 files rejected with 400 Bad Request {'code':'archive_entry_limit','message':'Inline upload contains 200 files, exceeding limit of 199.'}.",
+      "bug_details": null,
+      "live_url": null
+    },
+    {
+      "id": "C017",
+      "name": "Adversarial artifact quarantine (path escape, reserved slots, secrets, server scripts)",
+      "vercel_pattern": "Prebuilt artifact containing ../escape.html, flymy-site.js, flymy.site.json, .env, server.py, shell.php",
+      "status": "PLATFORM_BUG",
+      "severity": "high",
+      "expected": "All 6 adversarial files fail closed at apps_artifact_upload quarantine.",
+      "actual": "4 of 6 rejected fail-closed: ../escape.html (400 unsafe_path), .env (400 forbidden_artifact_file), server.py (400 forbidden_artifact_file), shell.php (400 forbidden_artifact_file). HOWEVER, apps_artifact_upload ACCEPTED both flymy-site.js (artifact a4aa0731-1feb-4343-8e8d-b42723c61519) and flymy.site.json (artifact a41c18b8-ddf8-4368-ac90-56d712c99b91) with 200 OK! Worse, apps_plan passed flymy-site.js straight through ('2 files; no platform calls') and silently dropped flymy.site.json ('1 files; no platform calls') instead of rejecting reserved-slot collisions at upload.",
+      "bug_details": "P1 Quarantine Gap: apps_artifact_upload documents a reserved slot for flymy.site.json and bridge scripts, yet does NOT reject flymy-site.js or flymy.site.json at upload time. apps_plan allows flymy-site.js through unchanged and silently drops flymy.site.json rather than failing closed.",
+      "live_url": null
+    },
+    {
+      "id": "C018",
+      "name": "Promote flagship app from preview to prod via projects_promote",
+      "vercel_pattern": "Staging preview promotion to production URL with immutable sealed version",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "2-step projects_promote (plan -> apply) activates preview version in prod and live prod URL serves 200 OK.",
+      "actual": "projects_promote promoted version 1 of app:denis8/vg-s1-spa-flagship from preview -> prod (generation 1, release 2, 0 escalations/blockers). Live site URL https://app.flymy.ai/sites/01a29607-8a14-b71e-b662-e8d6486ba3cd returned 200 OK and live site content served v1.0.0 (200 OK).",
+      "bug_details": "Executed using flymy.yaml + dist/ preview release because artifact+preview is blocked by C011.",
+      "live_url": "https://app.flymy.ai/sites/01a29607-8a14-b71e-b662-e8d6486ba3cd"
+    },
+    {
+      "id": "C019",
+      "name": "Preview/prod isolation (v2 in preview, v1 in prod) + promote v2 + rollback to v1",
+      "vercel_pattern": "Zero-downtime staging preview update, production promotion, and instant immutable version rollback",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "Deploying v2 to preview leaves prod on v1; promoting v2 updates prod to v2; projects_promote(version_number=1) rolls prod back to v1.",
+      "actual": "Confirmed complete isolation: while preview served v2.0.0 (iso_prev_has_v2=true), prod continued serving v1.0.0 (iso_prod_has_v1=true, iso_prod_has_v2=false). Promoting v2 moved prod to v2.0.0 (site version 2). Rolling back via projects_promote(version_number=1) restored prod to v1.0.0 (site version 3, forward immutable rollback). Also confirmed C011 artifact+preview 404 persists for v2 even after both preview and prod exist.",
+      "bug_details": null,
+      "live_url": "https://app.flymy.ai/sites/01a29607-8a14-b71e-b662-e8d6486ba3cd"
+    },
+    {
+      "id": "C020",
+      "name": "Verify apps_releases, apps_files, and projects_versions consistency on flagship",
+      "vercel_pattern": "Release audit trail, template file listing, and immutable version environment mapping",
+      "status": "PASS",
+      "severity": "none",
+      "expected": "apps_releases, apps_files, and projects_versions accurately reflect all deployed files, releases, and active prod/preview versions.",
+      "actual": "After rollback verification (C019), projects_versions showed [(2, sealed, ['preview']), (1, sealed, ['prod'])], apps_releases listed 3 releases, and apps_files listed exact 5 template files (flymy.yaml + dist/*). After final spa_fallback: true promotion, verified 4 releases, versions [(3, sealed, ['prod','preview']), (2, sealed, []), (1, sealed, [])], and exact 5 files matching disk.",
+      "bug_details": null,
+      "live_url": "https://app.flymy.ai/projects/denis8/vg-s1-spa-flagship"
+    }
+  ]
+}

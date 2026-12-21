@@ -1,0 +1,378 @@
+{
+  "shard": 4,
+  "name": "Batch/Cron/Webhook AI Flows, Private Storage, Secrets & Portable Export",
+  "case_range": "C061-C080",
+  "executed_at": "2026-12-21T00:41:00Z",
+  "endpoint": "https://mcp-agents.flymy.ai/mcp",
+  "namespace": "denis8/vg-s4-*",
+  "flagship_app": {
+    "app": "denis8/vg-s4-flow-flagship",
+    "project_id": "app:denis8/vg-s4-flow-flagship",
+    "preview_release_id": "a21dd706-2d2d-44f5-af39-eb66304eb508",
+    "prod_release_id": "872b5e3e-1b0c-41c5-8bc0-3ddaeaa41e15",
+    "local_path": "/Users/denti/Projects/FlyMyAI/flymy-factory-test/vercel-100-gauntlet/shard4-flow-storage-secrets",
+    "webhook_url": "/api/v1/hooks/flow/denis8/vg-s4-flow-flagship/flows/batch_etl/webhooks/inbound_hook/",
+    "usd_per_hour": "0.000000"
+  },
+  "summary": {
+    "total": 20,
+    "passed": 18,
+    "partial": 1,
+    "failed": 1,
+    "bugs_found": 7,
+    "total_spend_usd": 0.000127,
+    "spend_budget_usd": 0.02,
+    "active_gpu_servers_remaining": 0,
+    "scratch_apps_cleaned": [
+      "denis8/vg-s4-retry-test (archived via projects_delete)",
+      "denis8/vg-s4-cold-gpu (preview-only parked $0/h; projects_delete returned 404 - see BUG-S4-06)"
+    ]
+  },
+  "bugs": [
+    {
+      "id": "BUG-S4-01",
+      "severity": "P1",
+      "cases": ["C070"],
+      "tool": "execution_retry",
+      "title": "execution_retry fails with response_unconfirmed on real prod failed/completed executions and lacks environment param for preview",
+      "repro": "1) Run a pure-compute Flow that raises ValueError on prod (execution_id ngs-aiut-lvc, status=failed) and call execution_retry(execution_id, operation_key) -> returns isError=true {outcome:'unknown', detail:{code:'response_unconfirmed'}}. 2) Call execution_retry on completed prod execution mro-nupi-fob -> also returns response_unconfirmed instead of a clean 409/400 rejection. 3) Call execution_retry on preview execution ixn-bjms-voz or cwi-givg-yxi -> returns 404 execution_not_found because execution_retry has no environment parameter.",
+      "impact": "Customers cannot retry failed Flow executions (prod or preview) through the public MCP tool, and the MCP idempotency wrapper turns the backend error into a scary 'unknown/response_unconfirmed' reconciliation state."
+    },
+    {
+      "id": "BUG-S4-02",
+      "severity": "P1",
+      "cases": ["C063", "C078"],
+      "tool": "apps_plan / flow_head / apps_secrets_generate",
+      "title": "Preview environment ignores app secrets created via apps_secrets_generate, permanently blocking preview plans with required server secrets",
+      "repro": "1) Call apps_secrets_generate(app='denis8/vg-s4-secret-gate4', name='BROKER_SRV_TOKEN'). 2) apps_plan(environment='prod') clears needs_secret and returns plan_token. 3) apps_plan(environment='preview') STILL fails with 400 needs_secret. Same on flagship denis8/vg-s4-flow-flagship: flow_head(environment='prod') shows secrets_ready=true, while flow_head(environment='preview') shows secrets_ready=false (status='missing') even though apps_secrets_* has no environment parameter.",
+      "impact": "Any app declaring a required secret on a server/workload is completely blocked from planning or deploying to environment='preview', and Flow preview heads falsely report missing secrets."
+    },
+    {
+      "id": "BUG-S4-03",
+      "severity": "P2",
+      "cases": ["C065", "C066"],
+      "tool": "flow_test",
+      "title": "flow_test over-sanitizes flow_lint_failed errors, stripping filename and offending import/syntax token",
+      "repro": "Run flow_test with 'import subprocess' or a syntax error in flows/bad.py. flow_test returns 400 {\"code\":\"flow_lint_failed\",\"message\":\"flows/{} forbidden import '…'\"} and \"flows/{} '…' was never closed (broken.py, line 2)\". By contrast, apps_plan returns clean \"flows/bad.py: forbidden import 'subprocess'\" and \"flows/broken.py: '[' was never closed (broken.py, line 2)\".",
+      "impact": "Developers iterating with flow_test before apps_apply cannot tell which file or which import/builtin triggered lint failure."
+    },
+    {
+      "id": "BUG-S4-04",
+      "severity": "P2",
+      "cases": ["C062"],
+      "tool": "apps_plan",
+      "title": "Opaque 400 backend_request_failed when planning flymy/stack-pytorch@1 with on_demand autoscale without RunPod key or broker placement",
+      "repro": "Call apps_plan with flymy/rented-server@^1 using stack: flymy/stack-pytorch@1, gpu: {count:1, classes:[t4]}, autoscale: {policy:on_demand, min:0, max:1}, readiness: {http:/ping}. Returns 400 {\"code\":\"backend_request_failed\"} with no message or where field (whereas stack-vllm@1 without autoscale returns a clear runpod_not_configured hint telling users to add placement.backend: broker).",
+      "impact": "Customers following the flymy/stack-pytorch@1 on-demand catalog snippet hit an unactionable generic 400 error."
+    },
+    {
+      "id": "BUG-S4-05",
+      "severity": "P2",
+      "cases": ["C061", "C063", "C070"],
+      "tool": "flow_test / flow_run",
+      "title": "Flow runtime silently unwraps top-level input.items and drops sibling keys (or wraps non-items dict in a 1-element list) without documenting or exposing ctx.input",
+      "repro": "Pass input={\"batch_id\":\"draft-001\",\"items\":[{\"id\":\"a1\",...}]} to flow_test/flow_run -> run(ctx, items) receives ONLY the list [{\"id\":\"a1\",...}], silently dropping batch_id. Pass input={\"force_fail\":true} (no items key) -> run(ctx, items) receives [{\"force_fail\":true}] (list), not the dict. Meanwhile dir()/getattr() are lint-blocked so developers cannot inspect ctx.",
+      "impact": "Confusing calling convention mismatch between declared object input_schema and the runtime items parameter received by run(ctx, items)."
+    },
+    {
+      "id": "BUG-S4-06",
+      "severity": "P3",
+      "cases": ["C062"],
+      "tool": "projects_delete / projects_list",
+      "title": "Preview-only applied apps cannot be listed in projects_list or deleted via projects_delete",
+      "repro": "Apply denis8/vg-s4-cold-gpu with environment='preview' only (flow_head returns project_id='app:denis8/vg-s4-cold-gpu'). Calling projects_delete(project_id='app:denis8/vg-s4-cold-gpu', confirm=true) returns 404 not_found, and the app does not appear in projects_list.",
+      "impact": "Users cannot clean up preview-only scratch apps via projects_delete without first promoting/applying to prod."
+    },
+    {
+      "id": "BUG-S4-07",
+      "severity": "P3",
+      "cases": ["C071", "C067"],
+      "tool": "apps_storage_write / flow_head",
+      "title": "Minor metadata mismatches: apps_storage_write on kv storage returns storage_not_found; flow_head reports webhook_verifier secret as purpose=general",
+      "repro": "1) apps_storage_list returns private_kv.storage (type=kv), yet apps_storage_write(storage='private_kv.storage') returns 404 storage_not_found instead of 400 wrong_storage_type. 2) flow_head(environment='prod') reports WEBHOOK_SIGNING_KEY with purpose='general' even though flymy.yaml declared purpose: webhook_verifier (and apps_plan reported purpose='webhook_verifier').",
+      "impact": "Minor diagnostic confusion when inspecting storage types and secret purposes."
+    }
+  ],
+  "cases": [
+    {
+      "id": "C061",
+      "title": "Draft flow_test(mode=fixture_dry_run) before apps_apply",
+      "status": "pass",
+      "expected": "Isolated sandbox execution with zero egress, no grants, deterministic output before apps_apply",
+      "actual": "Both draft flow_test runs on denis8/vg-s4-draft-test passed (duration_ms=2230, egress_allowed=false, grants_issued=false) with byte-identical deterministic output (digest_sha256=d5a0c7bb3a958a01d59052e13118f5a51e4ff7a4ff60a6d35db009033ddd27ef).",
+      "evidence": {
+        "app": "denis8/vg-s4-draft-test",
+        "egress_allowed": false,
+        "grants_issued": false,
+        "deterministic_match": true,
+        "digest_sha256": "d5a0c7bb3a958a01d59052e13118f5a51e4ff7a4ff60a6d35db009033ddd27ef"
+      },
+      "bugs": ["BUG-S4-05"]
+    },
+    {
+      "id": "C062",
+      "title": "Cold-GPU Scheduled Flow + parked gpu_srv in preview",
+      "status": "pass",
+      "expected": "apps_plan(environment=preview) and apps_apply succeed with parked GPU at $0/h, requires:[inference], limits.resource_wait_seconds=1200, schedules.daily.prewarm_seconds=300",
+      "actual": "Planned and applied denis8/vg-s4-cold-gpu in preview with placement.backend=broker: compute_mode='parked', usd_per_hour='0.000000', gpu_srv action='park' (usd_at_most='0.000000'), release 7d9fc5f7-c85a-438a-9132-75eb3ef1f7a5 succeeded; flow_head confirmed nightly_gpu_batch active and gpu_srv.server=null.",
+      "evidence": {
+        "app": "denis8/vg-s4-cold-gpu",
+        "release_id": "7d9fc5f7-c85a-438a-9132-75eb3ef1f7a5",
+        "compute_mode": "parked",
+        "usd_per_hour": "0.000000",
+        "gpu_srv_server": null
+      },
+      "bugs": ["BUG-S4-04", "BUG-S4-06"]
+    },
+    {
+      "id": "C063",
+      "title": "Flagship pure Python multi-step Flow full preview chain",
+      "status": "pass",
+      "expected": "flow_head -> flow_test -> flow_run -> executions_list -> execution_trace(include_payloads=True) on environment=preview with untrusted_content wrapping and exact output",
+      "actual": "Full 5-step chain succeeded on denis8/vg-s4-flow-flagship (preview): release a21dd706-2d2d-44f5-af39-eb66304eb508 active; flow_test passed (egress_allowed=false); flow_run created ixn-bjms-voz; executions_list showed status=completed cost_usd=0.000032; execution_trace(include_payloads=True) returned output wrapped in untrusted_content=true with exact 3 normalized/classified records and digest_sha256=14de5ed7f0ce74335c27a8b7d12b34ed987c13708823122f428f9ed890950cb1.",
+      "evidence": {
+        "app": "denis8/vg-s4-flow-flagship",
+        "environment": "preview",
+        "execution_id": "ixn-bjms-voz",
+        "cost_usd": "0.000032",
+        "untrusted_content": true,
+        "digest_sha256": "14de5ed7f0ce74335c27a8b7d12b34ed987c13708823122f428f9ed890950cb1"
+      },
+      "bugs": ["BUG-S4-02", "BUG-S4-05"]
+    },
+    {
+      "id": "C064",
+      "title": "Idempotent flow_run replay dedup with identical operation_key",
+      "status": "pass",
+      "expected": "Calling flow_run twice with identical operation_key returns identical execution_id with no duplicate execution",
+      "actual": "Both calls with operation_key='vg-s4-c063-c064-6be6d60ece' returned execution_id='ixn-bjms-voz' and logical_invocation_id='flow:b65433f3a114dce7090f2edfcdf190731a48da7bb96decccf798f18d0de2416c'. executions_list confirmed only 1 execution created.",
+      "evidence": {
+        "operation_key": "vg-s4-c063-c064-6be6d60ece",
+        "execution_id_1": "ixn-bjms-voz",
+        "execution_id_2": "ixn-bjms-voz",
+        "dedup_verified": true
+      },
+      "bugs": []
+    },
+    {
+      "id": "C065",
+      "title": "Sandbox security: forbidden imports (subprocess, socket, os.system)",
+      "status": "pass",
+      "expected": "Fail-closed lint/sandbox rejection for subprocess, socket, and os.system",
+      "actual": "All 3 forbidden imports (plus dir/getattr builtins) were rejected fail-closed with HTTP 400 code='flow_lint_failed'. (Note: flow_test over-sanitized diagnostic to \"flows/{} forbidden import '…'\", while apps_plan returned exact \"flows/bad.py: forbidden import 'subprocess'\".)",
+      "evidence": {
+        "subprocess": "400 flow_lint_failed",
+        "socket": "400 flow_lint_failed",
+        "os_system": "400 flow_lint_failed",
+        "apps_plan_subprocess": "flows/bad.py: forbidden import 'subprocess'"
+      },
+      "bugs": ["BUG-S4-03"]
+    },
+    {
+      "id": "C066",
+      "title": "Flow syntax error and missing run(ctx, items) diagnostics",
+      "status": "pass",
+      "expected": "apps_plan / flow_test returns clear line-numbered diagnostic error",
+      "actual": "apps_plan returned 400 flow_lint_failed with \"flows/broken.py: '[' was never closed (broken.py, line 2)\" for syntax error and \"flows/broken.py: Flow entry file must define top-level run(ctx, items)\" for missing entrypoint. flow_test also rejected both (with filename/token scrubbed).",
+      "evidence": {
+        "syntax_error_plan": "flows/broken.py: '[' was never closed (broken.py, line 2)",
+        "missing_run_plan": "flows/broken.py: Flow entry file must define top-level run(ctx, items)"
+      },
+      "bugs": ["BUG-S4-03"]
+    },
+    {
+      "id": "C067",
+      "title": "Flow webhook trigger and http policy compilation & webhook URL",
+      "status": "pass",
+      "expected": "apps_plan compiles triggers/http policy and exposes webhook URL/config",
+      "actual": "apps_plan enforced input_schema on signed_sender Flows, compiled triggers.inbound_hook (hmac, 30/min per ip, max 500/hr, budget $0.05/run $0.50/day) and http.allow_hosts=['api.github.com'] in flow_review; flow_head(environment='prod') exposed webhook_url='/api/v1/hooks/flow/denis8/vg-s4-flow-flagship/flows/batch_etl/webhooks/inbound_hook/'.",
+      "evidence": {
+        "webhook_url": "/api/v1/hooks/flow/denis8/vg-s4-flow-flagship/flows/batch_etl/webhooks/inbound_hook/",
+        "egress_hosts": ["api.github.com"],
+        "auth": "hmac",
+        "trigger_class": "signed_sender"
+      },
+      "bugs": ["BUG-S4-07"]
+    },
+    {
+      "id": "C068",
+      "title": "Flow requires pointing to non-existent route alias (ghost_route)",
+      "status": "pass",
+      "expected": "Fail-closed lint/plan rejection",
+      "actual": "apps_plan rejected with 400 {\"code\":\"bad_ref\",\"message\":\"resources.ghost_flow.requires[0]: 'ghost_route' is not declared in this Flow's calls\",\"where\":\"resources.ghost_flow.requires[0]\"}.",
+      "evidence": {
+        "code": "bad_ref",
+        "where": "resources.ghost_flow.requires[0]"
+      },
+      "bugs": []
+    },
+    {
+      "id": "C069",
+      "title": "Flow schedules.prewarm_seconds bounds validation",
+      "status": "pass",
+      "expected": "Validates exact integer range 0..1800 and rejects out-of-range/negative values",
+      "actual": "0, 300, and 1800 succeeded in apps_plan; 1801, 99999, and -10 all failed closed with 400 {\"code\":\"bad_value\",\"message\":\"prewarm_seconds must be an integer from 0 to 1800\",\"where\":\"resources.sched_flow.schedules.daily.prewarm_seconds\"}.",
+      "evidence": {
+        "accepted": [0, 300, 1800],
+        "rejected": [1801, 99999, -10],
+        "error_code": "bad_value"
+      },
+      "bugs": []
+    },
+    {
+      "id": "C070",
+      "title": "execution_retry on completed, failed, and invalid execution_id",
+      "status": "fail",
+      "expected": "Retries failed pure-compute execution cleanly; cleanly rejects completed and invalid execution_ids",
+      "actual": "Invalid/nonexistent execution_id returned clean 404 execution_not_found, BUT on real failed prod execution (ngs-aiut-lvc, status=failed) AND completed prod execution (mro-nupi-fob), execution_retry returned isError=true {outcome:'unknown', detail:{code:'response_unconfirmed'}}. On preview executions (ixn-bjms-voz, cwi-givg-yxi), execution_retry returned 404 execution_not_found because it has no environment parameter.",
+      "evidence": {
+        "prod_failed_exec_id": "ngs-aiut-lvc",
+        "prod_failed_retry": "outcome=unknown, detail.code=response_unconfirmed",
+        "prod_completed_exec_id": "mro-nupi-fob",
+        "prod_completed_retry": "outcome=unknown, detail.code=response_unconfirmed",
+        "preview_exec_id": "cwi-givg-yxi",
+        "preview_retry": "404 execution_not_found (missing environment param)",
+        "invalid_exec_id_retry": "404 execution_not_found"
+      },
+      "bugs": ["BUG-S4-01"]
+    },
+    {
+      "id": "C071",
+      "title": "Private Storage + Files Storage UTF-8 JSON write, read & ETag",
+      "status": "pass",
+      "expected": "Deploy app with flymy/private-storage@^1 + Storage, write UTF-8 JSON, read back exact content & ETag",
+      "actual": "Deployed flagship with private_kv (flymy/private-storage@^1, type=kv) and artifacts_store (kind:Storage, type=files). apps_storage_list listed both. Wrote UTF-8 JSON with Unicode/emoji to gauntlet/config.json and read back exact matching content and SHA-256 ETag (bfab1a0eb6385545cd876129...).",
+      "evidence": {
+        "storages_listed": ["artifacts_store", "private_kv.storage"],
+        "path": "gauntlet/config.json",
+        "content_match": true,
+        "sha256_match": true
+      },
+      "bugs": ["BUG-S4-07"]
+    },
+    {
+      "id": "C072",
+      "title": "apps_storage_list prefix, order, limit=2, cursor pagination across 5 files",
+      "status": "pass",
+      "expected": "Complete non-overlapping sorted pagination across all 5 files",
+      "actual": "Wrote 5 JSON files under gauntlet/page/item-01..05.json. Paginated with prefix='gauntlet/page/', order='path', limit=2 across 3 pages (2+2+1=5 items), zero duplicates, exact alphabetical order, next=null on final page.",
+      "evidence": {
+        "pages": 3,
+        "collected_count": 5,
+        "unique_count": 5,
+        "exact_sorted_match": true
+      },
+      "bugs": []
+    },
+    {
+      "id": "C073",
+      "title": "Optimistic concurrency (stale if_match -> 412, current if_match -> success)",
+      "status": "pass",
+      "expected": "Stale ETag returns 412 precondition_failed with no silent overwrite; current ETag succeeds",
+      "actual": "Write with stale if_match='0'*64 failed with 412 precondition_failed; readback confirmed original SHA-256 unchanged (no silent overwrite); write with current ETag succeeded with new SHA-256 f9f8fa3998d66c1900a049e3a29ed4a3994164e2896673319ddc19ded57be43a.",
+      "evidence": {
+        "stale_status": 412,
+        "stale_code": "precondition_failed",
+        "no_silent_overwrite": true,
+        "new_etag": "f9f8fa3998d66c1900a049e3a29ed4a3994164e2896673319ddc19ded57be43a"
+      },
+      "bugs": []
+    },
+    {
+      "id": "C074",
+      "title": "Binary base64 PNG storage write/read SHA-256 integrity",
+      "status": "pass",
+      "expected": "Binary PNG round-trips via content_base64 with exact byte & SHA-256 match",
+      "actual": "Wrote valid 70-byte 1x1 RGBA PNG via content_base64 to gauntlet/pixel.png; read back identical 70 bytes with exact SHA-256 match (orig == decoded == server == 0a046a8699df2ecff8c76bb65f0afe3d571738698557bf6a6cddaecf2b56f04f).",
+      "evidence": {
+        "path": "gauntlet/pixel.png",
+        "bytes": 70,
+        "sha256": "0a046a8699df2ecff8c76bb65f0afe3d571738698557bf6a6cddaecf2b56f04f",
+        "exact_match": true
+      },
+      "bugs": []
+    },
+    {
+      "id": "C075",
+      "title": "apps_storage_delete with if_match + subsequent read returns 404",
+      "status": "pass",
+      "expected": "Stale if_match rejected with 412; current if_match deletes file; subsequent read returns not-found",
+      "actual": "Delete with stale if_match failed with 412 precondition_failed; delete with current ETag succeeded; subsequent apps_storage_read returned 404 object_not_found.",
+      "evidence": {
+        "stale_delete_status": 412,
+        "valid_delete_ok": true,
+        "read_after_delete": "404 object_not_found"
+      },
+      "bugs": []
+    },
+    {
+      "id": "C076",
+      "title": "apps_secrets_generate (default 32, idempotent repeat, length=64)",
+      "status": "pass",
+      "expected": "Metadata-only response (never echoes value), idempotent repeat preserves existing secret",
+      "actual": "Generated WEBHOOK_SIGNING_KEY (default 32) and API_TOKEN_64 (length=64) returning flymy.app-secret.v1 metadata only (set=true, version=1, generated=true, input_url, zero values echoed). Repeat call for WEBHOOK_SIGNING_KEY preserved identical version=1 and updated_at=2026-12-21T00:34:34.761174+00:00.",
+      "evidence": {
+        "webhook_key_version": 1,
+        "repeat_updated_at_identical": true,
+        "api_token_64_version": 1,
+        "zero_values_echoed": true
+      },
+      "bugs": []
+    },
+    {
+      "id": "C077",
+      "title": "apps_secrets_list metadata-only inspection",
+      "status": "pass",
+      "expected": "Lists secret names and status with zero secret values exposed",
+      "actual": "apps_secrets_list returned both API_TOKEN_64 and WEBHOOK_SIGNING_KEY (set=true, version=1, generated=true, write-only input_url) with zero secret values anywhere in the payload.",
+      "evidence": {
+        "listed_names": ["API_TOKEN_64", "WEBHOOK_SIGNING_KEY"],
+        "zero_values_exposed": true
+      },
+      "bugs": []
+    },
+    {
+      "id": "C078",
+      "title": "apps_plan needs_secret pre-apply gate + write-only link -> clears after generate",
+      "status": "partial",
+      "expected": "apps_plan gates missing required secret with needs_secret + write-only link, then clears after apps_secrets_generate",
+      "actual": "On prod: server secret hard-gated with 400 needs_secret (apps_secrets_list returned write-only input_url) and cleared cleanly to 200 OK with plan_token after apps_secrets_generate; Flow webhook secret soft-gated via secrets_required[0].status='missing' + input_url and cleared to status='set' on prod. HOWEVER on preview: apps_plan(environment='preview') STILL failed with 400 needs_secret even after apps_secrets_generate (BUG-S4-02).",
+      "evidence": {
+        "prod_server_before": "400 needs_secret",
+        "prod_server_after_generate": "200 OK (plan_token issued)",
+        "preview_server_after_generate": "400 needs_secret (BUG-S4-02)",
+        "flow_before_secrets_required_status": "missing",
+        "flow_after_prod_status": "set"
+      },
+      "bugs": ["BUG-S4-02"]
+    },
+    {
+      "id": "C079",
+      "title": "apps_secrets_delete(API_TOKEN_64) + verify removed from apps_secrets_list",
+      "status": "pass",
+      "expected": "Deletes API_TOKEN_64 and apps_secrets_list shows it unset while WEBHOOK_SIGNING_KEY remains set",
+      "actual": "apps_secrets_delete returned {\"deleted\": true}; apps_secrets_list subsequently showed API_TOKEN_64 set=false (declared=true) and WEBHOOK_SIGNING_KEY set=true.",
+      "evidence": {
+        "deleted": true,
+        "api_token_64_set_after": false,
+        "webhook_signing_key_set_after": true
+      },
+      "bugs": []
+    },
+    {
+      "id": "C080",
+      "title": "apps_export_plan + apps_export_apply portable secret-free archive",
+      "status": "pass",
+      "expected": "Lists all source files + export_sha256, produces valid ZIP containing zero secret values",
+      "actual": "apps_export_plan & apps_export_apply returned export_sha256=0cf69098c3b8e30b51a31fd090ce5ffc1e13da4ea30cbc98054ee97d427a15a9 and archive_sha256=6f0fbdac65c7640747334d45afb7dcc1ee3827f29f8161420499f5e80ffd1689 (2965 bytes, verified exact SHA-256 of decoded ZIP). ZIP contained [.env.example, README.export.md, flows/batch_etl.py, flymy.yaml]; .env.example contained only empty secret names (API_TOKEN_64=, WEBHOOK_SIGNING_KEY=) and zero secret values.",
+      "evidence": {
+        "export_sha256": "0cf69098c3b8e30b51a31fd090ce5ffc1e13da4ea30cbc98054ee97d427a15a9",
+        "archive_sha256": "6f0fbdac65c7640747334d45afb7dcc1ee3827f29f8161420499f5e80ffd1689",
+        "zip_sha_verified": true,
+        "files": [".env.example", "README.export.md", "flows/batch_etl.py", "flymy.yaml"],
+        "zero_secret_values": true
+      },
+      "bugs": []
+    }
+  ]
+}

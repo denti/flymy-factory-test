@@ -1,0 +1,285 @@
+{
+  "shard": 2,
+  "title": "Multimodal AI SaaS, Embedded Agents, ToolAccess, Jobs, Refactor & Lifecycle Guards",
+  "executed_at": "2026-12-21T00:42:00Z",
+  "flagship_app": "denis8/vg-s2-multimodal-flagship",
+  "flagship_path": "/Users/denti/Projects/FlyMyAI/flymy-factory-test/vercel-100-gauntlet/shard2-multimodal-ai-saas",
+  "estimated_total_spend_usd": 0.004,
+  "summary": {
+    "total": 20,
+    "PASS": 12,
+    "FAIL": 0,
+    "PLATFORM_BUG": 5,
+    "DOCS_GAP": 3
+  },
+  "cases": [
+    {
+      "id": "C021",
+      "name": "Vision VLM app (gemini-3.8-flash + thinking_level: low) preview deploy + HTTP 200",
+      "status": "PASS",
+      "app": "denis8/vg-s2-c021-vision",
+      "evidence": {
+        "plan": "ok (525ms, plan_token issued, change: create site web with inspect (model))",
+        "apply_preview": "succeeded (release 013f7d43-ad8b-41da-9ad0-300f4828dcc5, version 1)",
+        "preview": "projects_preview returned preview_url https://app.flymy.ai/projects/denis8/vg-s2-c021-vision (HTTP 200) and signed view.frame_url for site 01a29603-e086-d6ef-23a5-ff6301ae627a",
+        "cleanup": "projects_stop(environment=preview) succeeded; projects_delete returned 404 not_found on preview-only app (tracked in C040)"
+      },
+      "notes": "projects_preview requires canonical app:<owner>/<name> project_id prefix."
+    },
+    {
+      "id": "C022",
+      "name": "Voice/Audio multimodal route (audio_data_url + thinking_level matrix)",
+      "status": "PASS",
+      "app": "denis8/vg-s2-c022-audio",
+      "evidence": {
+        "thinking_level_medium": "apps_plan + apps_apply(preview) succeeded (release bd64ac2b-1172-47da-a1de-4a4c0095d540)",
+        "thinking_level_high": "apps_plan(preview) succeeded (plan_token issued)",
+        "thinking_level_ultra": "rejected with HTTP 400 bad_value: 'modules.web.with.calls.transcribe.input.thinking_level: must be low, medium, high'",
+        "cleanup": "projects_stop(environment=preview) succeeded"
+      }
+    },
+    {
+      "id": "C023",
+      "name": "typed_decision JSON-schema route (TypeSafe Jev 1.13)",
+      "status": "PASS",
+      "app": "denis8/vg-s2-c023-typed-decision",
+      "evidence": {
+        "plan": "ok (change: create site web with triage (jev))",
+        "apply_preview": "succeeded (release 9dcdda05-8ef7-4f2e-9bab-10b6d0328092, version 1)",
+        "schema_findings": "site-bridge requires model: 'typesafe/jev-1.13' (not 'typesafe-jev-1.13' or demo/catalog slug 'flymyai/typesafe-jev-1_13') and input.questions as a map keyed by question name with lowercase type in ('choice', 'noul', 'score').",
+        "cleanup": "projects_stop(environment=preview) succeeded"
+      }
+    },
+    {
+      "id": "C024",
+      "name": "image_generation route (nano-banana-2) pinned price & reserve_usd check",
+      "status": "PASS",
+      "app": "denis8/vg-s2-c024-imagegen",
+      "evidence": {
+        "plan_valid_reserve": "reserve_usd: '0.071' -> plan ok (311ms, change: create site web with generate (media))",
+        "plan_low_reserve": "reserve_usd: '0.01' -> cleanly refused HTTP 400 over_budget: 'imggen: flymyai/nano-banana-2 costs $0.071000000000 per image, above reserve_usd $0.01'",
+        "plan_invalid_inputs_field": "input.inputs: [prompt] refused with HTTP 400 unknown_field: 'modules.web.with.calls.generate.input.inputs is not an image route input'",
+        "pricing_note": "demo/catalog reports nano-banana-2 from $0.067/image (CALCULATED), while site-bridge page_call:media pins $0.071/image."
+      }
+    },
+    {
+      "id": "C025",
+      "name": "prediction route (fixed-USD ByteDance/WAN vs refused variable/GPU)",
+      "status": "PLATFORM_BUG",
+      "app": "denis8/vg-s2-c025-prediction",
+      "bug_severity": "P1",
+      "evidence": {
+        "schema_validation": "Strict bounded schema enforced: objects require <=32 properties & additionalProperties: false; strings require finite maxLength.",
+        "refused_variable": "flymyai/bytedance-seedance-2_5-text-to-video -> 400 prediction_price ('Prediction v1 requires a positive fixed USD price; token, calculated and variable prices are unsupported.')",
+        "refused_gpu": "flymyai/qwen-image-lora-fast, bfl-flux-pro-canny, imagen-4-fast, latentsync, qwen-image-lora-trainer -> 400 prediction_gpu ('GPU model admission is unsupported by prediction v1.')",
+        "refused_google_jev": "flymyai/nano-banana -> 400 prediction_handler ('Google/Jev delegate to another billing boundary.')",
+        "broken_supported_models": "ALL 49 ByteDance/WAN/Hunyuan models in demo/catalog (including bytedance-seedream, bytedance-seedream-4_5, bytedance-seedream-5_0_lite) are now pricing_strategy=CALCULATED and fail with 400 prediction_price. Meanwhile wan-2.2-fast and hunyuan-world cited in apps_catalog (page_call:prediction) do not exist in the catalog (400 prediction_model). Every single one of the 6 remaining FIXED models in demo/catalog fails prediction_gpu or prediction_handler. Zero live public models currently pass ModelAccess capability=prediction."
+      }
+    },
+    {
+      "id": "C026",
+      "name": "Multi-route AI SaaS flagship (4 routes + private-storage + rate_limit + callWithMeta -> preview -> prod)",
+      "status": "PLATFORM_BUG",
+      "app": "denis8/vg-s2-multimodal-flagship",
+      "bug_severity": "P1",
+      "evidence": {
+        "flagship_routes": ["inspect (model/vision)", "transcribe (model/audio)", "triage (jev/typed_decision)", "generate (media/image_generation)"],
+        "storage": "flymy/private-storage@^1 (vault.storage, encrypted kv, scope: viewer, retention: 30d)",
+        "preview_deploy": "apps_plan + apps_apply(preview) succeeded (release 1d943cc4-e5ee-4154-ad66-9cd77e663f5d); projects_preview returned HTTP 200 on preview_url, frame_url, and flymy.settings.json",
+        "promote_v1_bug": "First projects_promote(preview -> prod) failed with 409 ack_required ('Review and confirm these changes with an owner web JWT', escalations: ['project_budget']) while returning ack_url: null (giving MCP/API users no browser approval link). Yet direct apps_apply(environment='prod') with the exact same manifest and API key succeeded immediately (release 187a94ad-3910-4509-b0e4-a21090a09252) without any ack gate!",
+        "promote_v2_success": "After prod existed, preview v2 (version 1.0.1) promoted cleanly via 2-step projects_promote(preview -> prod): generation 2, release_number 4, trace_id 776bb1af26d14e75bbe3e1ae6b23dbb4."
+      }
+    },
+    {
+      "id": "C027",
+      "name": "Billing matrix on direct model routes (viewer vs visitor vs owner vs sponsor caps)",
+      "status": "DOCS_GAP",
+      "app": "denis8/vg-s2-c027-billing",
+      "evidence": {
+        "accepted": [
+          "billing.payer: viewer (with viewer.per_day_usd) + route payer: viewer",
+          "billing.payer: owner (private) + route payer omitted",
+          "billing.payer: sponsor + explicit caps (per_day_usd, per_visitor_day_usd, then: stop) + route payer omitted",
+          "billing.payer: sponsor + explicit caps (then: viewer) + route payer: viewer",
+          "billing.payer: sponsor with NO caps + route payer omitted"
+        ],
+        "rejected": [
+          "billing.payer: visitor -> 400 unsupported: 'billing.payer: visitor is not run yet'",
+          "route payer: visitor on page_call:model -> 400 unsupported: 'visitor on a model route is not run yet (owner/visitor on server routes, viewer on jev, model and media routes)'",
+          "route payer: owner on page_call:model (public or private) -> 400 unsupported: 'owner on a model route is not run yet (owner/visitor on server routes, viewer on jev, model and media routes)'"
+        ],
+        "docs_gap": "docs.flymy.ai/agents/guides/projects only mentions 'payer: visitor' (server routes) and omits the split where app-level billing.payer and direct model/jev/media routes require 'viewer' and refuse 'visitor' and 'owner'."
+      }
+    },
+    {
+      "id": "C028",
+      "name": "max_request_kb on direct page_call:model routes (64 / 256 / 1024 / 2048 / 8192)",
+      "status": "DOCS_GAP",
+      "app": "denis8/vg-s2-c028-reqkb",
+      "evidence": {
+        "with_image_data_url": {
+          "64": "ACCEPTED",
+          "256": "ACCEPTED",
+          "1024": "ACCEPTED",
+          "2048": "ACCEPTED",
+          "8192": "REJECTED 400 unsupported: 'a route takes at most 7340 KB a request on this platform'"
+        },
+        "without_media_input": {
+          "64": "rejected by inputs check (needs image_data_url, image_url or audio_data_url)",
+          "256": "REJECTED 400 unsupported: 'a route takes at most 65 KB a request on this platform'"
+        },
+        "docs_gap": "skill.md and docs/agents/guides/projects state 'HTTP routes: max_request_kb (1-1024, default 64)' without mentioning model routes accept up to 7340 KB (7 MiB). Additionally, apps_catalog section:route lists max_request_kb with numeric max: 65536 and default: 65536 (bytes) for a KB-named field."
+      }
+    },
+    {
+      "id": "C029",
+      "name": "Text-only model_capability:text route check",
+      "status": "PLATFORM_BUG",
+      "app": "denis8/vg-s2-c029-text",
+      "bug_severity": "P2",
+      "evidence": {
+        "prompt_only": "REJECTED 400 invalid_calls: 'modules.web.with.calls.ask: the page bridge refuses it: flymy.site.json calls[0].inputs needs image_data_url, image_url or audio_data_url'",
+        "with_image_data_url": "ACCEPTED and silently compiled to a vision model route (ask (model))",
+        "ux_bug": "Declaring capabilities: [text] does NOT warn at ModelAccess or guide the developer toward flymy/embedded-agent; instead it leaks a confusing low-level flymy.site.json error demanding image/audio input."
+      }
+    },
+    {
+      "id": "C030",
+      "name": "Cheap live gemini-3.8-flash call + projects_logs / projects_traces / projects_trace_get",
+      "status": "PASS",
+      "app": "denis8/vg-s2-multimodal-flagship",
+      "evidence": {
+        "live_vlm_call": "analyze_media(model=gemini-3.8-flash, thinking_level=low, max_output_tokens=256) succeeded: analysis='Pixel wing', charge_usd='$0.00110475', input_tokens=1098, output_tokens=75, thinking_tokens=73, finish_reason='STOP'",
+        "preview_observability": "projects_logs(environment='preview') surfaced trace_id 92256bd0fa984a148f30757e6eabfcd0; projects_trace_get(environment='preview', include_events=true) returned full trace events (status=ok, release=1).",
+        "prod_observability": "projects_trace_get(environment='prod', trace_id='776bb1af26d14e75bbe3e1ae6b23dbb4', include_events=true) returned full trace events (status=ok, release=4, version=3, generation=2).",
+        "dx_note": "projects_trace_get defaults to environment='prod' when omitted and returns 404 Not found for preview trace_ids unless environment='preview' is passed explicitly."
+      }
+    },
+    {
+      "id": "C031",
+      "name": "flymy/embedded-agent@^1 + flymy/site-bridge@^1 (page_call:agent) preview apply",
+      "status": "PLATFORM_BUG",
+      "app": "denis8/vg-s2-c031-embedded-agent",
+      "bug_severity": "P1",
+      "evidence": {
+        "plan": "ok (489ms, changes: create agent summarizer on claude-haiku-4-5 + create site web with summarize (agent))",
+        "apply_preview": "started cleanly (release bfe03aba-0646-44cf-86a2-64ec3d474fb2, task ca7f6d2f-84c3-44a4-9512-8918fd24fd55, deployment 6005a388-4799-43f0-bc84-9fdbccac1a3c)",
+        "freeze_failure": "apps_status transitioned to status='failed' (code='probe_failed') on probe execution wct-qgtb-cuz. Inspecting get_run('wct-qgtb-cuz') proved the agent SUCCEEDED in calling save_result with valid JSON output ({'summary': ...}), but the subsequent empty assistant turn failed settlement with: BudgetConflict: ['The paid LLM response is empty; its outcome is unresolved.']",
+        "cleanup": "projects_stop(environment=preview) succeeded"
+      }
+    },
+    {
+      "id": "C032",
+      "name": "kind: Agent with kind: ToolAccess (tavily, firecrawl, app_storage) + budgets",
+      "status": "DOCS_GAP",
+      "app": "denis8/vg-s2-c032-toolaccess",
+      "evidence": {
+        "app_storage_in_toolaccess": "REJECTED 400 unsupported: \"tool 'app_storage': an agent gets it from Agent.storage (the embedded-agent module's with.storage), not from a ToolAccess\"",
+        "fixed_plan": "With tavily + firecrawl as ToolAccess and docs_store wired via Agent.storage (read_write), apps_plan succeeded cleanly (360ms): researcher granted tools [app_storage, firecrawl, tavily], project budget ($2/day, $20/mo), agent budget ($1/day, $10/mo), per-tool budgets ($0.50/day, $5/mo) and rate_limit (10/min per app).",
+        "docs_gap": "apps_catalog kind:ToolAccess (field budget & field rate_limit) explicitly lists 'app_storage' as a valid ToolAccess tool, contradicting apps_plan which rejects mcp: app_storage."
+      }
+    },
+    {
+      "id": "C033",
+      "name": "kind: Agent with UTC schedules (cron)",
+      "status": "PASS",
+      "app": "denis8/vg-s2-c033-schedules",
+      "evidence": {
+        "plan_prod": "apps_plan(environment='prod') succeeded and compiled schedules.daily_utc (cron='0 9 * * *', timezone='UTC', input={'topic': 'ai-infrastructure'}, budget={'per_run_usd': '0.05'}) inside digest_agent change.",
+        "plan_preview_note": "apps_plan(environment='preview') succeeded with automation_enabled=false and silently omitted schedules from changes without emitting a note.",
+        "schema_note": "Agent.system must reference a template file path (e.g. prompts/digest.md), not an inline prompt string."
+      }
+    },
+    {
+      "id": "C034",
+      "name": "kind: Job batch agent config + unsupported field refusal",
+      "status": "PASS",
+      "app": "denis8/vg-s2-c034-job",
+      "evidence": {
+        "plan_prod": "apps_plan(environment='prod') succeeded and compiled backfill_once as kind='job', action='register', agent='batch_worker', input={'batch_id': 'batch-2026-12-21'}, budget={'per_run_usd': '0.05'}.",
+        "unsupported_timeout": "Adding timeout: 60s cleanly refused with HTTP 400 unsupported: 'resources.backfill_once.timeout: Job business deadlines are not run yet'.",
+        "plan_preview_note": "apps_plan(environment='preview') sets automation_enabled=false and silently omits Job resources from changes."
+      }
+    },
+    {
+      "id": "C035",
+      "name": "kind: Agent + kind: ModelAccess + flymy/site-bridge@^1 full Vercel AI-agent SaaS",
+      "status": "PASS",
+      "app": "denis8/vg-s2-c035-full-agent-saas",
+      "evidence": {
+        "plan": "ok (484ms): planner_agent (embedded agent on claude-haiku-4-5 + app_storage read_write on notes_store) + web site (inspect model route + plan_goal agent route) + notes_store",
+        "apply_preview": "release 48e69783-32d7-4feb-a137-6b4e225a3738 completed end-to-end with status='succeeded', planner_agent state='active', frozen version d530e232-e714-41e3-a90f-542bf7160a6d, deployment 4d75be94-0ce2-46ec-af55-41161e15b414 (probe execution pqv-okvw-ley).",
+        "cleanup": "projects_stop(environment=preview) succeeded"
+      }
+    },
+    {
+      "id": "C036",
+      "name": "refactor (moved / removed) non-destructive rename plan on applied app",
+      "status": "PASS",
+      "app": "denis8/vg-s2-c036-refactor",
+      "evidence": {
+        "v1_apply": "applied legacy_store + old_cache cleanly in preview",
+        "v2_plan": "refactor.moved (legacy_store -> active_store) planned as kind='rename', action='move' ('was legacy_store; the same resource keeps its identity') + storage update (zero data loss); refactor.removed (old_cache, retain_data: false) planned as action='remove'.",
+        "validation_checks": "Verified bare resource names required (not 'resources.<name>'), and retain_data: true on storage removal is refused with clear guidance to omit from config instead.",
+        "cleanup": "projects_stop(environment=preview) succeeded"
+      }
+    },
+    {
+      "id": "C037",
+      "name": "lifecycle.protect fail-closed guard on protected resource",
+      "status": "PASS",
+      "app": "denis8/vg-s2-c037-protect",
+      "evidence": {
+        "v1_apply": "applied critical_vault with lifecycle.protect: true (plan.protected=['critical_vault'])",
+        "omit_from_config": "omitting critical_vault from resources safely plans action='orphan' (retains data, does not delete)",
+        "destructive_remove_blocked": "adding refactor.removed for critical_vault without removing protect first is blocked fail-closed with HTTP 400 protected: 'critical_vault is protected (lifecycle.protect); apply without protect first, then remove it'",
+        "cleanup": "projects_stop(environment=preview) succeeded on both c037-protect and c037-protect-agent"
+      }
+    },
+    {
+      "id": "C038",
+      "name": "Refused/unserved kinds (Team, Trigger, Watcher, Schedule + watchers section)",
+      "status": "PASS",
+      "app": "denis8/vg-s2-c038-refused-*",
+      "evidence": {
+        "Team": "HTTP 400 unsupported: 'Team: teams are not run from configs yet; an agent delegates to subagents in its run'",
+        "Trigger": "HTTP 400 unsupported: 'Trigger: triggers are not run from configs yet'",
+        "Watcher_kind": "HTTP 400 unknown_kind: \"'Watcher' is not a resource kind of the flymy.ai/v1alpha1 language (kinds: ...)\"",
+        "watchers_section": "HTTP 400 unsupported: 'watchers: the product Watcher is not available yet'",
+        "Schedule": "HTTP 400 unsupported: 'Schedule: standalone Schedule resources are not run; use the UTC Agent.schedules subset'",
+        "http_500_count": 0
+      }
+    },
+    {
+      "id": "C039",
+      "name": "x-* extension fields (x-vercel-origin, x-custom, metadata/resource/billing x-*)",
+      "status": "PASS",
+      "app": "denis8/vg-s2-c039-extensions",
+      "evidence": {
+        "plan": "ok (313ms, plan_token issued, 0 errors)",
+        "reported_notes": [
+          "x-vercel-origin skipped: x-* extensions are free",
+          "x-custom skipped: x-* extensions are free",
+          "metadata.x-owner-note skipped: x-* extensions are free",
+          "resources.vlm.x-vercel-sdk-provider skipped: x-* extensions are free",
+          "billing.x-finance-tag skipped: x-* extensions are free"
+        ]
+      }
+    },
+    {
+      "id": "C040",
+      "name": "projects_agent + projects_get + projects_health on flagship (+ preview-only lifecycle bug)",
+      "status": "PLATFORM_BUG",
+      "app": "denis8/vg-s2-multimodal-flagship",
+      "bug_severity": "P1",
+      "evidence": {
+        "after_prod_deploy": {
+          "projects_get": "200 OK (status='active', site=01a29608-c9ed-e1db-90d2-46840b75230e, money metrics populated)",
+          "projects_health": "200 OK (status='healthy', run_state='running', head_release_status='succeeded', sites=1)",
+          "projects_agent": "200 OK (created=true, agent=1f81a4f5-e2f6-41f4-9df4-15a9612c5cf9, model='claude-sonnet-5-5')"
+        },
+        "preview_only_bug": "Before prod existed (and on ALL 8 preview-only scratch apps), projects_get, projects_health, projects_agent, AND projects_delete(confirm=True) all returned 404 {'code':'not_found','message':'no such project'}, and both projects_list and apps_list omitted preview-only apps completely — even while projects_preview, projects_promote, projects_environments, projects_logs, projects_traces, and projects_stop(environment='preview') recognized them! Preview-only apps currently cannot be listed or deleted via public MCP tools."
+      }
+    }
+  ]
+}

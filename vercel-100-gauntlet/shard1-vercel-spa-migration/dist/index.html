@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaCloud Console - v1.0.0</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <img src="./assets/logo.svg" alt="NovaCloud" width="28" height="28" />
+    <strong>NovaCloud Billing & Analytics Console</strong>
+    <span class="badge" data-release="v1.0.0">v1.0.0</span>
+    <nav>
+      <a href="/" data-link>Overview</a>
+      <a href="/dashboard/billing/42" data-link>Invoice #42</a>
+      <a href="/settings/team" data-link>Team</a>
+    </nav>
+  </header>
+  <main id="app" data-version="v1.0.0">
+    <h1>NovaCloud Billing & Analytics Console (v1.0.0)</h1>
+    <p id="route-view">Loading route...</p>
+  </main>
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>

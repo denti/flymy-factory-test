@@ -1,0 +1,130 @@
+apiVersion: flymy.ai/v1alpha1
+kind: App
+metadata:
+  name: denis8/vg-noca-fleet-gpu
+  title: NVIDIA NOCA Fleet Control Plane (FlyMy.AI GPU)
+  description: "NVIDIA NOCA reproduction on FlyMy.AI: parked RTX 4090 Qwen3-VL-4B-Instruct Executor, Gemini 3.8 Flash Cloud Planner/Assessor, deterministic 5-control security Flows, private trajectory storage, and 8-pane operator dashboard."
+  version: "1.0.0"
+  labels:
+    gauntlet: vercel-100
+    shard: "6"
+    reference: nvidia-noca
+runtime:
+  compatibility_date: "2026-10-01"
+access:
+  visibility: private
+billing:
+  payer: owner
+  budgets:
+    project:
+      per_day_usd: "10.00"
+      per_month_usd: "100.00"
+secrets:
+  TARGET_CONTROLLER_TOKEN:
+    description: "Bearer token isolating NOCA target-controller authority from untrusted agent action payloads"
+    purpose: general
+    required: true
+resources:
+  planner_vlm:
+    kind: ModelAccess
+    model: gemini-3.8-flash
+    capabilities:
+      - vision
+  traces_store:
+    kind: Storage
+    type: files
+    scope: app
+    retention: 30d
+  noca_controller:
+    kind: Flow
+    engine: flymy/code@1
+    runtime: python-core
+    entry: ./flows/noca_controller.py
+    calls:
+      executor:
+        target: ${modules.executor_gpu.outputs.server}
+        mode: http
+        path: /v1/chat/completions
+    requires: [executor]
+    limits:
+      resource_wait_seconds: 1200
+      wall_seconds: 60
+      compute_seconds: 30
+      max_output_bytes: 65536
+    budget:
+      per_run_usd: "0.05"
+      per_day_usd: "1.00"
+      on_exhausted: stop
+  noca_verifier:
+    kind: Flow
+    engine: flymy/code@1
+    runtime: python-core
+    entry: ./flows/noca_verifier.py
+    limits:
+      wall_seconds: 60
+      compute_seconds: 30
+      max_output_bytes: 65536
+      max_concurrency: 8
+    budget:
+      per_run_usd: "0.01"
+      per_day_usd: "0.50"
+      on_exhausted: stop
+modules:
+  executor_gpu:
+    use: flymy/rented-server@^1
+    with:
+      type: model_server
+      stack: flymy/stack-vllm@1
+      args:
+        - --model
+        - Qwen/Qwen3-VL-4B-Instruct
+        - --max-model-len
+        - "8192"
+        - --enable-prefix-caching
+      port: 8000
+      access: private
+      gpu:
+        class: rtx-4090
+        count: 1
+      placement:
+        backend: broker
+      power:
+        policy: manual
+      ttl: 30m
+      idle_stop: 15m
+      max_usd_per_hour: "1.10"
+      budget:
+        per_day_usd: "10.00"
+  web:
+    use: flymy/site-bridge@^1
+    with:
+      path: ./site
+      settings:
+        app_name: "NVIDIA NOCA Fleet Control Plane"
+        executor_model: "Qwen/Qwen3-VL-4B-Instruct"
+        planner_model: "gemini-3.8-flash"
+        gpu_policy: "manual-parked"
+        sandboxes: "8"
+      calls:
+        executor:
+          target: ${modules.executor_gpu.outputs.server}
+          path: /v1/chat/completions
+          max_request_kb: 512
+          rate_limit:
+            per_minute: 30
+            per: viewer
+          payer: visitor
+        planner:
+          target: ${resources.planner_vlm}
+          max_request_kb: 1024
+          rate_limit:
+            per_minute: 30
+            per: viewer
+          payer: viewer
+          input:
+            inputs:
+              - image_data_url
+              - prompt
+            thinking_level: medium
+            max_output_tokens: 512
+            system: "You are the NVIDIA NOCA Planner and Assessor. Propose concise typed plan steps or assess whether recorded observations satisfy every task requirement with explicit evidence IDs."

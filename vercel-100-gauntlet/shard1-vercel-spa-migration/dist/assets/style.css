@@ -1,0 +1,6 @@
+body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #0b1020; color: #f1f5f9; }
+.topbar { display: flex; align-items: center; gap: 14px; padding: 14px 24px; background: #131b31; border-bottom: 1px solid #243052; }
+.topbar nav { margin-left: auto; display: flex; gap: 14px; }
+.topbar a { color: #93c5fd; text-decoration: none; }
+.badge { background: #1d4ed8; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+main { max-width: 820px; margin: 40px auto; padding: 24px; background: #11182c; border-radius: 12px; border: 1px solid #243052; }

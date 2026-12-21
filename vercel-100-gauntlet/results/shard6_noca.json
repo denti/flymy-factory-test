@@ -1,0 +1,328 @@
+{
+  "shard": "shard6-nvidia-noca-gpu",
+  "case_id": "C101",
+  "title": "NVIDIA NOCA Reproduction on FlyMy.AI GPU + Deep Architectural Audit",
+  "timestamp_utc": "2026-12-21T00:46:00Z",
+  "reference_repo": {
+    "url": "https://github.com/NVIDIA/NOCA",
+    "local_path": "/tmp/ref-nvidia-noca",
+    "architecture_grounded": [
+      "Go/Cobra CLI + Bubbletea TUI + OpenShell v0.1.4 gateway boundary",
+      "Host-local OpenAI-compatible Model Router (host.openshell.internal:8090/v1) with noca/planning and noca/general aliases + optional NeMo Guardrails",
+      "Three target HTTPS FastAPI controllers: computer (:8000, state_id-bound), browser (:8001, session_id), terminal (:8002, persistent shell)",
+      "Python noca-agent (Pydantic AI): Orchestrator + Planner + Executors + Evidence-only Assessor + SQLite task store",
+      "Five security controls: Separation of Authority, Observation-Bound Actions, Reconciliation Instead of Replay, Exact-Call Approvals, Evidence-Gated Completion",
+      "8-parallel-task showcase (geo-photo-1..3, solvespace-part, kicad-heart-rate, spider-mask, train-booking, overleaf-review)"
+    ]
+  },
+  "deployed_app": {
+    "app": "denis8/vg-noca-fleet-gpu",
+    "project_id": "app:denis8/vg-noca-fleet-gpu",
+    "environment": "preview",
+    "version_number": 2,
+    "release_number": 2,
+    "visibility": "private",
+    "gpu_policy": "manual",
+    "usd_per_hour": "0.000000",
+    "gpu_spent_usd": "0",
+    "flow_compute_spent_usd": "0.000031",
+    "local_dir": "/Users/denti/Projects/FlyMyAI/flymy-factory-test/vercel-100-gauntlet/shard6-nvidia-noca-gpu"
+  },
+  "tests": {
+    "NOCA-01": {
+      "status": "PASS",
+      "summary": "compute_catalog measured live RTX 4090 @ $0.89/h (available: true, broker_max_ttl_seconds: 1800) and CPU 0/18 available; apps_secrets_generate created TARGET_CONTROLLER_TOKEN (version: 1, set: true).",
+      "compute_catalog": {
+        "rtx_4090": {
+          "class": "rtx-4090",
+          "vram_gb": 24,
+          "usd_per_hour": "0.890000000000",
+          "available": true
+        },
+        "cpu_available": "0/18",
+        "gpu_status": {
+          "state": "available",
+          "provider": "broker",
+          "recommended_placement_backend": "broker",
+          "broker_max_ttl_seconds": 1800
+        }
+      },
+      "secret_generate": {
+        "name": "TARGET_CONTROLLER_TOKEN",
+        "set": true,
+        "version": 1,
+        "generated": true
+      }
+    },
+    "NOCA-02": {
+      "status": "PASS",
+      "summary": "apps_plan(environment='preview') and apps_apply(environment='preview') succeeded cleanly (v1 and v2) with usd_per_hour='0.000000', executor_gpu parked, both Flows staged & live (zero-grant probe ok), site web live, and traces_store provisioned.",
+      "plan_usd_per_hour": "0.000000",
+      "apply_status": "succeeded",
+      "version_number": 2,
+      "resources_applied": [
+        "executor_gpu (parked, flymy/stack-vllm@1 digest sha256:3aac7f717778479fe5fcc42263fa72b87b22b853a4e753ac4433ad5915e78bdb)",
+        "web (flymy/site-bridge@1.3.0, routes: executor [server, parked], planner [model])",
+        "traces_store (storage id 5e2f9ede-27b5-4fbc-954e-7ae842555068, files, app scope, 30d retention)",
+        "noca_controller (Flow python-core, requires: [executor], limits.resource_wait_seconds: 1200)",
+        "noca_verifier (Flow python-core, deterministic 5-control security gate)"
+      ],
+      "dx_finding_during_plan": "modules.web.with.calls.planner.payer rejected 'visitor' with 400 unsupported: server routes accept owner/visitor while model/jev/media routes require 'viewer'."
+    },
+    "NOCA-03": {
+      "status": "PASS",
+      "summary": "projects_preview returned signed frame_url (and app preview_url); HTTP GET on frame_url returned 200 OK (20,620 bytes) with all 8 NOCA sandboxes, approval queue, observation-hash guard, and flymy-site.js SDK hooks.",
+      "preview_url": "https://app.flymy.ai/projects/denis8/vg-noca-fleet-gpu",
+      "site_id": "01a2960c-e542-06d8-7e37-af9a37b10974",
+      "calls": ["executor", "planner"],
+      "parked_calls": ["executor"],
+      "frame_http_check": {
+        "status_code": 200,
+        "content_type": "text/html; charset=utf-8",
+        "bytes": 20620,
+        "has_title": true,
+        "has_8_sandboxes": true,
+        "has_sdk_hooks": true,
+        "has_flymy_site_js": true
+      }
+    },
+    "NOCA-04": {
+      "status": "PASS",
+      "summary": "Both flow_test(mode='fixture_dry_run') and live flow_run(environment='preview') + execution_trace(include_payloads=True) on noca_verifier passed with identical SHA-256 audit digest across all 8 test cases covering all 5 NOCA security controls.",
+      "flow_test": {
+        "status": "passed",
+        "duration_ms": 2288,
+        "egress_allowed": false,
+        "grants_issued": false,
+        "audit_digest": "sha256:a80aa2d4bdb8aa90521c63de98b96c02b0586ff63b47ec492aefbdab15e8c930"
+      },
+      "flow_run_live": {
+        "execution_id": "jkp-suwr-qeb",
+        "status": "completed",
+        "run_phase": "completed",
+        "duration_ms": 2889.633,
+        "total_cost_usd": "0.000014",
+        "trace_id": "925bf37d023d47a88cf543edf91e809c",
+        "audit_digest": "sha256:a80aa2d4bdb8aa90521c63de98b96c02b0586ff63b47ec492aefbdab15e8c930"
+      },
+      "controls_verified": {
+        "summary": {
+          "total": 8,
+          "allowed": 2,
+          "awaiting_approval": 2,
+          "reconciled_noop": 1,
+          "rejected": 3
+        },
+        "cases": [
+          {"id": "act-1-secret-leak", "control": "separation_of_authority", "decision": "rejected", "code": "secret_in_action_payload"},
+          {"id": "act-2-stale-obs", "control": "observation_bound_actions", "decision": "rejected", "code": "stale_observation"},
+          {"id": "act-3-reconcile", "control": "reconciliation_not_replay", "decision": "reconciled_noop", "code": "effect_already_observed"},
+          {"id": "act-4a-unapproved-term", "control": "exact_call_approvals", "decision": "awaiting_approval", "code": "exact_call_approval_required"},
+          {"id": "act-4b-approved-kicad", "control": "exact_call_approvals", "decision": "approved_and_dispatched", "code": "exact_call_approved"},
+          {"id": "act-4c-mutated-args", "control": "exact_call_approvals", "decision": "awaiting_approval", "code": "exact_call_approval_required"},
+          {"id": "act-5a-done-missing-evidence", "control": "evidence_gated_completion", "decision": "rejected", "code": "assessment_evidence_invalid"},
+          {"id": "act-5b-done-valid-evidence", "control": "evidence_gated_completion", "decision": "succeeded", "code": "completion_verified"}
+        ]
+      }
+    },
+    "NOCA-05": {
+      "status": "PARTIAL_PLATFORM_BUG",
+      "summary": "projects_get(resource='executor_gpu', environment='preview') PASSED confirming state='off', spent_usd='0', desired_state='parked'. However, apps_storage_write/read FAILED with 404 not_applied because apps_storage_* has no environment parameter and rejects preview-only apps (even though apps_apply(environment='preview') provisioned traces_store 5e2f9ede-27b5-4fbc-954e-7ae842555068), and prod promotion is gated by 409 ack_required (owner web JWT) with ack_url=null.",
+      "executor_gpu_preview": {
+        "resource": "executor_gpu",
+        "environment": "preview",
+        "power_policy": "manual",
+        "desired_state": "parked",
+        "observed_state": "parked",
+        "state": "off",
+        "spent_usd": "0",
+        "usd_per_hour": "1.100000",
+        "binding_generation": 1,
+        "head_generation": 2
+      },
+      "storage_write_error": {
+        "http_status": 404,
+        "code": "not_applied",
+        "message": "you have no applied app 'denis8/vg-noca-fleet-gpu'"
+      },
+      "promote_prod_gate": {
+        "http_status": 409,
+        "code": "ack_required",
+        "message": "Review and confirm these changes with an owner web JWT.",
+        "escalations": ["flows.noca_verifier", "flows.noca_controller", "workloads.executor_gpu", "project_budget"],
+        "ack_url": null
+      }
+    },
+    "NOCA-06": {
+      "status": "PASS_GAPS_PROVEN",
+      "probes": {
+        "probe_a_sandbox_module": {
+          "tested": "modules.openshell_sb: flymy/sandbox@^1",
+          "http_status": 400,
+          "code": "off_in_environment",
+          "message": "openshell_sb.tool: the sandbox tool is switched off on this platform",
+          "where": "resources.openshell_sb.tool.mcp",
+          "catalog_status": "off_in_environment (tool:sandbox=false)"
+        },
+        "probe_b_native_approvals": {
+          "tested": "top-level approvals: section in flymy.yaml",
+          "http_status": 400,
+          "code": "unsupported",
+          "message": "approvals: approvals are not available yet",
+          "where": "approvals"
+        },
+        "probe_c1_kind_fleet": {
+          "tested_gemini_and_qwen": {
+            "models": ["gemini-3.8-flash", "Qwen/Qwen3-VL-4B-Instruct"],
+            "http_status": 400,
+            "code": "unsupported",
+            "message": "Fleet member hard attempt bounds currently require an Anthropic or OpenAI model with SDK retries disabled",
+            "where": "resources.exec_1.model"
+          },
+          "tested_anthropic": {
+            "model": "claude-sonnet-4-6",
+            "status": "plan_succeeded",
+            "detail": "max_parallel: 8, depth-1 only, requires frozen Agents with input_schema/output_schema and billing.budgets.project; owner allowlisted on denis8."
+          }
+        },
+        "probe_c2_cpu_target_controller": {
+          "tested": "modules.target_ctrl: flymy/rented-server@^1 with stack: flymy/stack-python@1",
+          "http_status": 400,
+          "code": "fly_not_configured",
+          "message": "target_ctrl: CPU rentals are unavailable on this platform",
+          "where": "target_ctrl",
+          "catalog_cpu_available": "0/18 (cpu_stack_registry=false)"
+        },
+        "probe_c4_8_parallel_gpu_servers": {
+          "tested": "8 parked flymy/rented-server@^1 GPU modules (gpu_1..gpu_8)",
+          "apps_plan_status": "plan_succeeded_parked",
+          "live_account_limits_from_catalog": {
+            "servers_max": 5,
+            "gpus_max": 2,
+            "note": "apps_plan allows 8 parked GPU declarations at $0/h, but waking >2 GPUs or >5 servers hits live account caps."
+          }
+        },
+        "probe_d_observability": {
+          "projects_logs": {
+            "status": "PASS",
+            "environment": "preview",
+            "events_observed": ["release ok (activated)", "release ok (preview_opened)", "flow_run running (admitted)", "flow_run ok (2889.633ms, trace_id=925bf37d023d47a88cf543edf91e809c)"]
+          },
+          "projects_traces": {
+            "status": "PASS",
+            "environment": "preview",
+            "summary": {"requests": 2, "errors": 0, "error_rate": 0, "p50_ms": 5000, "p95_ms": 60000}
+          },
+          "projects_health": {
+            "status": "FAIL_PLATFORM_BUG",
+            "http_status": 404,
+            "code": "not_found",
+            "message": "no such project"
+          }
+        }
+      }
+    }
+  },
+  "bugs_and_gaps_found": [
+    {
+      "id": "BUG-S6-01",
+      "severity": "P1",
+      "surface": "apps_storage_write / apps_storage_read / apps_storage_list / apps_storage_delete",
+      "summary": "Storage MCP tools have no `environment` parameter and return 404 `not_applied` for preview-only apps, even though `apps_apply(environment='preview')` explicitly provisions the storage bucket (id 5e2f9ede-27b5-4fbc-954e-7ae842555068). Blocks end-to-end preview verification before prod promotion."
+    },
+    {
+      "id": "BUG-S6-02",
+      "severity": "P1",
+      "surface": "projects_health",
+      "summary": "`projects_health(project_id='app:denis8/vg-noca-fleet-gpu')` returns 404 `no such project` on preview-only apps (lacks `environment` param), while `projects_logs`, `projects_traces`, `projects_preview`, `projects_environments`, and `projects_get` all resolve the exact same project_id."
+    },
+    {
+      "id": "BUG-S6-03",
+      "severity": "P2",
+      "surface": "apps_secrets_generate / apps_plan / apps_secrets_list",
+      "summary": "After `apps_secrets_generate` returns `set: true, version: 1`, `apps_plan(environment='preview')` still reports `secrets.TARGET_CONTROLLER_TOKEN.set: false` across v1 and v2, and `apps_secrets_list` reports `declared: false` for preview-only apps."
+    },
+    {
+      "id": "BUG-S6-04",
+      "severity": "P2",
+      "surface": "projects_promote",
+      "summary": "`projects_promote(confirm=False)` returns `requires_explicit_ack: true` with `ack_url: null`; subsequent `confirm=True` returns `409 ack_required` telling the user to confirm with an owner web JWT without providing a direct approval URL."
+    },
+    {
+      "id": "DX-S6-05",
+      "severity": "P3",
+      "surface": "flymy/site-bridge calls.payer & python-core Flow input wrapping",
+      "summary": "Route `payer` vocabulary is inconsistent (`visitor` on server routes vs `viewer` on model/jev/media routes). Also `python-core` wraps a single-dict Flow input into a 1-element list `[input]` before calling `run(ctx, items)`, surprising Flows expecting a dict."
+    },
+    {
+      "id": "GAP-S6-01",
+      "severity": "P0_FOR_NOCA",
+      "surface": "flymy/sandbox@^1 (tool:sandbox)",
+      "summary": "Linux/desktop sandbox module (`module:flymy/sandbox` v1.1.0) is switched off in production (`off_in_environment: tool:sandbox`). Cannot host OpenShell-style isolated Linux/GUI desktop targets natively yet."
+    },
+    {
+      "id": "GAP-S6-02",
+      "severity": "P0_FOR_NOCA",
+      "surface": "CPU rentals (flymy/stack-python@1)",
+      "summary": "All 18 CPU sizes report `available: false` and `apps_plan` refuses `flymy/stack-python@1` with `fly_not_configured: CPU rentals are unavailable on this platform`. Cannot run lightweight CPU target controllers or Go model routers alongside GPU executors."
+    },
+    {
+      "id": "GAP-S6-03",
+      "severity": "P1_FOR_NOCA",
+      "surface": "approvals: manifest section",
+      "summary": "Top-level `approvals:` is `unsupported` (`approvals are not available yet`). Mid-run interactive exact-call pause/approve/resume must be built in application Flow state rather than platform primitives."
+    },
+    {
+      "id": "GAP-S6-04",
+      "severity": "P1_FOR_NOCA",
+      "surface": "kind: Fleet + GPU account quotas",
+      "summary": "`kind: Fleet` hard-requires Anthropic or OpenAI models (rejects Gemini and self-hosted open-weights vLLM models like Qwen3-VL-4B-Instruct) and is depth-1 only; account compute caps (`gpus: max 2`, `servers: max 5`) prevent 8 dedicated concurrent GPU executors without multiplexing onto 1-2 shared GPUs."
+    }
+  ],
+  "comparison_matrix": {
+    "dimensions": [
+      {
+        "dimension": "Private Open-Weights VLM GPU Hosting",
+        "nvidia_noca": "BYO GPU / external NVCF endpoint via local Go router",
+        "flymy_ai": "Native (flymy/stack-vllm@1, RTX 4090 @ $0.89/h 0% markup, manual parked $0/h, idle_stop, singleflight cold-GPU Flow wait)",
+        "vercel": "Unsupported (must integrate external GPU vendor + manage keys/billing separately)"
+      },
+      {
+        "dimension": "Split Planner/Assessor + Executor Routing",
+        "nvidia_noca": "Native host Go router (noca/planning + noca/general aliases)",
+        "flymy_ai": "Native in single flymy.yaml (ModelAccess gemini-3.8-flash + private rented-server Qwen3-VL-4B-Instruct)",
+        "vercel": "Custom Next.js API routes + AI SDK provider glue"
+      },
+      {
+        "dimension": "Isolated Linux / GUI Desktop Sandboxes",
+        "nvidia_noca": "Native (OpenShell v0.1.4 + Cosign-verified agent image + Multipass/BYOVM + noVNC + 3 HTTPS target controllers)",
+        "flymy_ai": "Blocked today (module:flymy/sandbox is off_in_environment: tool:sandbox; CPU rentals 0/18 fly_not_configured)",
+        "vercel": "CLI-only microVMs (Vercel Sandbox for code exec, no GUI desktop / VNC / Landlock computer-use controllers)"
+      },
+      {
+        "dimension": "Deterministic 5-Control Security Gate Outside LLM",
+        "nvidia_noca": "Native in noca-agent orchestrator + SQLite + target controllers",
+        "flymy_ai": "Native via kind: Flow (python-core) with zero-grant fixture_dry_run, execution_trace payloads, $0.000014/run",
+        "vercel": "DIY in serverless functions (no Flow replay journal or GPU resource_wait_seconds)"
+      },
+      {
+        "dimension": "Mid-Run Exact-Call Human Approvals",
+        "nvidia_noca": "Native pause/respond/resume per exact action + args in SQLite",
+        "flymy_ai": "Not native yet (approvals: unsupported; deploy-time 409 ack_required only); must emulate in Flow/UI state",
+        "vercel": "Not native (requires external workflow engine like Temporal/Inngest)"
+      },
+      {
+        "dimension": "8-Way Parallel Fleet Orchestration",
+        "nvidia_noca": "Native (8 VMs + 8 OpenShell sandboxes from one terminal)",
+        "flymy_ai": "Partial (kind: Fleet supports max_parallel=8 for Anthropic/OpenAI only; GPU account quota 2 GPUs / 5 servers)",
+        "vercel": "Stateless HTTP concurrency only (no dedicated stateful GPU/desktop fleet)"
+      },
+      {
+        "dimension": "Preview Rollouts, Versioning & Request Traces",
+        "nvidia_noca": "Local git/config + SQLite events + agent.log",
+        "flymy_ai": "Strong versioned preview + projects_logs/projects_traces + traceId SDK, but preview-only apps hit P1 bugs in apps_storage_* (404) and projects_health (404)",
+        "vercel": "Gold-standard preview URLs + edge logs, but no GPU lifecycle/warm-phase traces or Flow cost bounds"
+      }
+    ]
+  }
+}

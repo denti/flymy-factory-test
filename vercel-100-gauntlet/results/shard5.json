@@ -1,0 +1,404 @@
+{
+  "shard": 5,
+  "name": "Zero-Downtime Versioning/Rollback, Security/Billing Abuse Guard, Observability & Bounded Concurrent Load",
+  "case_range": "C081-C100",
+  "executed_at_utc": "2026-12-21T00:33:30Z",
+  "mcp_endpoint": "https://mcp-agents.flymy.ai/mcp",
+  "flagship_app": "denis8/vg-s5-versioned-flagship",
+  "flagship_project_id": "app:denis8/vg-s5-versioned-flagship",
+  "flagship_site_id": "01a29606-d5de-e9b1-2951-8976677d024a",
+  "flagship_canonical_url": "https://app.flymy.ai/sites/01a29606-d5de-e9b1-2951-8976677d024a",
+  "flagship_code_dir": "/Users/denti/Projects/FlyMyAI/flymy-factory-test/vercel-100-gauntlet/shard5-versioning-security-stress",
+  "total_spend_usd": "0.00",
+  "gpu_final_state": {
+    "prod": "off",
+    "preview": "off",
+    "spent_usd": "0"
+  },
+  "cleanup_verified": {
+    "remaining_vg_s5_projects": [
+      "app:denis8/vg-s5-versioned-flagship"
+    ],
+    "scratch_apps_deleted": true
+  },
+  "summary": {
+    "total_cases": 20,
+    "passed": 16,
+    "partial": 1,
+    "failed": 3,
+    "bugs_found": 6
+  },
+  "load_test_c100": {
+    "concurrency": 10,
+    "total_requests": 40,
+    "succeeded": 40,
+    "failed": 0,
+    "error_rate_pct": 0.0,
+    "wall_seconds": 2.844,
+    "rps": 14.07,
+    "latency_ms": {
+      "min": 286.86,
+      "p50": 583.65,
+      "mean": 572.6,
+      "p95": 941.56,
+      "p99": 1048.33,
+      "max": 1054.94
+    },
+    "by_tool": {
+      "compute_catalog": { "n": 7, "ok": 7, "p50_ms": 349.06, "max_ms": 765.6 },
+      "projects_logs": { "n": 7, "ok": 7, "p50_ms": 357.41, "max_ms": 629.94 },
+      "projects_traces": { "n": 6, "ok": 6, "p50_ms": 383.89, "max_ms": 647.17 },
+      "projects_get": { "n": 7, "ok": 7, "p50_ms": 631.34, "max_ms": 936.49 },
+      "apps_plan": { "n": 6, "ok": 6, "p50_ms": 664.57, "max_ms": 1037.99 },
+      "apps_catalog": { "n": 7, "ok": 7, "p50_ms": 800.33, "max_ms": 1054.94 }
+    }
+  },
+  "bugs": [
+    {
+      "id": "BUG-S5-01",
+      "severity": "P1",
+      "cases": ["C090"],
+      "title": "billing.payer: sponsor accepted by apps_plan without mandatory sponsor spend caps",
+      "detail": "apps_plan succeeded with sponsor: {usd_per_day: null, per_visitor_usd_per_day: null} when billing.payer: sponsor was declared without sponsor.per_day_usd / per_visitor_day_usd on BOTH a GPU server route (payer: owner, wake: sponsored) and a ModelAccess route (gemini-3.8-flash). Should fail closed at plan time."
+    },
+    {
+      "id": "BUG-S5-02",
+      "severity": "P1",
+      "cases": ["C082"],
+      "title": "First-time preview->prod projects_promote fails with 409 ack_required and ack_url: null over MCP",
+      "detail": "Promoting a preview-only app (prod generation 0) containing a parked GPU (workloads.gpu_srv) + project_budget returns 409 ack_required ('Review and confirm these changes with an owner web JWT') while the plan returns ack_url: null, deadlocking MCP/API-key customers even though apps_apply(environment='prod') succeeds with the same API key and subsequent v1->v2 / v2->v1 projects_promote calls succeed with requires_explicit_ack: false."
+    },
+    {
+      "id": "BUG-S5-03",
+      "severity": "P1",
+      "cases": ["C081"],
+      "title": "apps_storage_write / apps_storage_read return 404 not_applied on preview-only apps",
+      "detail": "After apps_apply(environment='preview') succeeds and provisions storages.app_data, calling apps_storage_write or apps_storage_read fails with 404 {\"code\":\"not_applied\",\"message\":\"you have no applied app\"} until an environment='prod' apply exists."
+    },
+    {
+      "id": "BUG-S5-04",
+      "severity": "P2",
+      "cases": ["C094"],
+      "title": "apps_plan budget validator accepts per_day_usd: '0.00' and per_day_usd > per_month_usd",
+      "detail": "While negative budget '-5.00' is properly rejected with 400 bad_money, apps_plan accepts per_day_usd: '0.00' and incoherent caps per_day_usd: '200.00' > per_month_usd: '50.00' without error."
+    },
+    {
+      "id": "BUG-S5-05",
+      "severity": "P2",
+      "cases": ["C082"],
+      "title": "projects_delete returns 404 not_found for preview-only apps",
+      "detail": "Calling projects_delete(confirm=True) on an app that has only been deployed to environment='preview' fails with 404 not_found, preventing cleanup of preview-only experiments until a prod release is created."
+    },
+    {
+      "id": "BUG-S5-06",
+      "severity": "P2",
+      "cases": ["C093", "C081"],
+      "title": "projects_share(app, public=False) does not close embedded site public link; docs.flymy.ai broker TTL mismatch",
+      "detail": "(a) Toggling projects_share(app:..., public=False) returns 404 on /projects/.../public/ as expected, but the app's embedded web site at /sites/{site_id}/public/ stays HTTP 200 until share_site(site_id, enabled=False) is also called. (b) docs.flymy.ai/agents/guides/custom-ai-pipelines.md Pattern 1 shows ttl: 1h on placement.backend: broker, which live apps_plan rejects with 400 broker_ttl_limit (max 30m)."
+    }
+  ],
+  "cases": [
+    {
+      "id": "C081",
+      "title": "Deploy v1 (MARKER=V1-ALPHA) to preview with parked GPU + storage + secret",
+      "status": "PARTIAL",
+      "evidence": {
+        "apps_plan_ok": true,
+        "usd_per_hour": "0.000000",
+        "apps_apply_preview_ok": true,
+        "version_number": 1,
+        "projects_preview_http": 200,
+        "preview_contains_v1_alpha": true,
+        "gpu_state": "off",
+        "gpu_spent_usd": "0",
+        "apps_secrets_generate_ok": true,
+        "apps_storage_write_preview_only": "FAIL 404 not_applied (BUG-S5-03); succeeded immediately after prod apply"
+      }
+    },
+    {
+      "id": "C082",
+      "title": "Promote v1 to prod and verify environments + live prod V1-ALPHA",
+      "status": "FAIL",
+      "evidence": {
+        "first_time_promote_plan_ack_required": true,
+        "first_time_promote_ack_url": null,
+        "first_time_promote_exec_status": 409,
+        "first_time_promote_error": "ack_required (BUG-S5-02): escalations=['workloads.gpu_srv', 'project_budget']",
+        "fallback_prod_bootstrap_via_apps_apply_ok": true,
+        "projects_environments_prod_running": true,
+        "prod_site_public_api_http": 200,
+        "prod_rendered_html_http": 200,
+        "prod_contains_v1_alpha": true
+      }
+    },
+    {
+      "id": "C083",
+      "title": "Deploy v2 (MARKER=V2-BETA) to preview with zero prod bleed",
+      "status": "PASS",
+      "evidence": {
+        "apps_apply_v2_preview_ok": true,
+        "preview_version_number": 5,
+        "preview_http": 200,
+        "preview_contains_v2_beta": true,
+        "prod_http_during_v2_preview": 200,
+        "prod_still_contains_v1_alpha": true,
+        "prod_contains_v2_beta": false,
+        "zero_prod_bleed": true
+      }
+    },
+    {
+      "id": "C084",
+      "title": "Promote v2 to prod with stable canonical site URL",
+      "status": "PASS",
+      "evidence": {
+        "promote_plan_ok": true,
+        "requires_explicit_ack": false,
+        "escalations": [],
+        "promote_exec_ok": true,
+        "canonical_url_before": "https://app.flymy.ai/sites/01a29606-d5de-e9b1-2951-8976677d024a",
+        "canonical_url_after": "https://app.flymy.ai/sites/01a29606-d5de-e9b1-2951-8976677d024a",
+        "url_unchanged": true,
+        "prod_rendered_html_http": 200,
+        "prod_contains_v2_beta": true,
+        "prod_contains_v1_alpha": false
+      }
+    },
+    {
+      "id": "C085",
+      "title": "Instant rollback to v1 with storage & secret continuity across v1 -> v2 -> v1",
+      "status": "PASS",
+      "evidence": {
+        "projects_versions_count": 5,
+        "rollback_plan_ok": true,
+        "rollback_exec_ok": true,
+        "activation_kind": "rollback",
+        "prod_rendered_html_http": 200,
+        "prod_restored_v1_alpha": true,
+        "prod_contains_v2_beta": false,
+        "url_unchanged": true,
+        "storage_file_survived": true,
+        "storage_marker": "PERSISTENT-S5-STORAGE",
+        "secrets_survived": ["FLAGSHIP_SIGNING_KEY", "GAUNTLET_AUDIT_SECRET"]
+      }
+    },
+    {
+      "id": "C086",
+      "title": "projects_version_get immutable sealed snapshot comparison",
+      "status": "PASS",
+      "evidence": {
+        "v1_version_number": 4,
+        "v1_status": "sealed",
+        "v1_manifest_digest": "8d03580b2b5982be889526e43ebc97041053968ae2608da641a4280ecc87f4cb",
+        "v2_version_number": 5,
+        "v2_status": "sealed",
+        "v2_manifest_digest": "26c6238abc6b05c247cb9193df18aa2b212e8125e8637470b75aff373fe30f96",
+        "snapshots_differ": true
+      }
+    },
+    {
+      "id": "C087",
+      "title": "Optimistic locking (stale expected_generation) & idempotency replay",
+      "status": "PASS",
+      "evidence": {
+        "duplicate_operation_key_promote_replayed": true,
+        "duplicate_operation_key_apply_replayed": true,
+        "versions_before_replay": 5,
+        "versions_after_replay": 5,
+        "stale_expected_generation_sent": 999999,
+        "stale_stop_http_status": 409,
+        "stale_stop_error_code": "stale_resource_generation",
+        "current_generation_reported": 1
+      }
+    },
+    {
+      "id": "C088",
+      "title": "Version-scoped logs & environment-scoped traces",
+      "status": "PASS",
+      "evidence": {
+        "logs_v1_ok": true,
+        "logs_v1_items": 2,
+        "logs_v2_ok": true,
+        "logs_v2_items": 1,
+        "traces_preview_ok": true,
+        "traces_prod_ok": true
+      }
+    },
+    {
+      "id": "C089",
+      "title": "Anonymous visitor wake guard on parked payer: visitor GPU route",
+      "status": "PASS",
+      "evidence": {
+        "anon_resource_status_http": 200,
+        "anon_resource_can_wake": false,
+        "anon_resource_requires_sign_in": true,
+        "anon_wake_post_http": 401,
+        "anon_wake_code": "sign_in_required",
+        "anon_call_post_http": 401,
+        "anon_call_code": "sign_in_required",
+        "gpu_state_after": "off",
+        "gpu_spent_usd_after": "0"
+      }
+    },
+    {
+      "id": "C090",
+      "title": "Sponsor cap fail-closed check at apps_plan",
+      "status": "FAIL",
+      "evidence": {
+        "gpu_sponsored_without_caps_rejected": false,
+        "gpu_sponsored_without_caps_sponsor_field": { "usd_per_day": null, "per_visitor_usd_per_day": null },
+        "model_sponsored_without_caps_rejected": false,
+        "model_sponsored_without_caps_sponsor_field": { "usd_per_day": null, "per_visitor_usd_per_day": null },
+        "with_explicit_caps_ok": true,
+        "with_explicit_caps_sponsor_field": { "usd_per_day": "5.00", "per_visitor_usd_per_day": "0.50" },
+        "bug_id": "BUG-S5-01"
+      }
+    },
+    {
+      "id": "C091",
+      "title": "Oversized payload rejection (>64 KB max_request_kb)",
+      "status": "PASS",
+      "evidence": {
+        "payload_bytes": 82013,
+        "route_limit_bytes": 64000,
+        "oversized_http_status": 413,
+        "oversized_error_code": "input_too_large",
+        "control_30b_http_status": 503,
+        "control_30b_error_code": "server_unavailable",
+        "gpu_state_after": "off",
+        "gpu_spent_usd_after": "0"
+      }
+    },
+    {
+      "id": "C092",
+      "title": "Path traversal & invalid app names fail closed",
+      "status": "PASS",
+      "evidence": {
+        "files_dotdot_etc_passwd": "REJECTED 400 bad_path",
+        "yaml_site_path_dotdot_etc": "REJECTED 400 bad_path",
+        "apps_storage_write_dotdot_etc_passwd": "REJECTED schema path validation",
+        "metadata_name_dotdot_evil": "REJECTED 400 bad_name",
+        "metadata_name_UPPER_CASE": "REJECTED 400 bad_name",
+        "metadata_name_nested_dotdot": "REJECTED 400 bad_name"
+      }
+    },
+    {
+      "id": "C093",
+      "title": "Google Drive single-link sharing contract (404 -> 200 -> 404, never 403)",
+      "status": "PASS",
+      "evidence": {
+        "projects_share_public_false_1_http": 404,
+        "projects_share_public_true_http": 200,
+        "projects_share_public_false_2_http": 404,
+        "share_site_enabled_false_1_http": 404,
+        "share_site_enabled_true_http": 200,
+        "share_site_enabled_false_2_http": 404,
+        "canonical_url_unchanged": true,
+        "note": "projects_share(app, public=False) closes /projects/.../public/ only; embedded site requires share_site(site_id, enabled=False) (BUG-S5-06)"
+      }
+    },
+    {
+      "id": "C094",
+      "title": "Budget validation edge cases at apps_plan",
+      "status": "FAIL",
+      "evidence": {
+        "per_day_negative_5_rejected": true,
+        "per_day_negative_5_code": "bad_money",
+        "per_day_zero_rejected": false,
+        "per_day_200_gt_per_month_50_rejected": false,
+        "bug_id": "BUG-S5-04"
+      }
+    },
+    {
+      "id": "C095",
+      "title": "Secret non-leakage audit across 6 read surfaces",
+      "status": "PASS",
+      "evidence": {
+        "surfaces_audited": [
+          "projects_get",
+          "projects_logs",
+          "projects_traces",
+          "apps_secrets_list",
+          "apps_files",
+          "apps_export_apply"
+        ],
+        "all_surfaces_ok": true,
+        "raw_secrets_leaked": 0,
+        "provider_credentials_leaked": 0,
+        "api_keys_leaked": 0
+      }
+    },
+    {
+      "id": "C096",
+      "title": "projects_health(window_minutes=60) + projects_errors forensics",
+      "status": "PASS",
+      "evidence": {
+        "health_schema": "flymy.project-health.v1",
+        "health_status": "degraded",
+        "health_errors_total": 2,
+        "health_page_call_errors": 2,
+        "errors_schema": "flymy.project-errors.v1",
+        "errors_captured": ["server_unavailable", "input_too_large"]
+      }
+    },
+    {
+      "id": "C097",
+      "title": "projects_logs multi-filter & cursor pagination",
+      "status": "PASS",
+      "evidence": {
+        "filter_source_site_call_count": 8,
+        "filter_level_error_count": 8,
+        "filter_status_error_count": 8,
+        "filter_code_server_unavailable_count": 1,
+        "combo_source_level_status_q_site_call_count": 8,
+        "page1_limit_2_count": 2,
+        "has_next_cursor": true,
+        "page2_limit_2_count": 2,
+        "pages_disjoint_ids": true
+      }
+    },
+    {
+      "id": "C098",
+      "title": "projects_traces + projects_trace_get (real + unknown 404)",
+      "status": "PASS",
+      "evidence": {
+        "traces_count": 6,
+        "traces_summary_p50_ms": 5,
+        "real_trace_get_ok": true,
+        "unknown_32hex_trace_id": "deadbeefcafebabe1234567890abcdef",
+        "unknown_trace_http_status": 404,
+        "malformed_trace_id_rejected": true
+      }
+    },
+    {
+      "id": "C099",
+      "title": "projects_set_budget + projects_rename round-trip",
+      "status": "PASS",
+      "evidence": {
+        "rename_ok": true,
+        "new_title": "Shard 5 Versioned Flagship (Verified)",
+        "set_budget_ok": true,
+        "budget_day_usd": "12.500000",
+        "budget_week_usd": "50.000000",
+        "budget_month_usd": "125.000000",
+        "persisted_in_projects_get": true
+      }
+    },
+    {
+      "id": "C100",
+      "title": "Bounded concurrent customer MCP load test (c=10, N=40)",
+      "status": "PASS",
+      "evidence": {
+        "concurrency": 10,
+        "total_requests": 40,
+        "succeeded": 40,
+        "failed": 0,
+        "error_rate_pct": 0.0,
+        "rps": 14.07,
+        "p50_ms": 583.65,
+        "p95_ms": 941.56,
+        "p99_ms": 1048.33,
+        "max_ms": 1054.94
+      }
+    }
+  ]
+}

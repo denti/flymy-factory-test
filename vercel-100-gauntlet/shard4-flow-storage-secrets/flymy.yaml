@@ -1,0 +1,114 @@
+apiVersion: flymy.ai/v1alpha1
+kind: App
+metadata:
+  name: denis8/vg-s4-flow-flagship
+  description: "Shard 4 flagship: Python batch/cron/webhook AI Flow with private storage and managed secrets"
+
+runtime:
+  compatibility_date: "2026-09-27"
+
+secrets:
+  WEBHOOK_SIGNING_KEY:
+    description: "HMAC-SHA256 verifier secret for inbound webhook trigger"
+    purpose: webhook_verifier
+    required: true
+  API_TOKEN_64:
+    description: "Optional 64-char API token for secret lifecycle verification"
+    purpose: general
+    required: false
+
+modules:
+  private_kv:
+    use: flymy/private-storage@^1
+    with:
+      scope: app
+      retention: 7d
+
+resources:
+  artifacts_store:
+    kind: Storage
+    type: files
+    scope: app
+    retention: 7d
+
+  batch_etl:
+    kind: Flow
+    engine: flymy/code@1
+    runtime: python-core
+    entry: flows/batch_etl.py
+    input_schema:
+      type: object
+      properties:
+        batch_id:
+          type: string
+        force_fail:
+          type: boolean
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              text:
+                type: string
+              score:
+                type: number
+    output_schema:
+      type: object
+      properties:
+        pipeline:
+          type: string
+        batch_id:
+          type: string
+        count:
+          type: integer
+        avg_score:
+          type: number
+        digest_sha256:
+          type: string
+    http:
+      allow_hosts:
+        - api.github.com
+      allow_public_urls: false
+      max_redirects: 2
+      timeout_seconds: 10
+      max_response_bytes: 1048576
+    limits:
+      compute_seconds: 30
+      wall_seconds: 60
+      max_output_bytes: 65536
+      max_concurrency: 4
+    budget:
+      per_run_usd: "0.05"
+      per_day_usd: "0.50"
+      on_exhausted: stop
+    schedules:
+      nightly_digest:
+        cron: "0 3 * * *"
+        timezone: UTC
+        prewarm_seconds: 0
+        input:
+          batch_id: nightly-seed
+          items:
+            - id: item-1
+              text: "Migrate Vercel cron job to FlyMy Flow"
+              score: 92
+            - id: item-2
+              text: "Verify private storage ETag concurrency"
+              score: 88
+        budget:
+          per_run_usd: "0.05"
+    triggers:
+      inbound_hook:
+        type: webhook
+        auth: hmac
+        secret: "${secrets.WEBHOOK_SIGNING_KEY}"
+        respond: async
+        rate_limit:
+          per_minute: 30
+          per: ip
+          max_total_per_hour: 500
+        budget:
+          per_run_usd: "0.05"
+          per_day_usd: "0.50"

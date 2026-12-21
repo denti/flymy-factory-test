@@ -1,0 +1,65 @@
+apiVersion: flymy.ai/v1alpha1
+kind: App
+metadata:
+  name: denis8/vg-s5-versioned-flagship
+  description: Zero-downtime versioned flagship with parked RTX 4090 GPU, private storage, and secrets
+runtime:
+  compatibility_date: "2026-09-27"
+access:
+  visibility: public
+billing:
+  payer: owner
+  budgets:
+    project:
+      per_day_usd: "10.00"
+      per_month_usd: "100.00"
+secrets:
+  FLAGSHIP_SIGNING_KEY:
+    description: Auto-generated signing key for Shard 5 versioning & non-leakage audit
+    generate:
+      length: 32
+    required: true
+resources:
+  app_data:
+    kind: Storage
+    type: files
+    scope: app
+    retention: 30d
+modules:
+  gpu_srv:
+    use: flymy/rented-server@^1
+    with:
+      type: model_server
+      stack: flymy/stack-vllm@1
+      args: [--model, Qwen/Qwen2.5-VL-7B-Instruct]
+      port: 8000
+      access: private
+      gpu:
+        class: rtx-4090
+        count: 1
+      placement:
+        backend: broker
+      power:
+        policy: manual
+      ttl: 30m
+      idle_stop: 15m
+      max_usd_per_hour: "1.20"
+      budget:
+        per_day_usd: "10.00"
+  web:
+    use: flymy/site-bridge@^1
+    with:
+      path: ./site
+      settings:
+        release_marker: "V1-ALPHA"
+        release_version: "1"
+        gpu_policy: "manual-parked"
+      calls:
+        vision:
+          target: ${modules.gpu_srv.outputs.server}
+          path: /v1/chat/completions
+          max_request_kb: 64
+          rate_limit:
+            per_minute: 10
+            per: viewer
+          payer: visitor

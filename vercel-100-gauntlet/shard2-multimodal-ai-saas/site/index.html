@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multimodal AI Studio - FlyMy.AI</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Multimodal AI Studio</h1>
+      <p class="subtitle">Migrated from Vercel AI SDK to FlyMy.AI <code>site-bridge@^1</code> + <code>private-storage@^1</code></p>
+    </div>
+    <div class="badge" id="sdkStatus">Bridge: checking...</div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h2>1. Vision Analyst (<code>inspect</code>)</h2>
+      <p class="muted">Gemini 3.8 Flash VLM with <code>thinking_level: low</code> &amp; <code>flymy.callWithMeta</code>.</p>
+      <label>Image file (or leave empty for built-in 1x1 test pixel)</label>
+      <input type="file" id="visionFile" accept="image/*" />
+      <label>Prompt</label>
+      <input type="text" id="visionPrompt" value="What color is this pixel? Reply in 5 words." />
+      <button id="btnVision">Run Vision Analysis</button>
+      <pre class="output" id="outVision">Idle</pre>
+    </section>
+
+    <section class="card">
+      <h2>2. Typed Decision Triage (<code>triage</code>)</h2>
+      <p class="muted">TypeSafe Jev 1.13 structured <code>choice</code> + <code>noul</code> classification.</p>
+      <label>Support Ticket State</label>
+      <textarea id="triageState" rows="3">Checkout webhook returning HTTP 500 for all Stripe orders since 10:00 UTC.</textarea>
+      <button id="btnTriage">Classify Ticket</button>
+      <pre class="output" id="outTriage">Idle</pre>
+    </section>
+
+    <section class="card">
+      <h2>3. Image Generator (<code>generate</code>)</h2>
+      <p class="muted">Nano Banana 2 pinned at $0.071/image with 20 rpm/viewer rate limit.</p>
+      <label>Image Prompt</label>
+      <input type="text" id="imgPrompt" value="Minimal isometric glass prism on dark slate background, studio lighting" />
+      <button id="btnImage">Generate Concept Art</button>
+      <pre class="output" id="outImage">Idle</pre>
+    </section>
+
+    <section class="card">
+      <h2>4. Audio Transcriber (<code>transcribe</code>)</h2>
+      <p class="muted">Gemini 3.8 Flash audio route (WAV/MP3/WebM) with <code>thinking_level: medium</code>.</p>
+      <label>Audio file</label>
+      <input type="file" id="audioFile" accept="audio/*" />
+      <button id="btnAudio">Transcribe Audio</button>
+      <pre class="output" id="outAudio">Idle</pre>
+    </section>
+  </main>
+
+  <section class="card trace-bar">
+    <h2>Last Call Observability</h2>
+    <div id="traceMeta">No calls executed yet. Every <code>flymy.callWithMeta</code> response surfaces <code>traceId</code> for <code>projects_trace_get</code>.</div>
+  </section>
+
+  <script src="./app.js"></script>
+</body>
+</html>

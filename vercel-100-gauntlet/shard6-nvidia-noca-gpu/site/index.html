@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NVIDIA NOCA Fleet Control Plane - FlyMy.AI GPU</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b12;
+      --panel: #0e1522;
+      --panel-2: #121c2d;
+      --border: #1e2d45;
+      --nv-green: #76b900;
+      --nv-green-dim: rgba(118, 185, 0, 0.16);
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --text: #e5edf8;
+      --muted: #8ea1bd;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 12% 0%, #0f1b2e 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 18, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 3px;
+      background: var(--nv-green);
+      box-shadow: 0 0 12px var(--nv-green);
+    }
+    .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.02em; }
+    .brand .sub { font-size: 0.78rem; color: var(--muted); font-family: var(--mono); }
+    .power-bar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem;
+      font-family: var(--mono); border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text);
+    }
+    .pill.off { border-color: #334155; color: #cbd5e1; }
+    .pill.live { border-color: var(--nv-green); background: var(--nv-green-dim); color: #bef264; }
+    .pill.warn { border-color: var(--warn); background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
+    .pill.danger { border-color: var(--danger); background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+    button {
+      background: var(--nv-green); color: #061002; border: 0;
+      border-radius: 7px; padding: 7px 12px; font-size: 0.8rem;
+      font-weight: 700; cursor: pointer; transition: opacity .15s;
+    }
+    button:hover { opacity: 0.9; }
+    button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
+    button.danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid #7f1d1d; }
+    main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 40px; }
+    .controls-strip {
+      display: grid; grid-template-columns: repeat(5, minmax(160px, 1fr));
+      gap: 10px; margin-bottom: 20px;
+    }
+    .ctrl-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .ctrl-card .k { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--nv-green); font-family: var(--mono); }
+    .ctrl-card .t { font-size: 0.85rem; font-weight: 600; margin: 4px 0 3px; }
+    .ctrl-card .d { font-size: 0.74rem; color: var(--muted); line-height: 1.35; }
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 18px 0 10px; flex-wrap: wrap; gap: 8px;
+    }
+    .section-head h2 { margin: 0; font-size: 0.96rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); }
+    .grid-8 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 1120px) { .grid-8 { grid-template-columns: repeat(2, 1fr); } .controls-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .grid-8, .controls-strip { grid-template-columns: 1fr; } }
+    .pane {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+      cursor: pointer; transition: border-color .15s, transform .1s;
+    }
+    .pane:hover, .pane.selected { border-color: var(--nv-green); }
+    .pane-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .pane-id { font-family: var(--mono); font-size: 0.76rem; color: var(--accent); font-weight: 700; }
+    .pane-title { font-size: 0.92rem; font-weight: 700; }
+    .pane-screen {
+      background: #050911; border: 1px solid #18253a; border-radius: 8px;
+      padding: 8px 10px; font-family: var(--mono); font-size: 0.72rem;
+      color: #93c5fd; min-height: 68px; line-height: 1.45;
+    }
+    .pane-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+    .lower-grid {
+      display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 14px; margin-top: 20px;
+    }
+    @media (max-width: 1080px) { .lower-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .panel h3 { margin: 0; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; }
+    .queue-item {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px; font-size: 0.78rem;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .hash-box {
+      font-family: var(--mono); font-size: 0.72rem; padding: 6px 8px;
+      background: #050911; border-radius: 6px; border: 1px solid #18253a;
+      word-break: break-all; color: #cbd5e1;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    pre {
+      margin: 0; background: #050911; border: 1px solid #18253a;
+      border-radius: 8px; padding: 10px; font-family: var(--mono);
+      font-size: 0.73rem; overflow: auto; max-height: 260px; color: #d1fae5;
+    }
+    textarea {
+      width: 100%; min-height: 62px; background: #050911; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+      font-family: var(--mono); font-size: 0.76rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>NVIDIA NOCA Fleet Control Plane</h1>
+        <div class="sub">Planner: gemini-3.8-flash | Executor: Qwen3-VL-4B-Instruct (RTX 4090) | 5 Deterministic Controls</div>
+      </div>
+    </div>
+    <div class="power-bar">
+      <span class="sub">RTX 4090 Executor:</span>
+      <span id="gpuBadge" class="pill off">state: checking...</span>
+      <span id="gpuRate" class="pill">$0.00/h parked</span>
+      <button id="refreshGpuBtn" class="secondary" type="button">Refresh Status</button>
+      <button id="wakeGpuBtn" type="button">Wake Executor GPU</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="controls-strip" aria-label="NOCA 5 Security Controls">
+      <div class="ctrl-card">
+        <div class="k">Control 01</div>
+        <div class="t">Separation of Authority</div>
+        <div class="d">TARGET_CONTROLLER_TOKEN stays outside action payloads; leaked tokens fail closed.</div>
+      </div>
+      <div class="ctrl-card">
+        <div class="k">Control 02</div>
+        <div class="t">Observation-Bound Actions</div>
+        <div class="d">Every visual action binds to live screen SHA-256; drift triggers stale_observation.</div>
+      </div>
+      <div class="ctrl-card">
+        <div class="k">Control 03</div>
+        <div class="t">Reconciliation Not Replay</div>
+        <div class="d">Observed target state deduplicates mutating side effects before any retry.</div>
+      </div>
+      <div class="ctrl-card">
+        <div class="k">Control 04</div>
+        <div class="t">Exact-Call Approvals</div>
+        <div class="d">High-stakes KiCad / terminal calls pause until exact canonical call_hash is approved.</div>
+      </div>
+      <div class="ctrl-card">
+        <div class="k">Control 05</div>
+        <div class="t">Evidence-Gated Completion</div>
+        <div class="d">Assessor refuses done unless every requirement cites an eligible recorded observation.</div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>8-Sandbox Parallel Fleet Grid (sb-1 .. sb-8)</h2>
+      <div class="row">
+        <span class="pill live">8 Logical Task Panes</span>
+        <span class="pill">Shared Parked RTX 4090 + Cloud Planner</span>
+      </div>
+    </div>
+
+    <section id="sandboxGrid" class="grid-8" aria-label="NOCA 8 Sandbox Grid"></section>
+
+    <section class="lower-grid">
+      <div class="panel">
+        <h3>
+          <span>Exact-Call Approval Queue</span>
+          <span id="approvalCount" class="pill warn">2 pending</span>
+        </h3>
+        <div id="approvalQueue"></div>
+      </div>
+
+      <div class="panel">
+        <h3>
+          <span>Observation-Hash Guard</span>
+          <span id="obsGuardBadge" class="pill live">MATCH</span>
+        </h3>
+        <div class="sub" style="font-size:0.76rem;color:var(--muted);">Selected sandbox: <strong id="selSb">sb-3 (kicad-heart-rate)</strong></div>
+        <div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:4px;">Current Screen Hash (Controller)</div>
+          <div id="curScreenHash" class="hash-box"></div>
+        </div>
+        <div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:4px;">Proposed Action observation_hash</div>
+          <div id="actObsHash" class="hash-box"></div>
+        </div>
+        <div class="row">
+          <button id="simDriftBtn" class="danger" type="button">Simulate Screen Drift</button>
+          <button id="resyncObsBtn" class="secondary" type="button">Re-capture Observation</button>
+        </div>
+        <pre id="obsResult">Status: observation_hash matches live screen state_id. Action eligible for approval check.</pre>
+      </div>
+
+      <div class="panel">
+        <h3>
+          <span>Live Route &amp; traceId Inspector</span>
+          <span id="lastTraceBadge" class="pill">traceId: none</span>
+        </h3>
+        <textarea id="routePrompt">Plan the next verification step for sb-3 kicad-heart-rate after placing the analog front-end chip.</textarea>
+        <div class="row">
+          <button id="callPlannerBtn" class="secondary" type="button">Call Planner (Gemini 3.8)</button>
+          <button id="callExecutorBtn" type="button">Call Executor (Qwen3-VL GPU)</button>
+        </div>
+        <pre id="traceInspector">Ready. GPU starts parked at $0/h via power.policy=manual. Click Refresh Status, Call Planner, or Wake Executor GPU explicitly.</pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="flymy-site.js"></script>
+  <script>
+    const SANDBOXES = [
+      { id: "sb-1", task: "geo-photo-1", profile: "browser_use", state: "running", step: 11, hash: "sha256:9f2c8b14e01a7c3d", log: "Maps Street View matched Kyoto sign; verifying coordinates." },
+      { id: "sb-2", task: "solvespace-part", profile: "computer_use", state: "running", step: 19, hash: "sha256:4a7d1e90bc320f11", log: "Extruded 14mm bracket flange; checking dimensional constraints." },
+      { id: "sb-3", task: "kicad-heart-rate", profile: "computer_use", state: "awaiting_approval", step: 42, hash: "sha256:c81e54ab77d09f2a", log: "Placed AD8232 AFE chip; paused before kicad.route_pcb copper pour." },
+      { id: "sb-4", task: "spider-mask", profile: "computer_use", state: "reconciled", step: 15, hash: "sha256:6b0291fa31ce8044", log: "Mask export already observed on disk -> reconciled_noop (no replay)." },
+      { id: "sb-5", task: "train-booking", profile: "browser_use", state: "awaiting_approval", step: 28, hash: "sha256:1d8e44c29a07b510", log: "2-leg itinerary within budget; paused before terminal.exec receipt verify." },
+      { id: "sb-6", task: "overleaf-review", profile: "browser_use", state: "evidence_verified", step: 23, hash: "sha256:e3409bc12f8a6619", log: "All 6 co-author comments resolved; assessor cited obs-22 & obs-23." },
+      { id: "sb-7", task: "geo-photo-2", profile: "browser_use", state: "running", step: 8, hash: "sha256:7c5520de9b14aa03", log: "Extracted coastal ferry pier text; narrowing region candidates." },
+      { id: "sb-8", task: "geo-photo-3", profile: "browser_use", state: "running", step: 6, hash: "sha256:2f9100a84c6de722", log: "Matched tram overhead catenary & station typography." }
+    ];
+
+    const APPROVALS = [
+      {
+        id: "apr-1",
+        sandbox: "sb-3",
+        tool: "kicad.route_pcb",
+        args: { board: "heart_rate_afe.kicad_pcb", net: "ECG_IN_P", layer: "F.Cu" },
+        callHash: "sha256:7a9d31f0e84c52b1a4091e2f88c0d1b3e9a2c4f6",
+        status: "pending"
+      },
+      {
+        id: "apr-2",
+        sandbox: "sb-5",
+        tool: "terminal.exec",
+        args: { cmd: "python3 verify_itinerary.py --legs 2 --max-eur 180" },
+        callHash: "sha256:41bc82d90fe3a112c709e41b2209fa81d3c7b0e4",
+        status: "pending"
+      }
+    ];
+
+    let selectedSandbox = SANDBOXES[2];
+    let simulatedActionHash = selectedSandbox.hash;
+
+    function badgeClass(state) {
+      if (state === "awaiting_approval") return "warn";
+      if (state === "evidence_verified" || state === "reconciled") return "live";
+      return "";
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("sandboxGrid");
+      grid.innerHTML = "";
+      for (const sb of SANDBOXES) {
+        const el = document.createElement("div");
+        el.className = "pane" + (sb.id === selectedSandbox.id ? " selected" : "");
+        el.innerHTML = `
+          <div class="pane-top">
+            <span class="pane-id">${sb.id}</span>
+            <span class="pill ${badgeClass(sb.state)}">${sb.state}</span>
+          </div>
+          <div class="pane-title">${sb.task}</div>
+          <div class="pane-screen">${sb.log}</div>
+          <div class="pane-meta">
+            <span>${sb.profile}</span>
+            <span>step ${sb.step} | ${sb.hash.slice(0, 15)}</span>
+          </div>
+        `;
+        el.addEventListener("click", () => {
+          selectedSandbox = sb;
+          simulatedActionHash = sb.hash;
+          renderGrid();
+          renderObsGuard();
+        });
+        grid.appendChild(el);
+      }
+    }
+
+    function renderApprovals() {
+      const q = document.getElementById("approvalQueue");
+      const pending = APPROVALS.filter(a => a.status === "pending").length;
+      document.getElementById("approvalCount").textContent = `${pending} pending`;
+      q.innerHTML = "";
+      for (const item of APPROVALS) {
+        const div = document.createElement("div");
+        div.className = "queue-item";
+        div.innerHTML = `
+          <div class="pane-top">
+            <strong>${item.sandbox} -> <code>${item.tool}</code></strong>
+            <span class="pill ${item.status === "pending" ? "warn" : item.status === "approved" ? "live" : "danger"}">${item.status}</span>
+          </div>
+          <div class="hash-box">call_hash: ${item.callHash}</div>
+          <div style="font-family:var(--mono);font-size:0.7rem;color:var(--muted);">${JSON.stringify(item.args)}</div>
+          <div class="row">
+            <button type="button" data-act="approve" data-id="${item.id}" ${item.status !== "pending" ? "disabled" : ""}>Approve Exact Hash</button>
+            <button type="button" class="danger" data-act="deny" data-id="${item.id}" ${item.status !== "pending" ? "disabled" : ""}>Deny</button>
+          </div>
+        `;
+        q.appendChild(div);
+      }
+      q.querySelectorAll("button[data-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = APPROVALS.find(x => x.id === btn.dataset.id);
+          if (!item) return;
+          item.status = btn.dataset.act === "approve" ? "approved" : "denied";
+          const sb = SANDBOXES.find(s => s.id === item.sandbox);
+          if (sb) sb.state = item.status === "approved" ? "running" : "awaiting_approval";
+          renderApprovals();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderObsGuard() {
+      document.getElementById("selSb").textContent = `${selectedSandbox.id} (${selectedSandbox.task})`;
+      document.getElementById("curScreenHash").textContent = selectedSandbox.hash;
+      document.getElementById("actObsHash").textContent = simulatedActionHash;
+      const match = selectedSandbox.hash === simulatedActionHash;
+      const b = document.getElementById("obsGuardBadge");
+      b.className = "pill " + (match ? "live" : "danger");
+      b.textContent = match ? "MATCH" : "STALE_OBSERVATION";
+      document.getElementById("obsResult").textContent = match
+        ? `OK: observation_hash (${simulatedActionHash}) matches live controller state_id.`
+        : `REJECTED [stale_observation]: action bound to ${simulatedActionHash} but live screen drifted to ${selectedSandbox.hash}.`;
+    }
+
+    async function refreshGpuStatus() {
+      const badge = document.getElementById("gpuBadge");
+      const rate = document.getElementById("gpuRate");
+      if (!window.flymy || !window.flymy.resourceStatus) {
+        badge.textContent = "state: off (preview static)";
+        return;
+      }
+      try {
+        const st = await window.flymy.resourceStatus("executor");
+        const state = st.state || "off";
+        badge.className = "pill " + (state === "live" ? "live" : state === "waking" ? "warn" : "off");
+        badge.textContent = `state: ${state}` + (st.phase ? ` (${st.phase})` : "");
+        rate.textContent = state === "live" ? "RTX 4090 active" : "$0.00/h parked";
+      } catch (err) {
+        badge.className = "pill off";
+        badge.textContent = "status: " + (err.code || err.message || "unavailable");
+      }
+    }
+
+    document.getElementById("simDriftBtn").addEventListener("click", () => {
+      simulatedActionHash = "sha256:stale_0000deadbeef";
+      renderObsGuard();
+    });
+    document.getElementById("resyncObsBtn").addEventListener("click", () => {
+      simulatedActionHash = selectedSandbox.hash;
+      renderObsGuard();
+    });
+    document.getElementById("refreshGpuBtn").addEventListener("click", refreshGpuStatus);
+    document.getElementById("wakeGpuBtn").addEventListener("click", async () => {
+      const out = document.getElementById("traceInspector");
+      if (!window.flymy || !window.flymy.wake) return;
+      out.textContent = "Sending explicit flymy.wake('executor')...";
+      try {
+        const res = await window.flymy.wake("executor");
+        out.textContent = JSON.stringify(res, null, 2);
+        await refreshGpuStatus();
+      } catch (err) {
+        out.textContent = JSON.stringify({ code: err.code, message: err.message, traceId: err.traceId }, null, 2);
+      }
+    });
+
+    async function invokeRoute(routeName, body) {
+      const out = document.getElementById("traceInspector");
+      const traceBadge = document.getElementById("lastTraceBadge");
+      out.textContent = `Calling ${routeName}...`;
+      try {
+        const { output, traceId } = await window.flymy.callWithMeta(routeName, body);
+        traceBadge.textContent = `traceId: ${traceId || "n/a"}`;
+        out.textContent = JSON.stringify({ route: routeName, traceId, output }, null, 2);
+      } catch (err) {
+        traceBadge.textContent = `traceId: ${err.traceId || "err"}`;
+        out.textContent = JSON.stringify({
+          route: routeName,
+          code: err.code,
+          message: err.message,
+          retryAfterSeconds: err.retryAfterSeconds,
+          traceId: err.traceId
+        }, null, 2);
+      }
+    }
+
+    document.getElementById("callPlannerBtn").addEventListener("click", () => {
+      invokeRoute("planner", { prompt: document.getElementById("routePrompt").value.trim() });
+    });
+    document.getElementById("callExecutorBtn").addEventListener("click", () => {
+      invokeRoute("executor", {
+        model: "Qwen/Qwen3-VL-4B-Instruct",
+        messages: [{ role: "user", content: document.getElementById("routePrompt").value.trim() }],
+        max_tokens: 128
+      });
+    });
+
+    renderGrid();
+    renderApprovals();
+    renderObsGuard();
+    refreshGpuStatus();
+  </script>
+</body>
+</html>

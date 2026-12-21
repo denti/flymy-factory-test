@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlyMy.AI Versioned Flagship - MARKER=V1-ALPHA</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-release-marker="V1-ALPHA">
+  <main class="shell">
+    <header class="hero">
+      <span class="badge" id="release-marker">MARKER=V1-ALPHA</span>
+      <h1>FlyMy.AI Zero-Downtime Versioned Flagship</h1>
+      <p class="subtitle">
+        Immutable release snapshots, preview-to-prod promotion, instant rollback, parked RTX 4090 GPU ($0/h),
+        private file storage, and visitor-billed security boundaries.
+      </p>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Release Metadata</h2>
+        <dl>
+          <div><dt>Active Marker</dt><dd id="meta-marker">V1-ALPHA</dd></div>
+          <div><dt>Build Line</dt><dd id="meta-version">v1</dd></div>
+          <div><dt>GPU Power Policy</dt><dd id="meta-policy">manual (parked $0/h)</dd></div>
+        </dl>
+      </article>
+
+      <article class="card">
+        <h2>Parked RTX 4090 Backend</h2>
+        <p id="gpu-status" class="status-line">Checking resource status...</p>
+        <div class="actions">
+          <button id="btn-status" type="button">Check Status</button>
+          <button id="btn-wake" type="button" class="secondary">Wake GPU (Visitor Auth Required)</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Vision Route Probe (64 KB Guard, Visitor Payer)</h2>
+      <form id="probe-form">
+        <textarea id="prompt-input" rows="3" placeholder="Enter a prompt for Qwen2.5-VL-7B-Instruct..."></textarea>
+        <button type="submit">Call Vision Route</button>
+      </form>
+      <pre id="probe-output" class="console">Ready. Marker: MARKER=V1-ALPHA</pre>
+    </section>
+  </main>
+  <script src="flymy-site.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

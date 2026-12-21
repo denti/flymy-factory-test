@@ -1,0 +1,40 @@
+apiVersion: flymy.ai/v1alpha1
+kind: App
+metadata:
+  name: denis8/vg-s3-pytorch-flagship
+  description: Custom PyTorch FastAPI GPU inference microservice with /ping readiness, parked manual power policy ($0/h), and site-bridge frontend
+runtime:
+  compatibility_date: "2026-09-27"
+access:
+  visibility: private
+billing:
+  payer: owner
+  budgets:
+    project: { per_day_usd: "15.00", per_month_usd: "100.00" }
+modules:
+  gpu_srv:
+    use: flymy/rented-server@^1
+    with:
+      type: service
+      stack: flymy/stack-pytorch@1
+      command: ["bash", "-lc", "python3 -m uvicorn app:app --app-dir /app --host 0.0.0.0 --port 8000"]
+      port: 8000
+      gpu: { classes: [rtx-4090], count: 1 }
+      placement: { backend: broker }
+      readiness: { http: /ping, startup_timeout: 5m }
+      power: { policy: manual }
+      ttl: 30m
+      idle_stop: 15m
+      max_usd_per_hour: "2.00"
+      budget: { per_day_usd: "15.00" }
+  web:
+    use: flymy/site-bridge@^1
+    with:
+      path: ./site
+      calls:
+        infer:
+          target: ${modules.gpu_srv.outputs.server}
+          path: /infer
+          max_request_kb: 512
+          rate_limit: { per_minute: 20, per: viewer }
+          payer: visitor
