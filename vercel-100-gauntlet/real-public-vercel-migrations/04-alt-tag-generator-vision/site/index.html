@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alt-Tag Generator - FlyMy.AI (Migrated from Vercel)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="pill">Zero-Key Migration · vercel/examples/solutions/alt-tag-generator</div>
+      <h1>AI Alt-Tag Generator</h1>
+      <p class="lead">
+        Migrated from Next.js + Replicate (<code>REPLICATE_API_TOKEN</code>) to FlyMy.AI
+        <code>site-bridge@^1</code> + <code>gemini-3.8-flash</code> Vision with built-in sponsor budget caps.
+      </p>
+      <div class="badge" id="bridgeStatus">Bridge: checking...</div>
+    </header>
+
+    <section class="panel">
+      <div class="controls">
+        <div class="field">
+          <label for="imageFile">Upload an image (or use the built-in conference sample badge)</label>
+          <input type="file" id="imageFile" accept="image/*" />
+        </div>
+        <div class="field">
+          <label for="stylePrompt">Accessibility guidance</label>
+          <input
+            type="text"
+            id="stylePrompt"
+            value="Write a concise, vivid HTML alt attribute describing the main subject and colors in under 120 characters."
+          />
+        </div>
+        <div class="actions">
+          <button id="btnGenerate" class="primary">Generate Alt Tag</button>
+          <button id="btnSample" class="secondary" type="button">Load Sample Graphic</button>
+        </div>
+      </div>
+
+      <div class="preview-row">
+        <div class="preview-box">
+          <canvas id="sampleCanvas" width="320" height="180" hidden></canvas>
+          <img id="previewImg" alt="Selected preview image" />
+        </div>
+        <div class="result-box">
+          <h2>Generated Alt Attribute</h2>
+          <pre id="altOutput">Click "Generate Alt Tag" to run Gemini 3.8 Flash Vision via FlyMy.AI.</pre>
+          <div class="snippet" id="htmlSnippet"><code>&lt;img src="..." alt="..." /&gt;</code></div>
+          <div class="meta" id="traceMeta">Trace: waiting for first run</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>Upstream: <code>vercel/examples/solutions/alt-tag-generator</code></span>
+      <span>Runtime: <code>flymy/site-bridge@^1</code> · <code>ModelAccess(gemini-3.8-flash, vision)</code></span>
+    </footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

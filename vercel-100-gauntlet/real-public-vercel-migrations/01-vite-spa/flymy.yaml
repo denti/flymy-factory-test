@@ -1,0 +1,22 @@
+apiVersion: flymy.ai/v1alpha1
+kind: App
+metadata:
+  name: denis8/vg-real-vite-migrated
+  description: Real public Vercel Vite + React SPA (vercel/examples/framework-boilerplates/vite-react) migrated to FlyMy.AI with spa_fallback
+  license: MIT
+runtime:
+  compatibility_date: '2026-10-01'
+access:
+  visibility: public
+  remix: allowed
+billing:
+  payer: owner
+  metering: call
+modules:
+  web:
+    use: flymy/site-bridge@^1
+    with:
+      path: ./dist
+      entry: index.html
+      visibility: app
+      spa_fallback: true

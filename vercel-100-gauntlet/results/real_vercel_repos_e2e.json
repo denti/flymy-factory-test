@@ -1,0 +1,2996 @@
+{
+  "schema": "flymy.real-vercel-repos-e2e.v1",
+  "generated_at": "2026-12-21T04:30:31.255044+00:00",
+  "surface": "https://mcp-agents.flymy.ai/mcp + public REST/HTTP",
+  "spend_summary": {
+    "gpu_spend_usd": 0.0,
+    "flow_execution_cost_usd": 2e-05,
+    "total_estimated_usd": 2e-05,
+    "within_budget_0_02": true
+  },
+  "summary_metrics": {
+    "total_real_repos_tested": 12,
+    "total_roots_inspected": 15,
+    "source_upload_initial_pass": 10,
+    "source_upload_pass_under_2mib": 12,
+    "inspect_pass": 15,
+    "import_pass_without_workaround": 5,
+    "import_pass_with_empty_vercel_json": 15,
+    "draft_manifest_plan_pass": 15,
+    "live_deployments_verified": 4,
+    "showcase_apps_kept_live": [
+      "denis8/vg-real-vite-migrated",
+      "denis8/vg-real-alttag-migrated"
+    ]
+  },
+  "part1_12_real_public_repos": [
+    {
+      "id": 1,
+      "slug": "excalidraw",
+      "repo": "excalidraw/excalidraw",
+      "stars": 137738,
+      "commit_sha": "9743fa54f920249a594305c9306e8204b6dbeaf7",
+      "app_probe": "denis8/vg-real-probe-01",
+      "has_vercel_json": true,
+      "repo_stats": {
+        "total_files_in_repo": 1480,
+        "total_bytes_in_repo": 59870833,
+        "exceeds_500_files": true,
+        "exceeds_8mib_raw": true,
+        "uploaded_files_count": 450,
+        "uploaded_json_bytes": 3608392,
+        "skipped_count": 1030,
+        "skipped_sample": [
+          {
+            "path": "pnpm-lock.yaml",
+            "reason": "large_lockfile_pruned",
+            "bytes": 508478
+          },
+          {
+            "path": "dev-docs/pnpm-lock.yaml",
+            "reason": "large_lockfile_pruned",
+            "bytes": 399812
+          },
+          {
+            "path": "packages/excalidraw/actions/actionToggleShapeSwitch.tsx",
+            "reason": "max_files_limit",
+            "bytes": 926
+          },
+          {
+            "path": "packages/excalidraw/actions/actionToggleShowHints.tsx",
+            "reason": "max_files_limit",
+            "bytes": 753
+          },
+          {
+            "path": "packages/excalidraw/actions/actionToggleStats.tsx",
+            "reason": "max_files_limit",
+            "bytes": 790
+          },
+          {
+            "path": "packages/excalidraw/actions/actionToggleViewMode.tsx",
+            "reason": "max_files_limit",
+            "bytes": 957
+          },
+          {
+            "path": "packages/excalidraw/actions/actionToggleWrap.ts",
+            "reason": "max_files_limit",
+            "bytes": 623
+          },
+          {
+            "path": "packages/excalidraw/actions/actionToggleZenMode.tsx",
+            "reason": "max_files_limit",
+            "bytes": 977
+          },
+          {
+            "path": "packages/excalidraw/actions/actionZindex.tsx",
+            "reason": "max_files_limit",
+            "bytes": 4146
+          },
+          {
+            "path": "packages/excalidraw/actions/colorTargets.ts",
+            "reason": "max_files_limit",
+            "bytes": 6129
+          }
+        ]
+      },
+      "initial_upload_failed_over_2_5mib": true,
+      "initial_upload_failure_detail": {
+        "json_bytes": 3608392,
+        "files_count": 450,
+        "error_text": "Error: Backend POST /agents/apps/sources/inline/ failed: 400 Bad Request - \n<!doctype html>\n<html lang=\"en\">\n<head>\n  <title>Bad Request (400)</title>\n</head>\n<body>\n  <h1>Bad Request (400)</h1><p></p>\n</body>\n</html>\n"
+      },
+      "retry_upload_stats": {
+        "total_files_in_repo": 1480,
+        "total_bytes_in_repo": 59870833,
+        "exceeds_500_files": true,
+        "exceeds_8mib_raw": true,
+        "uploaded_files_count": 199,
+        "uploaded_json_bytes": 1899999,
+        "skipped_count": 1281,
+        "skipped_sample": [
+          {
+            "path": "packages/history/src/store.ts",
+            "reason": "mcp_body_size_budget",
+            "bytes": 17092
+          },
+          {
+            "path": "packages/history/src/storeSnapshot.ts",
+            "reason": "mcp_body_size_budget",
+            "bytes": 11744
+          },
+          {
+            "path": "packages/laser-pointer/src/state.ts",
+            "reason": "mcp_body_size_budget",
+            "bytes": 9475
+          },
+          {
+            "path": "packages/math/src/constants.ts",
+            "reason": "mcp_body_size_budget",
+            "bytes": 2435
+          },
+          {
+            "path": "packages/math/src/curve.ts",
+            "reason": "mcp_body_size_budget",
+            "bytes": 13695
+          },
+          {
+            "path": "packages/math/src/ellipse.ts",
+            "reason": "mcp_body_size_budget",
+            "bytes": 6618
+          },
+          {
+            "path": "packages/math/src/index.ts",
+            "reason": "mcp_body_size_budget",
+            "bytes": 523
+          },
+          {
+            "path": "packages/math/src/line.ts",
+            "reason": "mcp_body_size_budget",
+            "bytes": 977
+          },
+          {
+            "path": "packages/math/src/pca.ts",
+            "reason": "mcp_body_size_budget",
+            "bytes": 5736
+          },
+          {
+            "path": "packages/math/src/point.ts",
+            "reason": "mcp_body_size_budget",
+            "bytes": 7260
+          }
+        ]
+      },
+      "source_revision_id": "1fef24bd-4daa-451e-8eba-8f6b206fa099",
+      "roots": [
+        {
+          "root": ".",
+          "inspect": {
+            "ok": true,
+            "verdict": "candidate",
+            "framework": "vite",
+            "target": "site",
+            "output_directory": "dist",
+            "package_manager": null,
+            "public_env_vars": [
+              "VITE_APP_AI_BACKEND",
+              "VITE_APP_BACKEND_V2_GET_URL",
+              "VITE_APP_BACKEND_V2_POST_URL",
+              "VITE_APP_DEBUG_ENABLE_TEXT_CONTAINER_BOUNDING_BOX",
+              "VITE_APP_DISABLE_PREVENT_UNLOAD",
+              "VITE_APP_DISABLE_SENTRY",
+              "VITE_APP_FIREBASE_CONFIG",
+              "VITE_APP_GIT_SHA",
+              "VITE_APP_PLUS_APP",
+              "VITE_APP_PLUS_EXPORT_PUBLIC_KEY",
+              "VITE_APP_PLUS_LP",
+              "VITE_APP_WS_SERVER_URL"
+            ],
+            "runtime_env_vars": [],
+            "vercel_cron_count": 0,
+            "api_route_count": 0,
+            "blockers": [],
+            "warnings": [
+              {
+                "code": "missing_lockfile",
+                "severity": "warning",
+                "remediation": "Commit a lockfile (package-lock.json) for reproducible managed builds.",
+                "path": "package.json"
+              },
+              {
+                "code": "vercel_rewrites_review",
+                "severity": "warning",
+                "remediation": "Verify vercel.json rewrites fit static Site routing (SPA fallback and static path rewrites) or target a Workload.",
+                "path": "vercel.json"
+              },
+              {
+                "code": "vercel_redirects_need_migration",
+                "severity": "warning",
+                "remediation": "Found 2 vercel.json redirect rule(s). Static Site hosting does not execute Vercel redirects automatically; convert them to client routes, static HTML redirects, or a Workload.",
+                "path": "vercel.json"
+              },
+              {
+                "code": "vercel_headers_need_migration",
+                "severity": "warning",
+                "remediation": "Found 3 vercel.json custom header rule(s). Static Site hosting uses platform security headers; verify whether custom response headers require a Workload.",
+                "path": "vercel.json"
+              }
+            ],
+            "info": []
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": false,
+            "initial_import_error": null,
+            "used_empty_vercel_json_workaround": false,
+            "verdict": "candidate",
+            "framework": "vite",
+            "target": "site",
+            "build_plan": {
+              "framework": "vite",
+              "target": "site",
+              "root_directory": ".",
+              "install_command": "pnpm install --frozen-lockfile --config.confirm-modules-purge=false",
+              "build_command": "yarn build",
+              "output_directory": "excalidraw-app/build",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (yarn build) into 'excalidraw-app/build'.",
+                "Upload the built 'excalidraw-app/build' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy excalidraw-app/build --prebuilt --app denis8/vg-real-probe-01`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-01",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": "yarn build",
+              "install_command": "pnpm install --frozen-lockfile --config.confirm-modules-purge=false",
+              "output_directory": "excalidraw-app/build",
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 1,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 2,
+              "headers_count": 3,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [],
+            "warnings": [
+              {
+                "code": "missing_lockfile",
+                "severity": "warning",
+                "remediation": "Commit a lockfile (package-lock.json) for reproducible managed builds.",
+                "path": "package.json"
+              },
+              {
+                "code": "vercel_rewrites_review",
+                "severity": "warning",
+                "remediation": "Verify vercel.json rewrites fit static Site routing (SPA fallback and static path rewrites) or target a Workload.",
+                "path": "vercel.json"
+              },
+              {
+                "code": "vercel_redirects_need_migration",
+                "severity": "warning",
+                "remediation": "Found 2 vercel.json redirect rule(s). Static Site hosting does not execute Vercel redirects automatically; convert them to client routes, static HTML redirects, or a Workload.",
+                "path": "vercel.json"
+              },
+              {
+                "code": "vercel_headers_need_migration",
+                "severity": "warning",
+                "remediation": "Found 3 vercel.json custom header rule(s). Static Site hosting uses platform security headers; verify whether custom response headers require a Workload.",
+                "path": "vercel.json"
+              }
+            ],
+            "info": [],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-01\n  description: Migrated from Vercel project vg-real-probe-01 (vite)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        },
+        {
+          "root": "excalidraw-app",
+          "inspect": {
+            "ok": true,
+            "verdict": "candidate",
+            "framework": "vite",
+            "target": "site",
+            "output_directory": "dist",
+            "package_manager": null,
+            "public_env_vars": [
+              "VITE_APP_AI_BACKEND",
+              "VITE_APP_BACKEND_V2_GET_URL",
+              "VITE_APP_BACKEND_V2_POST_URL",
+              "VITE_APP_DISABLE_PREVENT_UNLOAD",
+              "VITE_APP_DISABLE_SENTRY",
+              "VITE_APP_FIREBASE_CONFIG",
+              "VITE_APP_GIT_SHA",
+              "VITE_APP_PLUS_APP",
+              "VITE_APP_PLUS_EXPORT_PUBLIC_KEY",
+              "VITE_APP_PLUS_LP",
+              "VITE_APP_WS_SERVER_URL"
+            ],
+            "runtime_env_vars": [],
+            "vercel_cron_count": 0,
+            "api_route_count": 0,
+            "blockers": [],
+            "warnings": [
+              {
+                "code": "missing_lockfile",
+                "severity": "warning",
+                "remediation": "Commit a lockfile (package-lock.json) for reproducible managed builds.",
+                "path": "package.json"
+              }
+            ],
+            "info": []
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": false,
+            "initial_import_error": null,
+            "used_empty_vercel_json_workaround": true,
+            "verdict": "candidate",
+            "framework": "vite",
+            "target": "site",
+            "build_plan": {
+              "framework": "vite",
+              "target": "site",
+              "root_directory": "excalidraw-app",
+              "install_command": null,
+              "build_command": "npm run build",
+              "output_directory": "dist",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (npm run build) into 'dist'.",
+                "Upload the built 'dist' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy dist --prebuilt --app denis8/vg-real-probe-01`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-01",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": null,
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [],
+            "warnings": [
+              {
+                "code": "missing_lockfile",
+                "severity": "warning",
+                "remediation": "Commit a lockfile (package-lock.json) for reproducible managed builds.",
+                "path": "package.json"
+              }
+            ],
+            "info": [],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-01\n  description: Migrated from Vercel project vg-real-probe-01 (vite)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "slug": "ai-chatbot",
+      "repo": "vercel/ai-chatbot",
+      "stars": 21120,
+      "commit_sha": "a8989b522fa3672a2ae52f053105e40993b36ca1",
+      "app_probe": "denis8/vg-real-probe-02",
+      "has_vercel_json": true,
+      "repo_stats": {
+        "total_files_in_repo": 183,
+        "total_bytes_in_repo": 1183787,
+        "exceeds_500_files": false,
+        "exceeds_8mib_raw": false,
+        "uploaded_files_count": 182,
+        "uploaded_json_bytes": 938709,
+        "skipped_count": 1,
+        "skipped_sample": [
+          {
+            "path": "pnpm-lock.yaml",
+            "reason": "large_lockfile_pruned",
+            "bytes": 349129
+          }
+        ]
+      },
+      "initial_upload_failed_over_2_5mib": false,
+      "initial_upload_failure_detail": null,
+      "retry_upload_stats": null,
+      "source_revision_id": "4fd8eec9-25e5-4fba-86b0-835c47fdc85f",
+      "roots": [
+        {
+          "root": ".",
+          "inspect": {
+            "ok": true,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "output_directory": "out",
+            "package_manager": null,
+            "public_env_vars": [
+              "NEXT_PUBLIC_BASE_PATH"
+            ],
+            "runtime_env_vars": [
+              "AUTH_SECRET",
+              "CI",
+              "CI_PLAYWRIGHT",
+              "IS_DEMO",
+              "PLAYWRIGHT",
+              "PLAYWRIGHT_TEST_BASE_URL",
+              "PORT",
+              "POSTGRES_URL",
+              "REDIS_URL"
+            ],
+            "vercel_cron_count": 0,
+            "api_route_count": 11,
+            "blockers": [
+              {
+                "code": "vercel_blob_dependency",
+                "severity": "blocker",
+                "remediation": "Replace @vercel/blob with FlyMy.AI app file storage or external S3/R2 storage.",
+                "path": "package.json"
+              },
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "next.config.ts"
+              },
+              {
+                "code": "edge_middleware_unsupported",
+                "severity": "blocker",
+                "remediation": "Edge Middleware / proxy handlers are not supported on static hosting; move auth/routing logic to a qualified Workload or edge rule subset.",
+                "path": "proxy.ts"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "missing_lockfile",
+                "severity": "warning",
+                "remediation": "Commit a lockfile (package-lock.json) for reproducible managed builds.",
+                "path": "package.json"
+              }
+            ],
+            "info": [
+              {
+                "code": "api_routes_detected",
+                "severity": "info",
+                "remediation": "Detected 11 API route file(s) (first: app/(auth)/api/auth/[...nextauth]/route.ts). Synchronous HTTP APIs require a Workload; async background jobs can migrate to FlyMy.AI Flows.",
+                "path": "app/(auth)/api/auth/[...nextauth]/route.ts"
+              }
+            ]
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": false,
+            "initial_import_error": null,
+            "used_empty_vercel_json_workaround": false,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "build_plan": {
+              "framework": "nextjs",
+              "target": "workload",
+              "root_directory": ".",
+              "install_command": null,
+              "build_command": "npm run build",
+              "output_directory": "out",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (npm run build) into 'out'.",
+                "Upload the built 'out' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy out --prebuilt --app denis8/vg-real-probe-02`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-02",
+              "team_id": null,
+              "framework": "nextjs",
+              "root_directory": ".",
+              "build_command": null,
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [
+              {
+                "code": "vercel_blob_dependency",
+                "severity": "blocker",
+                "remediation": "Replace @vercel/blob with FlyMy.AI app file storage or external S3/R2 storage.",
+                "path": "package.json"
+              },
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "next.config.ts"
+              },
+              {
+                "code": "edge_middleware_unsupported",
+                "severity": "blocker",
+                "remediation": "Edge Middleware / proxy handlers are not supported on static hosting; move auth/routing logic to a qualified Workload or edge rule subset.",
+                "path": "proxy.ts"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "missing_lockfile",
+                "severity": "warning",
+                "remediation": "Commit a lockfile (package-lock.json) for reproducible managed builds.",
+                "path": "package.json"
+              }
+            ],
+            "info": [
+              {
+                "code": "api_routes_detected",
+                "severity": "info",
+                "remediation": "Detected 11 API route file(s) (first: app/(auth)/api/auth/[...nextauth]/route.ts). Synchronous HTTP APIs require a Workload; async background jobs can migrate to FlyMy.AI Flows.",
+                "path": "app/(auth)/api/auth/[...nextauth]/route.ts"
+              },
+              {
+                "code": "vercel_secrets_require_setup",
+                "severity": "info",
+                "remediation": "Secret values are never transferred from Vercel. Set these secret names in FlyMy.AI Secrets if needed at runtime: AUTH_SECRET, CI, CI_PLAYWRIGHT, IS_DEMO, PLAYWRIGHT, PLAYWRIGHT_TEST_BASE_URL, PORT, POSTGRES_URL, REDIS_URL."
+              }
+            ],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-02\n  description: Migrated from Vercel project vg-real-probe-02 (nextjs)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "slug": "solutions-cron",
+      "repo": "vercel/examples (solutions/cron)",
+      "stars": 4400,
+      "commit_sha": "687afb4fba21d554e5fd93fac549555722d3d56f",
+      "app_probe": "denis8/vg-real-probe-03",
+      "has_vercel_json": true,
+      "repo_stats": {
+        "total_files_in_repo": 19,
+        "total_bytes_in_repo": 346395,
+        "exceeds_500_files": false,
+        "exceeds_8mib_raw": false,
+        "uploaded_files_count": 19,
+        "uploaded_json_bytes": 418667,
+        "skipped_count": 0,
+        "skipped_sample": []
+      },
+      "initial_upload_failed_over_2_5mib": false,
+      "initial_upload_failure_detail": null,
+      "retry_upload_stats": null,
+      "source_revision_id": "827acbad-9e21-4d43-a23b-51f6b6067ea6",
+      "roots": [
+        {
+          "root": ".",
+          "inspect": {
+            "ok": true,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "output_directory": "out",
+            "package_manager": "pnpm",
+            "public_env_vars": [],
+            "runtime_env_vars": [],
+            "vercel_cron_count": 7,
+            "api_route_count": 2,
+            "blockers": [
+              {
+                "code": "vercel_kv_dependency",
+                "severity": "blocker",
+                "remediation": "Replace @vercel/kv with FlyMy.AI app KV storage or an external Redis service.",
+                "path": "package.json"
+              },
+              {
+                "code": "vercel_crons_detected",
+                "severity": "blocker",
+                "remediation": "Found 7 vercel.json cron job(s). Migrate scheduled jobs to FlyMy.AI Flow or Agent schedules with explicit idempotency review.",
+                "path": "vercel.json"
+              },
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "package.json"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              }
+            ],
+            "info": [
+              {
+                "code": "api_routes_detected",
+                "severity": "info",
+                "remediation": "Detected 2 API route file(s) (first: pages/api/cron/[cron].ts). Synchronous HTTP APIs require a Workload; async background jobs can migrate to FlyMy.AI Flows.",
+                "path": "pages/api/cron/[cron].ts"
+              }
+            ]
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": false,
+            "initial_import_error": null,
+            "used_empty_vercel_json_workaround": false,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "build_plan": {
+              "framework": "nextjs",
+              "target": "workload",
+              "root_directory": ".",
+              "install_command": null,
+              "build_command": "pnpm turbo build",
+              "output_directory": "out",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (pnpm turbo build) into 'out'.",
+                "Upload the built 'out' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy out --prebuilt --app denis8/vg-real-probe-03`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-03",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": "pnpm turbo build",
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [
+                {
+                  "path": "/api/cron/1m",
+                  "schedule": "* * * * *"
+                },
+                {
+                  "path": "/api/cron/10m",
+                  "schedule": "*/10 * * * *"
+                },
+                {
+                  "path": "/api/cron/1h",
+                  "schedule": "0 * * * *"
+                },
+                {
+                  "path": "/api/cron/12h",
+                  "schedule": "0 */12 * * *"
+                },
+                {
+                  "path": "/api/cron/1d",
+                  "schedule": "0 0 * * *"
+                },
+                {
+                  "path": "/api/cron/1w",
+                  "schedule": "0 0 * * 0"
+                },
+                {
+                  "path": "/api/cron/1mo",
+                  "schedule": "0 0 1 * *"
+                }
+              ],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [
+              {
+                "code": "vercel_kv_dependency",
+                "severity": "blocker",
+                "remediation": "Replace @vercel/kv with FlyMy.AI app KV storage or an external Redis service.",
+                "path": "package.json"
+              },
+              {
+                "code": "vercel_crons_detected",
+                "severity": "blocker",
+                "remediation": "Found 7 vercel.json cron job(s). Migrate scheduled jobs to FlyMy.AI Flow or Agent schedules with explicit idempotency review.",
+                "path": "vercel.json"
+              },
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "package.json"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              }
+            ],
+            "info": [
+              {
+                "code": "api_routes_detected",
+                "severity": "info",
+                "remediation": "Detected 2 API route file(s) (first: pages/api/cron/[cron].ts). Synchronous HTTP APIs require a Workload; async background jobs can migrate to FlyMy.AI Flows.",
+                "path": "pages/api/cron/[cron].ts"
+              }
+            ],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-03\n  description: Migrated from Vercel project vg-real-probe-03 (nextjs)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "slug": "solutions-alt-tag",
+      "repo": "vercel/examples (solutions/alt-tag-generator)",
+      "stars": 4400,
+      "commit_sha": "687afb4fba21d554e5fd93fac549555722d3d56f",
+      "app_probe": "denis8/vg-real-probe-04",
+      "has_vercel_json": true,
+      "repo_stats": {
+        "total_files_in_repo": 19,
+        "total_bytes_in_repo": 299603,
+        "exceeds_500_files": false,
+        "exceeds_8mib_raw": false,
+        "uploaded_files_count": 19,
+        "uploaded_json_bytes": 373496,
+        "skipped_count": 0,
+        "skipped_sample": []
+      },
+      "initial_upload_failed_over_2_5mib": false,
+      "initial_upload_failure_detail": null,
+      "retry_upload_stats": null,
+      "source_revision_id": "69d1a9fa-66b1-4057-8ec5-f9a5858bc2e5",
+      "roots": [
+        {
+          "root": ".",
+          "inspect": {
+            "ok": true,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "output_directory": "out",
+            "package_manager": "pnpm",
+            "public_env_vars": [],
+            "runtime_env_vars": [
+              "REPLICATE_API_TOKEN"
+            ],
+            "vercel_cron_count": 0,
+            "api_route_count": 1,
+            "blockers": [
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "next.config.js"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              }
+            ],
+            "info": [
+              {
+                "code": "api_routes_detected",
+                "severity": "info",
+                "remediation": "Detected 1 API route file(s) (first: pages/api/generate.ts). Synchronous HTTP APIs require a Workload; async background jobs can migrate to FlyMy.AI Flows.",
+                "path": "pages/api/generate.ts"
+              }
+            ]
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": false,
+            "initial_import_error": null,
+            "used_empty_vercel_json_workaround": false,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "build_plan": {
+              "framework": "nextjs",
+              "target": "workload",
+              "root_directory": ".",
+              "install_command": null,
+              "build_command": "pnpm turbo build",
+              "output_directory": "out",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (pnpm turbo build) into 'out'.",
+                "Upload the built 'out' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy out --prebuilt --app denis8/vg-real-probe-04`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-04",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": "pnpm turbo build",
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "next.config.js"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              }
+            ],
+            "info": [
+              {
+                "code": "api_routes_detected",
+                "severity": "info",
+                "remediation": "Detected 1 API route file(s) (first: pages/api/generate.ts). Synchronous HTTP APIs require a Workload; async background jobs can migrate to FlyMy.AI Flows.",
+                "path": "pages/api/generate.ts"
+              },
+              {
+                "code": "vercel_secrets_require_setup",
+                "severity": "info",
+                "remediation": "Secret values are never transferred from Vercel. Set these secret names in FlyMy.AI Secrets if needed at runtime: REPLICATE_API_TOKEN."
+              }
+            ],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-04\n  description: Migrated from Vercel project vg-real-probe-04 (nextjs)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "slug": "edge-add-header",
+      "repo": "vercel/examples (edge-middleware/add-header)",
+      "stars": 4400,
+      "commit_sha": "687afb4fba21d554e5fd93fac549555722d3d56f",
+      "app_probe": "denis8/vg-real-probe-05",
+      "has_vercel_json": true,
+      "repo_stats": {
+        "total_files_in_repo": 16,
+        "total_bytes_in_repo": 123533,
+        "exceeds_500_files": false,
+        "exceeds_8mib_raw": false,
+        "uploaded_files_count": 16,
+        "uploaded_json_bytes": 134923,
+        "skipped_count": 0,
+        "skipped_sample": []
+      },
+      "initial_upload_failed_over_2_5mib": false,
+      "initial_upload_failure_detail": null,
+      "retry_upload_stats": null,
+      "source_revision_id": "ab454f4b-2a4d-4018-9f59-1c62bf1eeae1",
+      "roots": [
+        {
+          "root": ".",
+          "inspect": {
+            "ok": true,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "output_directory": "out",
+            "package_manager": "pnpm",
+            "public_env_vars": [],
+            "runtime_env_vars": [],
+            "vercel_cron_count": 0,
+            "api_route_count": 0,
+            "blockers": [
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "package.json"
+              },
+              {
+                "code": "edge_middleware_unsupported",
+                "severity": "blocker",
+                "remediation": "Edge Middleware / proxy handlers are not supported on static hosting; move auth/routing logic to a qualified Workload or edge rule subset.",
+                "path": "middleware.ts"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "sensitive_files_excluded",
+                "severity": "warning",
+                "remediation": "Local .env and credential files were excluded from the source snapshot; configure runtime secrets via FlyMy.AI AppSecrets instead."
+              },
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              }
+            ],
+            "info": []
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": false,
+            "initial_import_error": null,
+            "used_empty_vercel_json_workaround": false,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "build_plan": {
+              "framework": "nextjs",
+              "target": "workload",
+              "root_directory": ".",
+              "install_command": null,
+              "build_command": "pnpm turbo build",
+              "output_directory": "out",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (pnpm turbo build) into 'out'.",
+                "Upload the built 'out' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy out --prebuilt --app denis8/vg-real-probe-05`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-05",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": "pnpm turbo build",
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "package.json"
+              },
+              {
+                "code": "edge_middleware_unsupported",
+                "severity": "blocker",
+                "remediation": "Edge Middleware / proxy handlers are not supported on static hosting; move auth/routing logic to a qualified Workload or edge rule subset.",
+                "path": "middleware.ts"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "sensitive_files_excluded",
+                "severity": "warning",
+                "remediation": "Local .env and credential files were excluded from the source snapshot; configure runtime secrets via FlyMy.AI AppSecrets instead."
+              },
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              }
+            ],
+            "info": [],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-05\n  description: Migrated from Vercel project vg-real-probe-05 (nextjs)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "slug": "turborepo-hono",
+      "repo": "vercel/examples (starter/turborepo-with-hono)",
+      "stars": 4400,
+      "commit_sha": "687afb4fba21d554e5fd93fac549555722d3d56f",
+      "app_probe": "denis8/vg-real-probe-06",
+      "has_vercel_json": false,
+      "repo_stats": {
+        "total_files_in_repo": 51,
+        "total_bytes_in_repo": 298341,
+        "exceeds_500_files": false,
+        "exceeds_8mib_raw": false,
+        "uploaded_files_count": 51,
+        "uploaded_json_bytes": 361808,
+        "skipped_count": 0,
+        "skipped_sample": []
+      },
+      "initial_upload_failed_over_2_5mib": false,
+      "initial_upload_failure_detail": null,
+      "retry_upload_stats": null,
+      "source_revision_id": "a1ef7949-fbea-4bc7-8dff-ee2be3317efc",
+      "roots": [
+        {
+          "root": ".",
+          "inspect": {
+            "ok": true,
+            "verdict": "unknown",
+            "framework": "unknown",
+            "target": "unknown",
+            "output_directory": null,
+            "package_manager": "pnpm",
+            "public_env_vars": [],
+            "runtime_env_vars": [
+              "VERCEL"
+            ],
+            "vercel_cron_count": 0,
+            "api_route_count": 0,
+            "blockers": [],
+            "warnings": [
+              {
+                "code": "sensitive_files_excluded",
+                "severity": "warning",
+                "remediation": "Local .env and credential files were excluded from the source snapshot; configure runtime secrets via FlyMy.AI AppSecrets instead."
+              },
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              },
+              {
+                "code": "framework_unrecognized",
+                "severity": "warning",
+                "remediation": "Could not statically identify a supported framework at the selected root."
+              }
+            ],
+            "info": []
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": true,
+            "initial_import_error": "Error: Backend POST /agents/apps/migrations/import/vercel/ failed: 400 Bad Request - {\"code\":\"missing_vercel_input\",\"message\":\"Provide either vercel_token (with vercel_project) or offline vercel_json.\"}",
+            "used_empty_vercel_json_workaround": true,
+            "verdict": "unknown",
+            "framework": "unknown",
+            "target": "unknown",
+            "build_plan": {
+              "framework": "unknown",
+              "target": "unknown",
+              "root_directory": ".",
+              "install_command": null,
+              "build_command": null,
+              "output_directory": "dist",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (produce static assets) into 'dist'.",
+                "Upload the built 'dist' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy dist --prebuilt --app denis8/vg-real-probe-06`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-06",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": null,
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [],
+            "warnings": [
+              {
+                "code": "sensitive_files_excluded",
+                "severity": "warning",
+                "remediation": "Local .env and credential files were excluded from the source snapshot; configure runtime secrets via FlyMy.AI AppSecrets instead."
+              },
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              },
+              {
+                "code": "framework_unrecognized",
+                "severity": "warning",
+                "remediation": "Could not statically identify a supported framework at the selected root."
+              }
+            ],
+            "info": [
+              {
+                "code": "vercel_secrets_require_setup",
+                "severity": "info",
+                "remediation": "Secret values are never transferred from Vercel. Set these secret names in FlyMy.AI Secrets if needed at runtime: VERCEL."
+              }
+            ],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-06\n  description: Migrated from Vercel project vg-real-probe-06 (unknown)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        },
+        {
+          "root": "apps/web",
+          "inspect": {
+            "ok": true,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "output_directory": "out",
+            "package_manager": "pnpm",
+            "public_env_vars": [],
+            "runtime_env_vars": [
+              "VERCEL"
+            ],
+            "vercel_cron_count": 0,
+            "api_route_count": 0,
+            "blockers": [
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "next.config.js"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "sensitive_files_excluded",
+                "severity": "warning",
+                "remediation": "Local .env and credential files were excluded from the source snapshot; configure runtime secrets via FlyMy.AI AppSecrets instead."
+              },
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              }
+            ],
+            "info": []
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": true,
+            "initial_import_error": "Error: Backend POST /agents/apps/migrations/import/vercel/ failed: 400 Bad Request - {\"code\":\"missing_vercel_input\",\"message\":\"Provide either vercel_token (with vercel_project) or offline vercel_json.\"}",
+            "used_empty_vercel_json_workaround": true,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "build_plan": {
+              "framework": "nextjs",
+              "target": "workload",
+              "root_directory": "apps/web",
+              "install_command": null,
+              "build_command": "npm run build",
+              "output_directory": "out",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (npm run build) into 'out'.",
+                "Upload the built 'out' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy out --prebuilt --app denis8/vg-real-probe-06`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-06",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": null,
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "next.config.js"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "sensitive_files_excluded",
+                "severity": "warning",
+                "remediation": "Local .env and credential files were excluded from the source snapshot; configure runtime secrets via FlyMy.AI AppSecrets instead."
+              },
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              }
+            ],
+            "info": [
+              {
+                "code": "vercel_secrets_require_setup",
+                "severity": "info",
+                "remediation": "Secret values are never transferred from Vercel. Set these secret names in FlyMy.AI Secrets if needed at runtime: VERCEL."
+              }
+            ],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-06\n  description: Migrated from Vercel project vg-real-probe-06 (nextjs)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        },
+        {
+          "root": "apps/api",
+          "inspect": {
+            "ok": true,
+            "verdict": "needs_changes",
+            "framework": "hono",
+            "target": "workload",
+            "output_directory": null,
+            "package_manager": "pnpm",
+            "public_env_vars": [],
+            "runtime_env_vars": [],
+            "vercel_cron_count": 0,
+            "api_route_count": 0,
+            "blockers": [
+              {
+                "code": "node_server_targets_workload",
+                "severity": "blocker",
+                "remediation": "Node HTTP server runtime dependencies or startup scripts target a CPU Workload (flymy/stack-node@1) or hybrid Site + Workload deployment.",
+                "path": "package.json"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "sensitive_files_excluded",
+                "severity": "warning",
+                "remediation": "Local .env and credential files were excluded from the source snapshot; configure runtime secrets via FlyMy.AI AppSecrets instead."
+              },
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              }
+            ],
+            "info": []
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": true,
+            "initial_import_error": "Error: Backend POST /agents/apps/migrations/import/vercel/ failed: 400 Bad Request - {\"code\":\"missing_vercel_input\",\"message\":\"Provide either vercel_token (with vercel_project) or offline vercel_json.\"}",
+            "used_empty_vercel_json_workaround": true,
+            "verdict": "needs_changes",
+            "framework": "hono",
+            "target": "workload",
+            "build_plan": {
+              "framework": "hono",
+              "target": "workload",
+              "root_directory": "apps/api",
+              "install_command": null,
+              "build_command": null,
+              "output_directory": "dist",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (produce static assets) into 'dist'.",
+                "Upload the built 'dist' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy dist --prebuilt --app denis8/vg-real-probe-06`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-06",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": null,
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [
+              {
+                "code": "node_server_targets_workload",
+                "severity": "blocker",
+                "remediation": "Node HTTP server runtime dependencies or startup scripts target a CPU Workload (flymy/stack-node@1) or hybrid Site + Workload deployment.",
+                "path": "package.json"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "sensitive_files_excluded",
+                "severity": "warning",
+                "remediation": "Local .env and credential files were excluded from the source snapshot; configure runtime secrets via FlyMy.AI AppSecrets instead."
+              },
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              }
+            ],
+            "info": [],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-06\n  description: Migrated from Vercel project vg-real-probe-06 (hono)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "slug": "shadcn-admin",
+      "repo": "satnaing/shadcn-admin",
+      "stars": 17401,
+      "commit_sha": "de00d9aecf83d50a2aba9770fdf25c4811b39281",
+      "app_probe": "denis8/vg-real-probe-07",
+      "has_vercel_json": false,
+      "repo_stats": {
+        "total_files_in_repo": 266,
+        "total_bytes_in_repo": 2063234,
+        "exceeds_500_files": false,
+        "exceeds_8mib_raw": false,
+        "uploaded_files_count": 265,
+        "uploaded_json_bytes": 2254926,
+        "skipped_count": 1,
+        "skipped_sample": [
+          {
+            "path": "pnpm-lock.yaml",
+            "reason": "large_lockfile_pruned",
+            "bytes": 246922
+          }
+        ]
+      },
+      "initial_upload_failed_over_2_5mib": false,
+      "initial_upload_failure_detail": null,
+      "retry_upload_stats": null,
+      "source_revision_id": "834bb92c-e806-414d-b58e-0094049bd419",
+      "roots": [
+        {
+          "root": ".",
+          "inspect": {
+            "ok": true,
+            "verdict": "candidate",
+            "framework": "vite",
+            "target": "site",
+            "output_directory": "dist",
+            "package_manager": null,
+            "public_env_vars": [
+              "VITE_SHOW_SPONSORS"
+            ],
+            "runtime_env_vars": [],
+            "vercel_cron_count": 0,
+            "api_route_count": 0,
+            "blockers": [],
+            "warnings": [
+              {
+                "code": "missing_lockfile",
+                "severity": "warning",
+                "remediation": "Commit a lockfile (package-lock.json) for reproducible managed builds.",
+                "path": "package.json"
+              }
+            ],
+            "info": []
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": true,
+            "initial_import_error": "Error: Backend POST /agents/apps/migrations/import/vercel/ failed: 400 Bad Request - {\"code\":\"missing_vercel_input\",\"message\":\"Provide either vercel_token (with vercel_project) or offline vercel_json.\"}",
+            "used_empty_vercel_json_workaround": true,
+            "verdict": "candidate",
+            "framework": "vite",
+            "target": "site",
+            "build_plan": {
+              "framework": "vite",
+              "target": "site",
+              "root_directory": ".",
+              "install_command": null,
+              "build_command": "npm run build",
+              "output_directory": "dist",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (npm run build) into 'dist'.",
+                "Upload the built 'dist' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy dist --prebuilt --app denis8/vg-real-probe-07`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-07",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": null,
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [],
+            "warnings": [
+              {
+                "code": "missing_lockfile",
+                "severity": "warning",
+                "remediation": "Commit a lockfile (package-lock.json) for reproducible managed builds.",
+                "path": "package.json"
+              }
+            ],
+            "info": [],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-07\n  description: Migrated from Vercel project vg-real-probe-07 (vite)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "slug": "astro-paper",
+      "repo": "satnaing/astro-paper",
+      "stars": 5258,
+      "commit_sha": "217c4e3362aa481951a6e1cc8ebde4a468f1074c",
+      "app_probe": "denis8/vg-real-probe-08",
+      "has_vercel_json": false,
+      "repo_stats": {
+        "total_files_in_repo": 153,
+        "total_bytes_in_repo": 6095603,
+        "exceeds_500_files": false,
+        "exceeds_8mib_raw": false,
+        "uploaded_files_count": 149,
+        "uploaded_json_bytes": 5209341,
+        "skipped_count": 4,
+        "skipped_sample": [
+          {
+            "path": "src/content/posts/_color-schemes/assets/nila.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 399949
+          },
+          {
+            "path": "src/content/posts/_color-schemes/assets/paper-light.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 392604
+          },
+          {
+            "path": "src/content/posts/_color-schemes/assets/pyit-tine-htaung.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 442220
+          },
+          {
+            "path": "src/content/posts/_releases/assets/AstroPaper-v6.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 841039
+          }
+        ]
+      },
+      "initial_upload_failed_over_2_5mib": true,
+      "initial_upload_failure_detail": {
+        "json_bytes": 5209341,
+        "files_count": 149,
+        "error_text": "Error: Backend POST /agents/apps/sources/inline/ failed: 400 Bad Request - \n<!doctype html>\n<html lang=\"en\">\n<head>\n  <title>Bad Request (400)</title>\n</head>\n<body>\n  <h1>Bad Request (400)</h1><p></p>\n</body>\n</html>\n"
+      },
+      "retry_upload_stats": {
+        "total_files_in_repo": 153,
+        "total_bytes_in_repo": 6095603,
+        "exceeds_500_files": false,
+        "exceeds_8mib_raw": false,
+        "uploaded_files_count": 144,
+        "uploaded_json_bytes": 1661052,
+        "skipped_count": 9,
+        "skipped_sample": [
+          {
+            "path": "src/assets/images/forrest-gump-quote.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 281244
+          },
+          {
+            "path": "src/content/posts/_color-schemes/assets/ember.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 326467
+          },
+          {
+            "path": "src/content/posts/_color-schemes/assets/espresso.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 342839
+          },
+          {
+            "path": "src/content/posts/_color-schemes/assets/jadeite.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 414780
+          },
+          {
+            "path": "src/content/posts/_color-schemes/assets/kha-yan.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 1295572
+          },
+          {
+            "path": "src/content/posts/_color-schemes/assets/nila.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 399949
+          },
+          {
+            "path": "src/content/posts/_color-schemes/assets/paper-light.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 392604
+          },
+          {
+            "path": "src/content/posts/_color-schemes/assets/pyit-tine-htaung.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 442220
+          },
+          {
+            "path": "src/content/posts/_releases/assets/AstroPaper-v6.png",
+            "reason": "mcp_body_size_budget",
+            "bytes": 841039
+          }
+        ]
+      },
+      "source_revision_id": "d858b5c9-190a-4c58-b967-72285a256831",
+      "roots": [
+        {
+          "root": ".",
+          "inspect": {
+            "ok": true,
+            "verdict": "candidate",
+            "framework": "astro",
+            "target": "site",
+            "output_directory": "dist",
+            "package_manager": "pnpm",
+            "public_env_vars": [],
+            "runtime_env_vars": [],
+            "vercel_cron_count": 0,
+            "api_route_count": 0,
+            "blockers": [],
+            "warnings": [
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              },
+              {
+                "code": "dockerfile_ignored_in_static_path",
+                "severity": "warning",
+                "remediation": "A Dockerfile is present; custom Docker builds are deferred from the initial release.",
+                "path": "Dockerfile"
+              }
+            ],
+            "info": []
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": false,
+            "initial_import_error": null,
+            "used_empty_vercel_json_workaround": true,
+            "verdict": "candidate",
+            "framework": "astro",
+            "target": "site",
+            "build_plan": {
+              "framework": "astro",
+              "target": "site",
+              "root_directory": ".",
+              "install_command": null,
+              "build_command": "npm run build",
+              "output_directory": "dist",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (npm run build) into 'dist'.",
+                "Upload the built 'dist' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy dist --prebuilt --app denis8/vg-real-probe-08`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-08",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": null,
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [],
+            "warnings": [
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              },
+              {
+                "code": "dockerfile_ignored_in_static_path",
+                "severity": "warning",
+                "remediation": "A Dockerfile is present; custom Docker builds are deferred from the initial release.",
+                "path": "Dockerfile"
+              }
+            ],
+            "info": [],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-08\n  description: Migrated from Vercel project vg-real-probe-08 (astro)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "slug": "tailwind-nextjs-blog",
+      "repo": "timlrx/tailwind-nextjs-starter-blog",
+      "stars": 10546,
+      "commit_sha": "b45bef66b40c63b6f57c15ee8cd090682238df4c",
+      "app_probe": "denis8/vg-real-probe-09",
+      "has_vercel_json": false,
+      "repo_stats": {
+        "total_files_in_repo": 113,
+        "total_bytes_in_repo": 4658196,
+        "exceeds_500_files": false,
+        "exceeds_8mib_raw": false,
+        "uploaded_files_count": 111,
+        "uploaded_json_bytes": 2591737,
+        "skipped_count": 2,
+        "skipped_sample": [
+          {
+            "path": "yarn.lock",
+            "reason": "large_lockfile_pruned",
+            "bytes": 439819
+          },
+          {
+            "path": ".yarn/releases/yarn-3.6.1.cjs",
+            "reason": "single_file_too_large",
+            "bytes": 2228926
+          }
+        ]
+      },
+      "initial_upload_failed_over_2_5mib": false,
+      "initial_upload_failure_detail": null,
+      "retry_upload_stats": null,
+      "source_revision_id": "9e221d08-9184-4738-b07e-e5eca1d07f7a",
+      "roots": [
+        {
+          "root": ".",
+          "inspect": {
+            "ok": true,
+            "verdict": "unknown",
+            "framework": "nextjs",
+            "target": "unknown",
+            "output_directory": "out",
+            "package_manager": null,
+            "public_env_vars": [
+              "NEXT_PUBLIC_GISCUS_CATEGORY",
+              "NEXT_PUBLIC_GISCUS_CATEGORY_ID",
+              "NEXT_PUBLIC_GISCUS_REPO",
+              "NEXT_PUBLIC_GISCUS_REPOSITORY_ID"
+            ],
+            "runtime_env_vars": [
+              "ANALYZE",
+              "BASE_PATH",
+              "EXPORT",
+              "NEXT_UMAMI_ID",
+              "UNOPTIMIZED"
+            ],
+            "vercel_cron_count": 0,
+            "api_route_count": 1,
+            "blockers": [],
+            "warnings": [
+              {
+                "code": "sensitive_files_excluded",
+                "severity": "warning",
+                "remediation": "Local .env and credential files were excluded from the source snapshot; configure runtime secrets via FlyMy.AI AppSecrets instead."
+              },
+              {
+                "code": "missing_lockfile",
+                "severity": "warning",
+                "remediation": "Commit a lockfile (package-lock.json) for reproducible managed builds.",
+                "path": "package.json"
+              },
+              {
+                "code": "dynamic_next_config",
+                "severity": "warning",
+                "remediation": "next.config uses dynamic or conditional JS logic that cannot be proven statically; declare static output: 'export' or 'standalone' unconditionally.",
+                "path": "next.config.js"
+              }
+            ],
+            "info": [
+              {
+                "code": "api_routes_detected",
+                "severity": "info",
+                "remediation": "Detected 1 API route file(s) (first: app/api/newsletter/route.ts). Synchronous HTTP APIs require a Workload; async background jobs can migrate to FlyMy.AI Flows.",
+                "path": "app/api/newsletter/route.ts"
+              }
+            ]
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": true,
+            "initial_import_error": "Error: Backend POST /agents/apps/migrations/import/vercel/ failed: 400 Bad Request - {\"code\":\"missing_vercel_input\",\"message\":\"Provide either vercel_token (with vercel_project) or offline vercel_json.\"}",
+            "used_empty_vercel_json_workaround": true,
+            "verdict": "unknown",
+            "framework": "nextjs",
+            "target": "unknown",
+            "build_plan": {
+              "framework": "nextjs",
+              "target": "unknown",
+              "root_directory": ".",
+              "install_command": null,
+              "build_command": "npm run build",
+              "output_directory": "out",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (npm run build) into 'out'.",
+                "Upload the built 'out' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy out --prebuilt --app denis8/vg-real-probe-09`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-09",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": null,
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [],
+            "warnings": [
+              {
+                "code": "sensitive_files_excluded",
+                "severity": "warning",
+                "remediation": "Local .env and credential files were excluded from the source snapshot; configure runtime secrets via FlyMy.AI AppSecrets instead."
+              },
+              {
+                "code": "missing_lockfile",
+                "severity": "warning",
+                "remediation": "Commit a lockfile (package-lock.json) for reproducible managed builds.",
+                "path": "package.json"
+              },
+              {
+                "code": "dynamic_next_config",
+                "severity": "warning",
+                "remediation": "next.config uses dynamic or conditional JS logic that cannot be proven statically; declare static output: 'export' or 'standalone' unconditionally.",
+                "path": "next.config.js"
+              }
+            ],
+            "info": [
+              {
+                "code": "api_routes_detected",
+                "severity": "info",
+                "remediation": "Detected 1 API route file(s) (first: app/api/newsletter/route.ts). Synchronous HTTP APIs require a Workload; async background jobs can migrate to FlyMy.AI Flows.",
+                "path": "app/api/newsletter/route.ts"
+              },
+              {
+                "code": "vercel_secrets_require_setup",
+                "severity": "info",
+                "remediation": "Secret values are never transferred from Vercel. Set these secret names in FlyMy.AI Secrets if needed at runtime: ANALYZE, BASE_PATH, EXPORT, NEXT_UMAMI_ID, UNOPTIMIZED."
+              }
+            ],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-09\n  description: Migrated from Vercel project vg-real-probe-09 (nextjs)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "slug": "nextjs-portfolio",
+      "repo": "vercel/nextjs-portfolio-starter",
+      "stars": 730,
+      "commit_sha": "90cfee0f74c25bb3688369a0587e435f8b8f114d",
+      "app_probe": "denis8/vg-real-probe-10",
+      "has_vercel_json": false,
+      "repo_stats": {
+        "total_files_in_repo": 21,
+        "total_bytes_in_repo": 643984,
+        "exceeds_500_files": false,
+        "exceeds_8mib_raw": false,
+        "uploaded_files_count": 21,
+        "uploaded_json_bytes": 818440,
+        "skipped_count": 0,
+        "skipped_sample": []
+      },
+      "initial_upload_failed_over_2_5mib": false,
+      "initial_upload_failure_detail": null,
+      "retry_upload_stats": null,
+      "source_revision_id": "2d739b74-2cab-4eab-8ffc-9b250703131a",
+      "roots": [
+        {
+          "root": ".",
+          "inspect": {
+            "ok": true,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "output_directory": "out",
+            "package_manager": "yarn",
+            "public_env_vars": [],
+            "runtime_env_vars": [],
+            "vercel_cron_count": 0,
+            "api_route_count": 0,
+            "blockers": [
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "next.config.js"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected yarn (yarn.lock). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "yarn.lock"
+              }
+            ],
+            "info": []
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": true,
+            "initial_import_error": "Error: Backend POST /agents/apps/migrations/import/vercel/ failed: 400 Bad Request - {\"code\":\"missing_vercel_input\",\"message\":\"Provide either vercel_token (with vercel_project) or offline vercel_json.\"}",
+            "used_empty_vercel_json_workaround": true,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "build_plan": {
+              "framework": "nextjs",
+              "target": "workload",
+              "root_directory": ".",
+              "install_command": null,
+              "build_command": "npm run build",
+              "output_directory": "out",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (npm run build) into 'out'.",
+                "Upload the built 'out' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy out --prebuilt --app denis8/vg-real-probe-10`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-10",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": null,
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "next.config.js"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected yarn (yarn.lock). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "yarn.lock"
+              }
+            ],
+            "info": [],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-10\n  description: Migrated from Vercel project vg-real-probe-10 (nextjs)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "slug": "tailwind-landing",
+      "repo": "cruip/tailwind-landing-page-template",
+      "stars": 4543,
+      "commit_sha": "909e38e3249ac575017864a202188b48ef016c9c",
+      "app_probe": "denis8/vg-real-probe-11",
+      "has_vercel_json": false,
+      "repo_stats": {
+        "total_files_in_repo": 58,
+        "total_bytes_in_repo": 289418,
+        "exceeds_500_files": false,
+        "exceeds_8mib_raw": false,
+        "uploaded_files_count": 58,
+        "uploaded_json_bytes": 349040,
+        "skipped_count": 0,
+        "skipped_sample": []
+      },
+      "initial_upload_failed_over_2_5mib": false,
+      "initial_upload_failure_detail": null,
+      "retry_upload_stats": null,
+      "source_revision_id": "7cf93ec5-1851-4b06-b1f5-f1034b19cc91",
+      "roots": [
+        {
+          "root": ".",
+          "inspect": {
+            "ok": true,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "output_directory": "out",
+            "package_manager": "pnpm",
+            "public_env_vars": [],
+            "runtime_env_vars": [],
+            "vercel_cron_count": 0,
+            "api_route_count": 1,
+            "blockers": [
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "next.config.js"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              }
+            ],
+            "info": [
+              {
+                "code": "api_routes_detected",
+                "severity": "info",
+                "remediation": "Detected 1 API route file(s) (first: app/api/hello/route.ts). Synchronous HTTP APIs require a Workload; async background jobs can migrate to FlyMy.AI Flows.",
+                "path": "app/api/hello/route.ts"
+              }
+            ]
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": true,
+            "initial_import_error": "Error: Backend POST /agents/apps/migrations/import/vercel/ failed: 400 Bad Request - {\"code\":\"missing_vercel_input\",\"message\":\"Provide either vercel_token (with vercel_project) or offline vercel_json.\"}",
+            "used_empty_vercel_json_workaround": true,
+            "verdict": "needs_changes",
+            "framework": "nextjs",
+            "target": "workload",
+            "build_plan": {
+              "framework": "nextjs",
+              "target": "workload",
+              "root_directory": ".",
+              "install_command": null,
+              "build_command": "npm run build",
+              "output_directory": "out",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (npm run build) into 'out'.",
+                "Upload the built 'out' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy out --prebuilt --app denis8/vg-real-probe-11`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-11",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": null,
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [
+              {
+                "code": "next_missing_output_mode",
+                "severity": "blocker",
+                "remediation": "Next.js config does not declare output: 'export' (static Site) or output: 'standalone' (GS4 CPU Workload).",
+                "path": "next.config.js"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "non_npm_lockfile",
+                "severity": "warning",
+                "remediation": "Detected pnpm (pnpm-lock.yaml). First managed builds qualify npm first; prebuilt CLI uploads work immediately with any package manager.",
+                "path": "pnpm-lock.yaml"
+              }
+            ],
+            "info": [
+              {
+                "code": "api_routes_detected",
+                "severity": "info",
+                "remediation": "Detected 1 API route file(s) (first: app/api/hello/route.ts). Synchronous HTTP APIs require a Workload; async background jobs can migrate to FlyMy.AI Flows.",
+                "path": "app/api/hello/route.ts"
+              }
+            ],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-11\n  description: Migrated from Vercel project vg-real-probe-11 (nextjs)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "slug": "boilerplate-astro",
+      "repo": "vercel/examples (framework-boilerplates/astro)",
+      "stars": 4400,
+      "commit_sha": "687afb4fba21d554e5fd93fac549555722d3d56f",
+      "app_probe": "denis8/vg-real-probe-12",
+      "has_vercel_json": false,
+      "repo_stats": {
+        "total_files_in_repo": 14,
+        "total_bytes_in_repo": 15701,
+        "exceeds_500_files": false,
+        "exceeds_8mib_raw": false,
+        "uploaded_files_count": 14,
+        "uploaded_json_bytes": 21694,
+        "skipped_count": 0,
+        "skipped_sample": []
+      },
+      "initial_upload_failed_over_2_5mib": false,
+      "initial_upload_failure_detail": null,
+      "retry_upload_stats": null,
+      "source_revision_id": "14c7da61-10d0-4949-ab6d-2b0a7ab7d9fe",
+      "roots": [
+        {
+          "root": ".",
+          "inspect": {
+            "ok": true,
+            "verdict": "needs_changes",
+            "framework": "astro",
+            "target": "workload",
+            "output_directory": "dist",
+            "package_manager": null,
+            "public_env_vars": [],
+            "runtime_env_vars": [],
+            "vercel_cron_count": 0,
+            "api_route_count": 0,
+            "blockers": [
+              {
+                "code": "astro_ssr_requires_workload",
+                "severity": "blocker",
+                "remediation": "Astro SSR/Vercel adapter requires a server runtime; switch to static output for immediate Site hosting.",
+                "path": "astro.config.ts"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "sensitive_files_excluded",
+                "severity": "warning",
+                "remediation": "Local .env and credential files were excluded from the source snapshot; configure runtime secrets via FlyMy.AI AppSecrets instead."
+              },
+              {
+                "code": "missing_lockfile",
+                "severity": "warning",
+                "remediation": "Commit a lockfile (package-lock.json) for reproducible managed builds.",
+                "path": "package.json"
+              }
+            ],
+            "info": []
+          },
+          "import_vercel": {
+            "ok": true,
+            "failed_without_vercel_json": true,
+            "initial_import_error": "Error: Backend POST /agents/apps/migrations/import/vercel/ failed: 400 Bad Request - {\"code\":\"missing_vercel_input\",\"message\":\"Provide either vercel_token (with vercel_project) or offline vercel_json.\"}",
+            "used_empty_vercel_json_workaround": true,
+            "verdict": "needs_changes",
+            "framework": "astro",
+            "target": "workload",
+            "build_plan": {
+              "framework": "astro",
+              "target": "workload",
+              "root_directory": ".",
+              "install_command": null,
+              "build_command": "npm run build",
+              "output_directory": "dist",
+              "node_version": null,
+              "next_steps": [
+                "Build locally (npm run build) into 'dist'.",
+                "Upload the built 'dist' folder via POST /api/v1/agents/apps/artifacts/ (or `flymy deploy dist --prebuilt --app denis8/vg-real-probe-12`).",
+                "Review the plan from POST /api/v1/agents/apps/plan/ (or `apps_plan`) and confirm with POST /api/v1/agents/apps/apply/ (or `apps_apply`)."
+              ]
+            },
+            "metadata": {
+              "provider": "vercel",
+              "source": "vercel_json",
+              "project_id": "",
+              "project_name": "vg-real-probe-12",
+              "team_id": null,
+              "framework": "unknown",
+              "root_directory": ".",
+              "build_command": null,
+              "install_command": null,
+              "output_directory": null,
+              "node_version": null,
+              "git_link": null,
+              "public_env_vars": [],
+              "required_secrets": [],
+              "domains": [],
+              "crons": [],
+              "rewrites_count": 0,
+              "external_rewrites_count": 0,
+              "has_spa_catchall_rewrite": false,
+              "redirects_count": 0,
+              "headers_count": 0,
+              "clean_urls": null,
+              "trailing_slash": null,
+              "has_functions_config": false
+            },
+            "blockers": [
+              {
+                "code": "astro_ssr_requires_workload",
+                "severity": "blocker",
+                "remediation": "Astro SSR/Vercel adapter requires a server runtime; switch to static output for immediate Site hosting.",
+                "path": "astro.config.ts"
+              }
+            ],
+            "warnings": [
+              {
+                "code": "sensitive_files_excluded",
+                "severity": "warning",
+                "remediation": "Local .env and credential files were excluded from the source snapshot; configure runtime secrets via FlyMy.AI AppSecrets instead."
+              },
+              {
+                "code": "missing_lockfile",
+                "severity": "warning",
+                "remediation": "Commit a lockfile (package-lock.json) for reproducible managed builds.",
+                "path": "package.json"
+              }
+            ],
+            "info": [],
+            "draft_manifest": "# Draft flymy.yaml generated by FlyMy.AI Vercel importer (review before apps_plan/apps_apply).\n# Secret values are NEVER imported; configure secrets via apps_secrets or POST /api/v1/agents/apps/secrets/.\napiVersion: flymy.ai/v1alpha1\nkind: App\nmetadata:\n  name: denis8/vg-real-probe-12\n  description: Migrated from Vercel project vg-real-probe-12 (astro)\n  license: MIT\nruntime:\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n",
+            "draft_manifest_hardcodes_site_path": true,
+            "draft_manifest_has_spa_fallback": false,
+            "draft_manifest_has_secrets_section": false
+          },
+          "apps_plan_on_draft_manifest": {
+            "ok": true,
+            "placeholder_paths": [
+              "flymy.yaml",
+              "site/index.html"
+            ],
+            "changes": [
+              {
+                "resource": "web",
+                "kind": "site",
+                "action": "create",
+                "detail": "1 files; no platform calls"
+              }
+            ],
+            "error": null
+          }
+        }
+      ]
+    }
+  ],
+  "part2_4_live_migrations": {
+    "1_vite_spa": {
+      "app": "denis8/vg-real-vite-migrated",
+      "status": "KEPT_LIVE_PROD",
+      "deployed_upstream_repo": "vercel/examples/framework-boilerplates/vite-react",
+      "artifact_uuid": "5cb0e142-9465-4d0e-8973-26e8c35fad3d",
+      "prod_site_id": "01a296db-20ee-1ebd-271c-780805429295",
+      "project_url": "https://app.flymy.ai/projects/denis8/vg-real-vite-migrated",
+      "public_site_url": "https://app.flymy.ai/sites/01a296db-20ee-1ebd-271c-780805429295",
+      "shadcn_admin_artifact_probe": {
+        "upstream_repo": "satnaing/shadcn-admin (17.4k stars)",
+        "files_count": 75,
+        "json_kb": 3664,
+        "ok": false,
+        "error_preview": "{'raw_text': 'Error: Backend POST /agents/apps/artifacts/ failed: 400 Bad Request - \\n<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <title>Bad Request (400)</title>\\n</head>\\n<body>\\n  <h1>Bad Request (400)</h1><p></p>\\n</body>\\n</html>\\n'}"
+      },
+      "preview_http_checks": {
+        "root": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/index.html",
+          "status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "bytes": 464,
+          "elapsed_ms": 375,
+          "body_preview": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/vite.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Vite + React + TS</title>\n    <script type=\"module\" crossorigin src=\"/assets/in"
+        },
+        "hashed_js": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/assets/index-c9bXaRvi.js",
+          "status": 200,
+          "content_type": "text/javascript; charset=utf-8",
+          "bytes": 143198,
+          "elapsed_ms": 634,
+          "body_preview": "(function(){const t=document.createElement(\"link\").relList;if(t&&t.supports&&t.supports(\"modulepreload\"))return;for(const l of document.querySelectorAll('link[rel=\"modulepreload\"]'))r(l);new MutationObserver(l=>{for(const u of l)if(u.type===\"childList\")for(const o of u.addedNodes)o.tagName===\"LINK\"&"
+        },
+        "hashed_css": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/assets/index-Ca74PG3G.css",
+          "status": 200,
+          "content_type": "text/css; charset=utf-8",
+          "bytes": 1391,
+          "elapsed_ms": 337,
+          "body_preview": "#root{max-width:1280px;margin:0 auto;padding:2rem;text-align:center}.logo{height:6em;padding:1.5em;will-change:filter;transition:filter .3s}.logo:hover{filter:drop-shadow(0 0 2em #646cffaa)}.logo.react:hover{filter:drop-shadow(0 0 2em #61dafbaa)}@keyframes logo-spin{0%{transform:rotate(0)}to{transfo"
+        },
+        "deep_spa_route": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/dashboard/demo",
+          "status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "bytes": 464,
+          "elapsed_ms": 377,
+          "body_preview": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/vite.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Vite + React + TS</title>\n    <script type=\"module\" crossorigin src=\"/assets/in"
+        }
+      },
+      "prod_http_checks": {
+        "project_page": {
+          "url": "https://app.flymy.ai/projects/denis8/vg-real-vite-migrated",
+          "status": 200,
+          "content_type": "text/html",
+          "bytes": 5170,
+          "elapsed_ms": 353,
+          "body_preview": "<!doctype html><html lang=\"en\"><head><script>top!==self&&(top.location=self.location.href)</script><style data-ui-density>:root{--ui-scale-compact:90%;--ui-scale-default:100%;--ui-scale-large:110%;font-size:var(--ui-scale-default)}:root[data-ui-scale=compact]{font-size:var(--ui-scale-compact)}:root["
+        },
+        "public_site_page": {
+          "url": "https://app.flymy.ai/sites/01a296db-20ee-1ebd-271c-780805429295",
+          "status": 200,
+          "content_type": "text/html",
+          "bytes": 5170,
+          "elapsed_ms": 250,
+          "body_preview": "<!doctype html><html lang=\"en\"><head><script>top!==self&&(top.location=self.location.href)</script><style data-ui-density>:root{--ui-scale-compact:90%;--ui-scale-default:100%;--ui-scale-large:110%;font-size:var(--ui-scale-default)}:root[data-ui-scale=compact]{font-size:var(--ui-scale-compact)}:root["
+        },
+        "root": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/index.html",
+          "status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "bytes": 464,
+          "elapsed_ms": 367,
+          "body_preview": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/vite.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Vite + React + TS</title>\n    <script type=\"module\" crossorigin src=\"/assets/in"
+        },
+        "hashed_js": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/assets/index-c9bXaRvi.js",
+          "status": 200,
+          "content_type": "text/javascript; charset=utf-8",
+          "bytes": 143198,
+          "elapsed_ms": 975,
+          "body_preview": "(function(){const t=document.createElement(\"link\").relList;if(t&&t.supports&&t.supports(\"modulepreload\"))return;for(const l of document.querySelectorAll('link[rel=\"modulepreload\"]'))r(l);new MutationObserver(l=>{for(const u of l)if(u.type===\"childList\")for(const o of u.addedNodes)o.tagName===\"LINK\"&"
+        },
+        "hashed_css": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/assets/index-Ca74PG3G.css",
+          "status": 200,
+          "content_type": "text/css; charset=utf-8",
+          "bytes": 1391,
+          "elapsed_ms": 421,
+          "body_preview": "#root{max-width:1280px;margin:0 auto;padding:2rem;text-align:center}.logo{height:6em;padding:1.5em;will-change:filter;transition:filter .3s}.logo:hover{filter:drop-shadow(0 0 2em #646cffaa)}.logo.react:hover{filter:drop-shadow(0 0 2em #61dafbaa)}@keyframes logo-spin{0%{transform:rotate(0)}to{transfo"
+        },
+        "deep_spa_route": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/dashboard/demo",
+          "status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "bytes": 464,
+          "elapsed_ms": 438,
+          "body_preview": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/vite.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Vite + React + TS</title>\n    <script type=\"module\" crossorigin src=\"/assets/in"
+        },
+        "vite_svg": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/vite.svg",
+          "status": 200,
+          "content_type": "image/svg+xml",
+          "bytes": 1497,
+          "elapsed_ms": 335,
+          "body_preview": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" aria-hidden=\"true\" role=\"img\" class=\"iconify iconify--logos\" width=\"31.88\" height=\"32\" preserveAspectRatio=\"xMidYMid meet\" viewBox=\"0 0 256 257\"><defs><linearGradient id=\"IconifyId1813088fe1fbc01fb466\" x1=\"-.828%\" x2="
+        }
+      },
+      "promote_prod_ok": true
+    },
+    "2_astro_static": {
+      "app": "denis8/vg-real-astro-migrated",
+      "status": "VERIFIED_PREVIEW_THEN_DELETED",
+      "upstream_repo": "vercel/examples/framework-boilerplates/astro",
+      "migration_change": "Switched astro.config.ts from output: 'server' + @astrojs/vercel adapter to output: 'static'",
+      "dist_files": [
+        "favicon.ico",
+        "index.html",
+        "_astro/logo.BkoXBp-T_1y4pcE.webp",
+        "image/index.html",
+        "ssr/index.html",
+        "ssr-with-swr-caching/index.html"
+      ],
+      "artifact_uuid": "6f892a5e-d8c6-497f-bae7-a87cf25be7ef",
+      "preview_http_checks": {
+        "root": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/index.html",
+          "status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "bytes": 4761,
+          "elapsed_ms": 520,
+          "body_preview": "<!DOCTYPE html><html lang=\"en\" data-astro-cid-sckkx6r4> <head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width\"><link rel=\"icon\" type=\"image/x-icon\" href=\"/favicon.ico\"><meta name=\"generator\" content=\"Astro v5.18.2\"><title>Welcome to Astro.</title><style>:root{--font-size-base"
+        },
+        "favicon": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/favicon.ico",
+          "status": 200,
+          "content_type": "image/x-icon",
+          "bytes": 4286,
+          "elapsed_ms": 393,
+          "body_preview": "<4286 binary bytes>"
+        },
+        "image_page": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/image/index.html",
+          "status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "bytes": 153,
+          "elapsed_ms": 408,
+          "body_preview": "<!DOCTYPE html><img src=\"/_astro/logo.BkoXBp-T_1y4pcE.webp\" alt=\"Astro Logo\" loading=\"lazy\" decoding=\"async\" fetchpriority=\"auto\" width=\"50\" height=\"62\">"
+        },
+        "ssr_page": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/ssr/index.html",
+          "status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "bytes": 34,
+          "elapsed_ms": 349,
+          "body_preview": "<!DOCTYPE html><h1>8:24:04 PM</h1>"
+        },
+        "astro_webp": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/_astro/logo.BkoXBp-T_1y4pcE.webp",
+          "status": 200,
+          "content_type": "image/webp",
+          "bytes": 1276,
+          "elapsed_ms": 327,
+          "body_preview": "<1276 binary bytes>"
+        }
+      }
+    },
+    "3_vercel_cron_flow": {
+      "app": "denis8/vg-real-cron-migrated",
+      "status": "VERIFIED_PREVIEW_RUN_TRACE_THEN_DELETED",
+      "upstream_repo": "vercel/examples/solutions/cron",
+      "one_minute_cron_plan_ok": true,
+      "flow_test_fixture_dry_run_status": "passed",
+      "flow_test_output": {
+        "pipeline": "vercel-solutions-cron-migrated-v1",
+        "upstream_repo": "vercel/examples/solutions/cron",
+        "intervals_processed": 2,
+        "snapshots": [
+          {
+            "interval": "10m",
+            "cadence_seconds": 600,
+            "kv_key": "hn:cron:10m",
+            "fetched_at_ms": 1797827216655,
+            "top_story_id": 42501234,
+            "top_story_url": "https://news.ycombinator.com/item?id=42501234",
+            "story_count": 3,
+            "source_url": "https://hacker-news.firebaseio.com/v0/newstories.json?print=pretty",
+            "source_mode": "input_feed"
+          },
+          {
+            "interval": "1h",
+            "cadence_seconds": 3600,
+            "kv_key": "hn:cron:1h",
+            "fetched_at_ms": 1797827216655,
+            "top_story_id": 42649229,
+            "top_story_url": "https://news.ycombinator.com/item?id=42649229",
+            "story_count": 500,
+            "source_url": "https://hacker-news.firebaseio.com/v0/newstories.json?print=pretty",
+            "source_mode": "deterministic_fallback"
+          }
+        ],
+        "digest_sha256": "c595edb34f1c74ae41148d10458cb07c79346360468e40bc94c681126a556bd7"
+      },
+      "flow_run_execution_id": "gsn-siwm-eoi",
+      "execution_trace_status": "completed",
+      "execution_trace_cost_usd": "0.000020"
+    },
+    "4_alt_tag_generator_vision": {
+      "app": "denis8/vg-real-alttag-migrated",
+      "status": "KEPT_LIVE_PROD",
+      "upstream_repo": "vercel/examples/solutions/alt-tag-generator",
+      "prod_site_id": "01a296db-91f9-f5c4-7b99-b8d84cd83376",
+      "project_url": "https://app.flymy.ai/projects/denis8/vg-real-alttag-migrated",
+      "public_site_url": "https://app.flymy.ai/sites/01a296db-91f9-f5c4-7b99-b8d84cd83376",
+      "model_access": {
+        "model": "gemini-3.8-flash",
+        "capabilities": [
+          "vision"
+        ],
+        "max_output_tokens": 256
+      },
+      "preview_http_checks": {
+        "root": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/index.html",
+          "status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "bytes": 2515,
+          "elapsed_ms": 585,
+          "body_preview": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>Alt-Tag Generator - FlyMy.AI (Migrated from Vercel)</title>\n  <link rel=\"stylesheet\" href=\"./styles.css\" />\n</head>\n<body>\n  <main class=\"shell\">\n    <"
+        },
+        "app_js": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/app.js",
+          "status": 200,
+          "content_type": "text/javascript; charset=utf-8",
+          "bytes": 3843,
+          "elapsed_ms": 578,
+          "body_preview": "const bridgeStatus = document.getElementById(\"bridgeStatus\");\nconst previewImg = document.getElementById(\"previewImg\");\nconst sampleCanvas = document.getElementById(\"sampleCanvas\");\nconst altOutput = document.getElementById(\"altOutput\");\nconst htmlSnippet = document.getElementById(\"htmlSnippet\");\nco"
+        },
+        "styles_css": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/styles.css",
+          "status": 200,
+          "content_type": "text/css; charset=utf-8",
+          "bytes": 3450,
+          "elapsed_ms": 570,
+          "body_preview": ":root {\n  --bg: #0b1020;\n  --card: #121a30;\n  --border: #253254;\n  --text: #edf2ff;\n  --muted: #9aa9cc;\n  --accent: #38bdf8;\n  --accent-2: #818cf8;\n  --ok: #34d399;\n}\n\n* { box-sizing: border-box; }\n\nbody {\n  margin: 0;\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;"
+        }
+      },
+      "prod_http_checks": {
+        "project_page": {
+          "url": "https://app.flymy.ai/projects/denis8/vg-real-alttag-migrated",
+          "status": 200,
+          "content_type": "text/html",
+          "bytes": 5170,
+          "elapsed_ms": 268,
+          "body_preview": "<!doctype html><html lang=\"en\"><head><script>top!==self&&(top.location=self.location.href)</script><style data-ui-density>:root{--ui-scale-compact:90%;--ui-scale-default:100%;--ui-scale-large:110%;font-size:var(--ui-scale-default)}:root[data-ui-scale=compact]{font-size:var(--ui-scale-compact)}:root["
+        },
+        "public_site_page": {
+          "url": "https://app.flymy.ai/sites/01a296db-91f9-f5c4-7b99-b8d84cd83376",
+          "status": 200,
+          "content_type": "text/html",
+          "bytes": 5170,
+          "elapsed_ms": 234,
+          "body_preview": "<!doctype html><html lang=\"en\"><head><script>top!==self&&(top.location=self.location.href)</script><style data-ui-density>:root{--ui-scale-compact:90%;--ui-scale-default:100%;--ui-scale-large:110%;font-size:var(--ui-scale-default)}:root[data-ui-scale=compact]{font-size:var(--ui-scale-compact)}:root["
+        },
+        "root": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/index.html",
+          "status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "bytes": 2515,
+          "elapsed_ms": 291,
+          "body_preview": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>Alt-Tag Generator - FlyMy.AI (Migrated from Vercel)</title>\n  <link rel=\"stylesheet\" href=\"./styles.css\" />\n</head>\n<body>\n  <main class=\"shell\">\n    <"
+        },
+        "app_js": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/app.js",
+          "status": 200,
+          "content_type": "text/javascript; charset=utf-8",
+          "bytes": 3843,
+          "elapsed_ms": 294,
+          "body_preview": "const bridgeStatus = document.getElementById(\"bridgeStatus\");\nconst previewImg = document.getElementById(\"previewImg\");\nconst sampleCanvas = document.getElementById(\"sampleCanvas\");\nconst altOutput = document.getElementById(\"altOutput\");\nconst htmlSnippet = document.getElementById(\"htmlSnippet\");\nco"
+        },
+        "styles_css": {
+          "url": "https://backend.flymy.ai/api/v1/agents/sites/v/<signed-token>/styles.css",
+          "status": 200,
+          "content_type": "text/css; charset=utf-8",
+          "bytes": 3450,
+          "elapsed_ms": 362,
+          "body_preview": ":root {\n  --bg: #0b1020;\n  --card: #121a30;\n  --border: #253254;\n  --text: #edf2ff;\n  --muted: #9aa9cc;\n  --accent: #38bdf8;\n  --accent-2: #818cf8;\n  --ok: #34d399;\n}\n\n* { box-sizing: border-box; }\n\nbody {\n  margin: 0;\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;"
+        }
+      },
+      "promote_prod_ok": true
+    }
+  },
+  "cleanup": {
+    "deleted": [
+      {
+        "project_id": "app:denis8/vg-real-astro-migrated",
+        "result": {
+          "http_status": 200,
+          "elapsed_ms": 725,
+          "is_error": false,
+          "data": {
+            "schema": "flymy.project-edit.v1",
+            "project": "app:denis8/vg-real-astro-migrated",
+            "deleted": "removed",
+            "at": "2026-12-21T04:28:52.844628+00:00"
+          },
+          "ok": true
+        }
+      },
+      {
+        "project_id": "app:denis8/vg-real-cron-migrated",
+        "result": {
+          "http_status": 200,
+          "elapsed_ms": 2081,
+          "is_error": false,
+          "data": {
+            "schema": "flymy.project-edit.v1",
+            "project": "app:denis8/vg-real-cron-migrated",
+            "deleted": "archived",
+            "at": "2026-12-21T04:28:54.842562+00:00"
+          },
+          "ok": true
+        }
+      }
+    ],
+    "remaining_vg_real_projects": [
+      "app:denis8/vg-real-alttag-migrated",
+      "app:denis8/vg-real-vite-migrated"
+    ]
+  },
+  "discovered_bugs_and_frictions": [
+    {
+      "id": "BUG-REAL-01",
+      "severity": "P0",
+      "component": "apps_source_upload & apps_artifact_upload (Django DATA_UPLOAD_MAX_MEMORY_SIZE)",
+      "summary": "Backend POST /agents/apps/sources/inline/ and POST /agents/apps/artifacts/ crash with a raw Django HTML 400 Bad Request above ~2.5 MiB JSON body, contradicting the advertised 8 MiB MCP body / 10 MiB inline validator limits.",
+      "repro_repos": [
+        "excalidraw/excalidraw (3,523 KB JSON -> HTML 400; 1,855 KB JSON -> 200 OK)",
+        "satnaing/astro-paper (5,087 KB JSON -> HTML 400; 1,622 KB JSON -> 200 OK)",
+        "satnaing/shadcn-admin/dist (75 files, 3,664 KB JSON -> HTML 400 on apps_artifact_upload!)"
+      ],
+      "impact": "Medium-sized real Vite/Astro apps (like 17.4k-star shadcn-admin dist/ at 3.4 MiB) cannot upload built artifacts or sources via MCP despite being well within documented file count (<=199 / <=500) and size (<=8 MiB) limits."
+    },
+    {
+      "id": "BUG-REAL-02",
+      "severity": "P1",
+      "component": "apps_import_vercel",
+      "summary": "Rejects zero-config Vercel repos (7 of 12 real repos had no vercel.json) with 400 missing_vercel_input even when source_revision is provided; passing empty vercel_json={} works around it 7/7 times.",
+      "repro_repos": [
+        "vercel/examples/starter/turborepo-with-hono",
+        "satnaing/shadcn-admin",
+        "satnaing/astro-paper",
+        "timlrx/tailwind-nextjs-starter-blog",
+        "vercel/nextjs-portfolio-starter",
+        "cruip/tailwind-landing-page-template",
+        "vercel/examples/framework-boilerplates/astro"
+      ],
+      "impact": "Most modern Vercel repos rely on zero-config framework detection and have no vercel.json; apps_import_vercel should accept source_revision alone and default vercel_json to {}."
+    },
+    {
+      "id": "BUG-REAL-03",
+      "severity": "P1",
+      "component": "apps_import_vercel (draft_manifest generator)",
+      "summary": "Generated draft_manifest ALWAYS hardcodes `path: ./site` across all 15 inspected roots, mismatching build_plan.output_directory (`dist`, `out`, `excalidraw-app/build`).",
+      "impact": "Developers following build_plan.next_steps ('Build locally into dist') get a manifest pointing at ./site instead of ./dist."
+    },
+    {
+      "id": "BUG-REAL-04",
+      "severity": "P1",
+      "component": "apps_import_vercel (draft_manifest generator)",
+      "summary": "Never emits `spa_fallback: true` for Vite SPAs (shadcn-admin, excalidraw) and never emits `secrets:` stubs for detected runtime_env_vars (ai-chatbot, alt-tag-generator, tailwind-nextjs-starter-blog) despite flagging vercel_secrets_require_setup.",
+      "impact": "Migrated Vite SPAs silently 404 on deep client-side routes unless the user manually adds `spa_fallback: true`."
+    },
+    {
+      "id": "BUG-REAL-05",
+      "severity": "P2",
+      "component": "apps_import_vercel (workload & cron scaffolding)",
+      "summary": "Emits a static `flymy/site-bridge` manifest even when target='workload' (Hono API, Next.js SSR, Astro SSR) and drops detected vercel.json crons (7 crons in solutions/cron) from draft_manifest; build_plan.next_steps even tells a Hono backend API to deploy `dist` as a static site."
+    },
+    {
+      "id": "BUG-REAL-06",
+      "severity": "P2",
+      "component": "apps_source_upload / apps_migration_inspect",
+      "summary": "Large real repos like excalidraw/excalidraw (1,480 files, 57.1 MiB) exceed the 500-file inline source upload cap entirely; additionally, `sensitive_files_excluded` fires on repos with only `.env.example` or `.npmrc` (false-positive warning)."
+    },
+    {
+      "id": "BUG-REAL-07",
+      "severity": "P2",
+      "component": "apps_status / prod site URL discoverability",
+      "summary": "apps_status rejects `app` parameter ('Unknown input field for apps_status: app'), and projects_preview returns `view.frame_url` directly while prod site verification requires calling POST /api/v1/agents/sites/<site_id>/view/ (unauthenticated GET returns 403/405 even on public sites)."
+    }
+  ]
+}

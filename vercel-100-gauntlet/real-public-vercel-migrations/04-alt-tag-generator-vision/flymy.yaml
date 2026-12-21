@@ -1,0 +1,55 @@
+apiVersion: flymy.ai/v1alpha1
+kind: App
+metadata:
+  name: denis8/vg-real-alttag-migrated
+  title: Alt-Tag Generator (Migrated from Vercel + Replicate)
+  description: Zero-key AI alt-text generator migrated from vercel/examples/solutions/alt-tag-generator (Next.js + Replicate) to FlyMy.AI site-bridge + Gemini 3.8 Flash Vision.
+  version: "1.0.0"
+  labels:
+    migration_source: vercel-examples-alt-tag-generator
+    gauntlet: vercel-real-repos
+runtime:
+  compatibility_date: "2026-10-01"
+access:
+  visibility: public
+  remix: allowed
+billing:
+  payer: sponsor
+  sponsor:
+    per_day_usd: "0.10"
+    per_visitor_day_usd: "0.02"
+    then: stop
+  budgets:
+    project:
+      per_day_usd: "0.10"
+      per_month_usd: "1.00"
+resources:
+  vision_captioner:
+    kind: ModelAccess
+    model: gemini-3.8-flash
+    capabilities:
+      - vision
+modules:
+  web:
+    use: flymy/site-bridge@^1
+    with:
+      path: site
+      entry: index.html
+      visibility: app
+      settings:
+        app_name: "Alt-Tag Generator"
+        upstream_repo: "vercel/examples/solutions/alt-tag-generator"
+      calls:
+        generate_alt:
+          target: ${resources.vision_captioner}
+          max_request_kb: 2048
+          rate_limit:
+            per_minute: 15
+            per: viewer
+          input:
+            inputs:
+              - image_data_url
+              - prompt
+            thinking_level: low
+            max_output_tokens: 256
+            system: "You are an accessibility specialist. Write one concise, descriptive HTML alt attribute (under 140 characters, no surrounding quotes, no prefix like 'Image of')."

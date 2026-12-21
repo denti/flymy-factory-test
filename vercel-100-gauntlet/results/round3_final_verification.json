@@ -1,0 +1,113 @@
+{
+  "timestamp_utc": "2026-12-21T06:00:41Z",
+  "passed": 10,
+  "total": 10,
+  "results": [
+    {
+      "id": "C065/C066",
+      "name": "MCP flow_test preserves file/line/subprocess diagnostics",
+      "status": "PASS",
+      "evidence": "flows/lint_flow.py: forbidden import 'subprocess' + details.diagnostics FLOW_FORBIDDEN_IMPORT"
+    },
+    {
+      "id": "C115",
+      "name": "apps_plan rejects >256 KiB flymy.yaml with manifest_too_large",
+      "status": "PASS",
+      "evidence": "400 manifest_too_large (300335 bytes > 262144 bytes)"
+    },
+    {
+      "id": "C123",
+      "name": "Preview-only apps_files & apps_releases work before prod",
+      "status": "PASS",
+      "evidence": "files_n=2, rels_n=1 on preview-only app"
+    },
+    {
+      "id": "C110",
+      "name": "Pure-compute Flow execution_trace returns synthetic entry with payload",
+      "status": "PASS",
+      "evidence": "exec_id=zpq-cynq-lhv, entries_n=1, op_kind=flow_execution, effect_class=pure_compute, sum=42"
+    },
+    {
+      "id": "C124",
+      "name": "projects_copy on Flow app succeeds without stale_plan",
+      "status": "PASS",
+      "evidence": "vg-r3-flow-copy-32740 rel_statuses=['succeeded']"
+    },
+    {
+      "id": "C129",
+      "name": "projects_promote succeeds after out-of-band per_week_usd set via projects_set_budget",
+      "status": "PASS",
+      "evidence": {
+        "sb": "{\"schema\":\"flymy.project-edit.v1\",\"project\":\"app:denis8/vg-r3-bud2-32814\",\"budget\":{\"active\":true,\"day\":{\"cap_usd\":\"5.00",
+        "plan_ack": false,
+        "confirm_err": false,
+        "confirm": "{\"schema\":\"flymy.project-promote.v1\",\"project_id\":\"app:denis8/vg-r3-bud2-32814\",\"url\":\"https://app.flymy.ai/projects/denis8/vg-r3-bud2-32814\",\"version_number\":1,\"version_id\":\"20313"
+      }
+    },
+    {
+      "id": "C031/C112",
+      "name": "flymy/embedded-agent@^1 freeze probe succeeds (WalletWatermark 403 + save_result fixed)",
+      "status": "PASS",
+      "evidence": {
+        "status": "succeeded",
+        "detail": "{\"release\":\"cb9daba3-f984-4e43-a6b0-c05c5cacb402\",\"app\":\"denis8/vg-r3-emb-32912\",\"number\":1,\"environment\":\"preview\",\"version_number\":1,\"status\":\"succeeded\",\"state\":\"running\",\"changes\":[{\"kind\":\"agent\",\"action\":\"create\",\"detail\":\"embedded agent on claude-haiku-4-5; one probe run and a freeze before pages can call it (about 1-3 minutes)\",\"resource\":\"summarizer\"},{\"kind\":\"site\",\"action\":\"create\",\"detail\":\"1 files; summarize (agent)\",\"resource\":\"web\"}],\"usd_per_hour\":\"0.000000\",\"profile\":\"2026-09-27"
+      }
+    },
+    {
+      "id": "VERCEL-P1",
+      "name": "Zero-config apps_import_vercel emits Vite spa_fallback: true + secrets stub",
+      "status": "PASS",
+      "evidence": {
+        "err": false,
+        "has_spa": true,
+        "has_secret": true,
+        "draft_tail": "\n  compatibility_date: '2026-10-01'\naccess:\n  visibility: private\n  remix: allowed\nbilling:\n  payer: owner\n  metering: call\nsecrets:\n  OPENAI_API_KEY: {}\nmodules:\n  web:\n    use: flymy/site-bridge@^1\n    with:\n      path: ./site\n      entry: index.html\n      visibility: app\n      spa_fallback: true\n"
+      }
+    },
+    {
+      "id": "VERCEL-P0-3.7MB",
+      "name": "3.7 MiB prebuilt Vite artifact upload + preview deploy + HTTP 200 (no Django HTML 400!)",
+      "status": "PASS",
+      "evidence": {
+        "upload_err": false,
+        "artifact_id": "ee488e14-a17e-4bca-94c7-d91bc8f0c99c",
+        "http_ok": true,
+        "raw": "{\"schema\":\"flymy.web-artifact.v1\",\"id\":\"ee488e14-a17e-4bca-94c7-d91bc8f0c99c\",\"app\":\"denis8/vg-r3-bigart-32814\",\"environment\":\"preview\",\"framework\":\"vite\",\"entry\":\"index.html\",\"source_revision\":null,\""
+      }
+    },
+    {
+      "id": "C131",
+      "name": "Deleted apps cleanly pruned from apps_list",
+      "status": "PASS",
+      "evidence": {
+        "deleted": [
+          [
+            "denis8/vg-r3-flow-32740",
+            true
+          ],
+          [
+            "denis8/vg-r3-flow-copy-32740",
+            true
+          ],
+          [
+            "denis8/vg-r3-bud-32740",
+            true
+          ],
+          [
+            "denis8/vg-r3-bud2-32814",
+            true
+          ],
+          [
+            "denis8/vg-r3-emb-32814",
+            false
+          ],
+          [
+            "denis8/vg-r3-bigart-32814",
+            true
+          ]
+        ],
+        "still_in_apps_list": []
+      }
+    }
+  ]
+}
