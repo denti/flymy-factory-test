@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Open Voice Cursor Web - RTX 4090 on FlyMy.AI</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131823;
+      --panel-2: #192131;
+      --border: #263147;
+      --text: #eef2f8;
+      --muted: #93a1b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .gpu-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.live { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.waking { background: var(--warn); animation: pulse 1.2s infinite; }
+    .dot.error { background: var(--err); }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, transform 0.06s;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); background: #202a3e; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    button.primary:hover:not(:disabled) { background: #0369a1; }
+    button.danger { background: #7f1d1d; border-color: #ef4444; color: #fff; }
+    button.active { background: #1e3a5f; border-color: var(--accent); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .metric .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric .v { font-size: 18px; font-weight: 700; margin-top: 4px; font-family: var(--mono); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 920px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tabs, .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #06080d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    video#cam { display: none; }
+    .cursor-ring {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: rgba(56, 189, 248, 0.22);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: left 0.14s ease-out, top 0.14s ease-out;
+      display: none;
+    }
+    .answer-bubble {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+    }
+    .cmd-row {
+      display: flex;
+      gap: 8px;
+    }
+    .cmd-row input {
+      flex: 1;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+    .cmd-row input:focus { outline: none; border-color: var(--accent); }
+
+    .output-box {
+      background: #090d14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      min-height: 92px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+    .ledger {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 330px;
+      overflow-y: auto;
+    }
+    .log-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      display: grid;
+      gap: 3px;
+    }
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .tag {
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+    .tag.ok { background: rgba(34,197,94,0.16); color: #86efac; }
+    .tag.warn { background: rgba(245,158,11,0.16); color: #fde68a; }
+    .tag.err { background: rgba(239,68,68,0.16); color: #fca5a5; }
+    .hint { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Open Voice Cursor Web</h1>
+        <p>RTX 4090 - <code>Qwen/Qwen3-VL-4B-Instruct</code> on FlyMy.AI GPU Broker - Parked at $0/h until woken</p>
+      </div>
+      <div class="gpu-bar">
+        <span class="pill" id="gpuPill"><span class="dot" id="gpuDot"></span><span id="gpuStatusText">checking GPU...</span></span>
+        <button id="btnWake" class="primary">Wake RTX 4090</button>
+        <button id="btnCheck">Check Status</button>
+      </div>
+    </header>
+
+    <section class="metrics">
+      <div class="metric"><div class="k">Last Turn</div><div class="v" id="mLast">-- ms</div></div>
+      <div class="metric"><div class="k">Median Turn</div><div class="v" id="mMedian">-- ms</div></div>
+      <div class="metric"><div class="k">Frame Payload</div><div class="v" id="mPayload">-- KB</div></div>
+      <div class="metric"><div class="k">Hits / Moves</div><div class="v" id="mHits">0 / 0</div></div>
+      <div class="metric"><div class="k">Last Trace ID</div><div class="v" id="mTrace" style="font-size:12px;">--</div></div>
+    </section>
+
+    <div class="main-grid">
+      <section class="card">
+        <div class="toolbar">
+          <div class="tabs">
+            <button class="active" data-mode="grid">Speed Grid 8x8</button>
+            <button data-mode="2048">2048 Arena</button>
+            <button data-mode="camera">Live Camera</button>
+          </div>
+          <div class="controls">
+            <button id="btnLoop" class="primary">Start Realtime Loop</button>
+            <button id="btnStep">Step 1x</button>
+            <button id="btnStop" class="danger">Esc / Stop</button>
+            <button id="btnReset">Reset</button>
+          </div>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="stage" width="640" height="400"></canvas>
+          <video id="cam" autoplay playsinline muted></video>
+          <div class="cursor-ring" id="cursorRing"></div>
+          <div class="answer-bubble" id="answerBubble"></div>
+        </div>
+
+        <div class="cmd-row">
+          <input id="cmdInput" placeholder="Command (e.g. click the bright green target / make the best 2048 move / describe what is in view)" />
+          <button id="btnVoice">Hold / Click Voice</button>
+          <button id="btnRunCmd" class="primary">Run</button>
+        </div>
+        <div class="hint">
+          Press <strong>Esc</strong> at any time to immediately cancel in-flight actions (<code>LiveGate</code> ticket bump). Signed-in FlyMy.AI visitors self-pay via <code>payer: visitor</code>; anonymous visitors are prompted to sign in before waking any GPU.
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <strong>Live GPU Output (<code>flymy.callWithMeta("vision")</code>)</strong>
+          <button id="btnClearLog">Clear</button>
+        </div>
+        <div class="output-box" id="gpuOutput">Waiting for action... Wake the RTX 4090 or press Step 1x.</div>
+        <strong>Action Ledger &amp; Trace Log</strong>
+        <div class="ledger" id="ledger"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="flymy-site.js"></script>
+  <script>
+    const MODEL_ID = "Qwen/Qwen3-VL-4B-Instruct";
+    const ROUTE = "vision";
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const videoEl = document.getElementById("cam");
+    const cursorRing = document.getElementById("cursorRing");
+    const answerBubble = document.getElementById("answerBubble");
+    const gpuDot = document.getElementById("gpuDot");
+    const gpuStatusText = document.getElementById("gpuStatusText");
+    const gpuOutput = document.getElementById("gpuOutput");
+    const ledgerEl = document.getElementById("ledger");
+    const cmdInput = document.getElementById("cmdInput");
+
+    let mode = "grid";
+    let gateTicket = 0; // LiveGate cancellation ticket matching open-voice-cursor
+    let loopRunning = false;
+    let loopTimer = null;
+    let camStream = null;
+    let camRaf = null;
+    let latencies = [];
+    let hits = 0;
+    let turns = 0;
+
+    // Speed Grid 8x8 state
+    const GRID_COLS = 8, GRID_ROWS = 8;
+    const GRID_PAD_X = 80, GRID_PAD_Y = 36, GRID_W = 480, GRID_H = 328;
+    let targetCell = { col: 3, row: 4 };
+
+    // 2048 state
+    let board = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+    let score2048 = 0;
+
+    function addLedger(kind, title, detail, traceId) {
+      const div = document.createElement("div");
+      div.className = "log-item";
+      const time = new Date().toLocaleTimeString();
+      div.innerHTML =
+        `<div class="log-top"><span><span class="tag ${kind}">${kind}</span> ${escapeHtml(title)}</span><span>${time}</span></div>` +
+        `<div>${escapeHtml(detail)}${traceId ? ` <span style="color:#38bdf8;font-family:var(--mono)">trace:${escapeHtml(traceId)}</span>` : ""}</div>`;
+      ledgerEl.prepend(div);
+      while (ledgerEl.children.length > 40) ledgerEl.removeChild(ledgerEl.lastChild);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateMetrics(lastMs, payloadKb, traceId) {
+      if (typeof lastMs === "number") {
+        latencies.push(lastMs);
+        document.getElementById("mLast").textContent = `${Math.round(lastMs)} ms`;
+        const sorted = [...latencies].sort((a, b) => a - b);
+        const mid = sorted[Math.floor(sorted.length / 2)];
+        document.getElementById("mMedian").textContent = `${Math.round(mid)} ms`;
+      }
+      if (typeof payloadKb === "number") {
+        document.getElementById("mPayload").textContent = `${payloadKb.toFixed(1)} KB`;
+      }
+      document.getElementById("mHits").textContent = `${hits} / ${turns}`;
+      if (traceId) {
+        document.getElementById("mTrace").textContent = traceId;
+      }
+    }
+
+    function randomTarget() {
+      let c, r;
+      do {
+        c = Math.floor(Math.random() * GRID_COLS);
+        r = Math.floor(Math.random() * GRID_ROWS);
+      } while (c === targetCell.col && r === targetCell.row);
+      targetCell = { col: c, row: r };
+    }
+
+    function drawGrid() {
+      ctx.fillStyle = "#080c14";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 13px -apple-system, sans-serif";
+      ctx.fillText("OPEN VOICE CURSOR - SPEED GRID (8x8) | Click the glowing green target", 20, 22);
+
+      const cw = GRID_W / GRID_COLS;
+      const ch = GRID_H / GRID_ROWS;
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          const x = GRID_PAD_X + c * cw;
+          const y = GRID_PAD_Y + r * ch;
+          const isTarget = c === targetCell.col && r === targetCell.row;
+          ctx.fillStyle = isTarget ? "#22c55e" : "#151d2e";
+          ctx.strokeStyle = isTarget ? "#bbf7d0" : "#26324a";
+          ctx.lineWidth = isTarget ? 2.5 : 1;
+          ctx.fillRect(x + 3, y + 3, cw - 6, ch - 6);
+          ctx.strokeRect(x + 3, y + 3, cw - 6, ch - 6);
+          if (isTarget) {
+            ctx.fillStyle = "#052e16";
+            ctx.font = "700 11px monospace";
+            ctx.fillText("HIT", x + cw / 2 - 11, y + ch / 2 + 4);
+          }
+        }
+      }
+      ctx.fillStyle = "#64748b";
+      ctx.font = "11px monospace";
+      ctx.fillText(`Canvas: 640x400 | Hits: ${hits} | Turns: ${turns}`, 20, 388);
+    }
+
+    function reset2048() {
+      board = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+      score2048 = 0;
+      spawnTile();
+      spawnTile();
+    }
+
+    function spawnTile() {
+      const empty = [];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (board[r][c] === 0) empty.push([r, c]);
+      if (!empty.length) return;
+      const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+      board[r][c] = Math.random() < 0.9 ? 2 : 4;
+    }
+
+    function slideRow(row) {
+      let arr = row.filter(v => v !== 0);
+      for (let i = 0; i < arr.length - 1; i++) {
+        if (arr[i] === arr[i + 1]) {
+          arr[i] *= 2;
+          score2048 += arr[i];
+          arr.splice(i + 1, 1);
+        }
+      }
+      while (arr.length < 4) arr.push(0);
+      return arr;
+    }
+
+    function move2048(dir) {
+      const before = JSON.stringify(board);
+      if (dir === "left") {
+        board = board.map(slideRow);
+      } else if (dir === "right") {
+        board = board.map(r => slideRow([...r].reverse()).reverse());
+      } else if (dir === "up") {
+        for (let c = 0; c < 4; c++) {
+          const col = slideRow([board[0][c], board[1][c], board[2][c], board[3][c]]);
+          for (let r = 0; r < 4; r++) board[r][c] = col[r];
+        }
+      } else if (dir === "down") {
+        for (let c = 0; c < 4; c++) {
+          const col = slideRow([board[3][c], board[2][c], board[1][c], board[0][c]]).reverse();
+          for (let r = 0; r < 4; r++) board[r][c] = col[r];
+        }
+      }
+      const changed = JSON.stringify(board) !== before;
+      if (changed) spawnTile();
+      return changed;
+    }
+
+    const TILE_COLORS = {
+      0: "#162033", 2: "#1e293b", 4: "#334155", 8: "#b45309",
+      16: "#c2410c", 32: "#dc2626", 64: "#e11d48", 128: "#0284c7",
+      256: "#2563eb", 512: "#4f46e5", 1024: "#7c3aed", 2048: "#16a34a"
+    };
+
+    function draw2048() {
+      ctx.fillStyle = "#080c14";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "700 15px -apple-system, sans-serif";
+      ctx.fillText(`2048 ARENA - Score: ${score2048}`, 20, 26);
+
+      const size = 320, ox = 160, oy = 46, cell = size / 4;
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(ox - 6, oy - 6, size + 12, size + 12);
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const v = board[r][c];
+          const x = ox + c * cell, y = oy + r * cell;
+          ctx.fillStyle = TILE_COLORS[v] || "#059669";
+          ctx.fillRect(x + 4, y + 4, cell - 8, cell - 8);
+          if (v) {
+            ctx.fillStyle = "#f8fafc";
+            ctx.font = "700 22px monospace";
+            const tw = ctx.measureText(String(v)).width;
+            ctx.fillText(String(v), x + cell / 2 - tw / 2, y + cell / 2 + 8);
+          }
+        }
+      }
+    }
+
+    async function startCamera() {
+      stopCamera();
+      try {
+        // Request video only so macOS never blocks on microphone permissions
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 400 }, audio: false });
+        videoEl.srcObject = camStream;
+        await videoEl.play();
+        const renderCam = () => {
+          if (mode !== "camera" || !camStream) return;
+          ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+          camRaf = requestAnimationFrame(renderCam);
+        };
+        renderCam();
+        addLedger("ok", "Camera ready", "Video-only stream active (640x400)");
+      } catch (e) {
+        ctx.fillStyle = "#080c14";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#fca5a5";
+        ctx.font = "14px sans-serif";
+        ctx.fillText("Camera unavailable: " + (e.message || e), 24, 200);
+        addLedger("err", "Camera error", e.message || String(e));
+      }
+    }
+
+    function stopCamera() {
+      if (camRaf) cancelAnimationFrame(camRaf);
+      camRaf = null;
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+    }
+
+    function renderStage() {
+      if (mode === "grid") drawGrid();
+      else if (mode === "2048") draw2048();
+    }
+
+    function setGpuBadge(state, phase, retryAfter) {
+      gpuDot.className = "dot " + (state === "live" ? "live" : state === "waking" ? "waking" : state === "error" ? "error" : "");
+      if (state === "live") gpuStatusText.textContent = "RTX 4090 LIVE";
+      else if (state === "waking") gpuStatusText.textContent = `WAKING (${phase || "provisioning"}${retryAfter ? `, ${retryAfter}s` : ""})`;
+      else if (state === "off") gpuStatusText.textContent = "GPU PARKED ($0/h)";
+      else gpuStatusText.textContent = String(state || "unknown").toUpperCase();
+    }
+
+    async function checkGpuStatus() {
+      if (!window.flymy || !flymy.resourceStatus) {
+        setGpuBadge("error");
+        return null;
+      }
+      try {
+        const res = await flymy.resourceStatus(ROUTE);
+        setGpuBadge(res.state, res.phase, res.retry_after_seconds);
+        return res;
+      } catch (err) {
+        setGpuBadge("error");
+        addLedger("err", "resourceStatus", `${err.code || "error"}: ${err.message || err}`, err.traceId);
+        return null;
+      }
+    }
+
+    async function wakeGpu() {
+      if (!window.flymy || !flymy.wake) return;
+      try {
+        const res = await flymy.wake(ROUTE, { idempotencyKey: "wake-" + Math.floor(Date.now() / 15000) });
+        setGpuBadge(res.state || "waking", res.phase, res.retry_after_seconds);
+        addLedger("warn", "GPU wake", `state=${res.state} phase=${res.phase || "provisioning"}`);
+      } catch (err) {
+        const msg = err.code === "sign_in_required"
+          ? "Please sign in to your FlyMy.AI account first (payer: visitor)."
+          : `${err.code || "error"}: ${err.message || err}`;
+        gpuOutput.textContent = msg;
+        addLedger("err", "Wake blocked", msg, err.traceId);
+      }
+    }
+
+    function buildPrompt() {
+      const userCmd = cmdInput.value.trim();
+      if (mode === "grid") {
+        return {
+          system: "You are Open Voice Cursor controlling a 640x400 screen. Respond ONLY with one action line: `click X Y` where X in [0..640] and Y in [0..400] is the center of the glowing green HIT square.",
+          user: userCmd || "Click the center of the bright green HIT square on the 8x8 grid."
+        };
+      }
+      if (mode === "2048") {
+        return {
+          system: "You are Open Voice Cursor playing 2048. Respond ONLY with 1 to 3 lines, each `key up`, `key down`, `key left`, or `key right`.",
+          user: userCmd || "Choose the best 1-3 arrow key moves to merge tiles on this 2048 board."
+        };
+      }
+      return {
+        system: "You are Open Voice Cursor inspecting a live camera frame. Respond concisely with `answer <short description>`.",
+        user: userCmd || "Describe the main object in front of the camera in 1-2 short sentences."
+      };
+    }
+
+    function showCursor(x, y) {
+      cursorRing.style.display = "block";
+      cursorRing.style.left = `${(x / canvas.width) * 100}%`;
+      cursorRing.style.top = `${(y / canvas.height) * 100}%`;
+    }
+
+    function executeActionText(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let acted = false;
+      for (const line of lines) {
+        const mClick = line.match(/^click\s+(\d+(?:\.\d+)?)\s*,?\s*(\d+(?:\.\d+)?)/i);
+        if (mClick && mode === "grid") {
+          const x = Math.max(0, Math.min(canvas.width, parseFloat(mClick[1])));
+          const y = Math.max(0, Math.min(canvas.height, parseFloat(mClick[2])));
+          showCursor(x, y);
+          const cw = GRID_W / GRID_COLS, ch = GRID_H / GRID_ROWS;
+          const tx = GRID_PAD_X + targetCell.col * cw, ty = GRID_PAD_Y + targetCell.row * ch;
+          const isHit = x >= tx && x <= tx + cw && y >= ty && y <= ty + ch;
+          if (isHit) {
+            hits++;
+            randomTarget();
+            drawGrid();
+            addLedger("ok", `click ${Math.round(x)} ${Math.round(y)}`, "HIT verified -> next target spawned");
+          } else {
+            addLedger("warn", `click ${Math.round(x)} ${Math.round(y)}`, `Missed target (${targetCell.col},${targetCell.row})`);
+          }
+          acted = true;
+          break;
+        }
+        const mKey = line.match(/^key\s+(up|down|left|right)/i);
+        if (mKey && mode === "2048") {
+          const dir = mKey[1].toLowerCase();
+          const moved = move2048(dir);
+          if (moved) hits++;
+          draw2048();
+          addLedger(moved ? "ok" : "warn", `key ${dir}`, moved ? `Board updated (score ${score2048})` : "No tiles moved");
+          acted = true;
+        }
+        const mAns = line.match(/^answer\s+(.+)/i);
+        if (mAns) {
+          answerBubble.textContent = mAns[1];
+          answerBubble.style.display = "block";
+          addLedger("ok", "answer", mAns[1]);
+          acted = true;
+          break;
+        }
+      }
+      if (!acted && mode === "camera" && text.trim()) {
+        answerBubble.textContent = text.trim();
+        answerBubble.style.display = "block";
+        addLedger("ok", "vision", text.trim());
+      }
+    }
+
+    async function runOneTurn() {
+      const myTicket = gateTicket;
+      renderStage();
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+      const { system, user } = buildPrompt();
+      const body = {
+        model: MODEL_ID,
+        max_tokens: 64,
+        temperature: 0.1,
+        messages: [
+          { role: "system", content: system },
+          {
+            role: "user",
+            content: [
+              { type: "text", text: user },
+              { type: "image_url", image_url: { url: dataUrl } }
+            ]
+          }
+        ]
+      };
+      const payloadKb = new Blob([JSON.stringify(body)]).size / 1024;
+      updateMetrics(undefined, payloadKb);
+
+      const t0 = performance.now();
+      turns++;
+      try {
+        const { output, traceId } = await flymy.callWithMeta(ROUTE, body);
+        if (myTicket !== gateTicket) {
+          addLedger("warn", "Cancelled (LiveGate)", "Stale GPU response dropped after Esc/Stop", traceId);
+          return "cancelled";
+        }
+        const elapsed = performance.now() - t0;
+        const text = output?.choices?.[0]?.message?.content || JSON.stringify(output);
+        setGpuBadge("live");
+        gpuOutput.textContent = text;
+        executeActionText(text);
+        updateMetrics(elapsed, payloadKb, traceId);
+        return "ok";
+      } catch (err) {
+        if (myTicket !== gateTicket) return "cancelled";
+        const code = err.code || "gpu_error";
+        if (code === "resource_warming") {
+          setGpuBadge("waking", err.resource?.phase, err.retryAfterSeconds);
+          gpuOutput.textContent = `GPU warming (${err.resource?.phase || "provisioning"}). Retry in ${err.retryAfterSeconds || 5}s...`;
+          addLedger("warn", "503 resource_warming", `phase=${err.resource?.phase || "provisioning"} retry=${err.retryAfterSeconds || 5}s`, err.traceId);
+          return "warming";
+        }
+        if (code === "sign_in_required") {
+          gpuOutput.textContent = "Sign in to FlyMy.AI to call the RTX 4090 route (payer: visitor).";
+          addLedger("warn", "401 sign_in_required", "Guest sign-in required before waking GPU", err.traceId);
+          stopLoop();
+          return "auth";
+        }
+        gpuOutput.textContent = `${code}: ${err.message || err}`;
+        addLedger("err", code, err.message || String(err), err.traceId);
+        return "error";
+      }
+    }
+
+    function stopLoop() {
+      gateTicket++;
+      loopRunning = false;
+      if (loopTimer) clearTimeout(loopTimer);
+      loopTimer = null;
+      document.getElementById("btnLoop").textContent = "Start Realtime Loop";
+    }
+
+    async function tickLoop() {
+      if (!loopRunning) return;
+      const myTicket = gateTicket;
+      const res = await runOneTurn();
+      if (!loopRunning || myTicket !== gateTicket) return;
+      const delay = res === "warming" ? 4000 : res === "error" ? 2500 : 180;
+      loopTimer = setTimeout(tickLoop, delay);
+    }
+
+    // Event wiring
+    document.querySelectorAll(".tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        stopLoop();
+        answerBubble.style.display = "none";
+        cursorRing.style.display = "none";
+        mode = btn.dataset.mode;
+        if (mode === "camera") startCamera();
+        else { stopCamera(); renderStage(); }
+      });
+    });
+
+    document.getElementById("btnWake").addEventListener("click", wakeGpu);
+    document.getElementById("btnCheck").addEventListener("click", checkGpuStatus);
+    document.getElementById("btnStep").addEventListener("click", () => runOneTurn());
+    document.getElementById("btnRunCmd").addEventListener("click", () => { gateTicket++; runOneTurn(); });
+    document.getElementById("btnStop").addEventListener("click", () => { stopLoop(); addLedger("warn", "Esc / Stop", "LiveGate ticket advanced - pending work cancelled"); });
+    document.getElementById("btnClearLog").addEventListener("click", () => { ledgerEl.innerHTML = ""; });
+    document.getElementById("btnReset").addEventListener("click", () => {
+      stopLoop();
+      hits = 0; turns = 0; latencies = [];
+      answerBubble.style.display = "none";
+      cursorRing.style.display = "none";
+      randomTarget(); reset2048(); renderStage(); updateMetrics();
+    });
+    document.getElementById("btnLoop").addEventListener("click", () => {
+      if (loopRunning) {
+        stopLoop();
+      } else {
+        loopRunning = true;
+        document.getElementById("btnLoop").textContent = "Stop Realtime Loop";
+        tickLoop();
+      }
+    });
+
+    // Browser Web Speech API (instant English voice command -> action)
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    document.getElementById("btnVoice").addEventListener("click", () => {
+      if (!SpeechRec) {
+        addLedger("warn", "Voice unsupported", "Use Chrome/Safari/Edge for Web Speech API, or type a command");
+        return;
+      }
+      if (rec) { rec.stop(); rec = null; return; }
+      rec = new SpeechRec();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      rec.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        cmdInput.value = transcript;
+        addLedger("ok", "Voice transcript", transcript);
+        gateTicket++;
+        runOneTurn();
+      };
+      rec.onerror = (ev) => addLedger("warn", "Voice", ev.error);
+      rec.onend = () => { rec = null; };
+      rec.start();
+      addLedger("ok", "Listening", "Speak an English command...");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        stopLoop();
+        addLedger("warn", "Esc takeover", "All pending GPU actions cancelled");
+      }
+    });
+
+    reset2048();
+    renderStage();
+    checkGpuStatus();
+    setInterval(checkGpuStatus, 10000);
+  </script>
+</body>
+</html>
