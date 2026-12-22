@@ -10,6 +10,8 @@
     <string>FlyMyVoiceCursor</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
+    <key>ATSApplicationFontsPath</key>
+    <string>Fonts</string>
     <key>CFBundleIdentifier</key>
     <string>ai.flymy.voice-cursor</string>
     <key>CFBundleInfoDictionaryVersion</key>

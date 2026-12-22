@@ -1,9 +1,133 @@
 import AppKit
 import AVFoundation
 import CoreGraphics
+import CoreText
 import ImageIO
 import Speech
 import UniformTypeIdentifiers
+
+// MARK: - FlyMy.AI Brand Design System (Geist + Studio Light / Night Dark)
+
+func registerBundledGeistFonts() {
+    guard let resUrl = Bundle.main.resourceURL?.appendingPathComponent("Fonts") else { return }
+    if let files = try? FileManager.default.contentsOfDirectory(at: resUrl, includingPropertiesForKeys: nil) {
+        for f in files where f.pathExtension.lowercased() == "ttf" || f.pathExtension.lowercased() == "otf" {
+            CTFontManagerRegisterFontsForURL(f as CFURL, .process, nil)
+        }
+    }
+}
+
+func geistFont(_ size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
+    let base = NSFont(name: "Geist", size: size) ?? NSFont.systemFont(ofSize: size, weight: weight)
+    if base.fontName.lowercased().contains("geist") {
+        let desc = base.fontDescriptor.addingAttributes([
+            .traits: [NSFontDescriptor.TraitKey.weight: weight]
+        ])
+        return NSFont(descriptor: desc, size: size) ?? base
+    }
+    return NSFont.systemFont(ofSize: size, weight: weight)
+}
+
+func geistMono(_ size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
+    let base = NSFont(name: "Geist Mono", size: size) ?? NSFont.monospacedSystemFont(ofSize: size, weight: weight)
+    if base.fontName.lowercased().contains("geist") {
+        let desc = base.fontDescriptor.addingAttributes([
+            .traits: [NSFontDescriptor.TraitKey.weight: weight]
+        ])
+        return NSFont(descriptor: desc, size: size) ?? base
+    }
+    return NSFont.monospacedSystemFont(ofSize: size, weight: weight)
+}
+
+func hexColor(_ hex: UInt32, alpha: CGFloat = 1.0) -> NSColor {
+    let r = CGFloat((hex >> 16) & 0xFF) / 255.0
+    let g = CGFloat((hex >> 8) & 0xFF) / 255.0
+    let b = CGFloat(hex & 0xFF) / 255.0
+    return NSColor(srgbRed: r, green: g, blue: b, alpha: alpha)
+}
+
+struct FlyMyPalette {
+    let isDark: Bool
+    let canvas: NSColor
+    let surface: NSColor
+    let inputBg: NSColor
+    let border: NSColor
+    let borderStrong: NSColor
+    let ink: NSColor
+    let inkSecondary: NSColor
+    let inkMuted: NSColor
+    let primaryBg: NSColor
+    let primaryFg: NSColor
+    let secondaryBg: NSColor
+    let secondaryFg: NSColor
+    let brand: NSColor          // FlyMy.AI Violet #6956E5
+    let statusLive: NSColor     // Emerald #10B981
+    let statusPending: NSColor  // Amber #F59E0B
+    let statusDanger: NSColor   // Rose #F43F5E
+
+    static let studio = FlyMyPalette(
+        isDark: false,
+        canvas: hexColor(0xFAFAF9),
+        surface: hexColor(0xFFFFFF, alpha: 0.97),
+        inputBg: hexColor(0xFAFAF9),
+        border: hexColor(0xE7E5E4),
+        borderStrong: hexColor(0xD6D3D1),
+        ink: hexColor(0x0A0A0A),
+        inkSecondary: hexColor(0x44403C),
+        inkMuted: hexColor(0x78716C),
+        primaryBg: hexColor(0x0A0A0A),
+        primaryFg: hexColor(0xFFFFFF),
+        secondaryBg: hexColor(0xFAFAF9),
+        secondaryFg: hexColor(0x44403C),
+        brand: hexColor(0x6956E5),
+        statusLive: hexColor(0x10B981),
+        statusPending: hexColor(0xF59E0B),
+        statusDanger: hexColor(0xF43F5E)
+    )
+
+    static let night = FlyMyPalette(
+        isDark: true,
+        canvas: hexColor(0x050816),
+        surface: hexColor(0x0B0F1A, alpha: 0.96),
+        inputBg: hexColor(0x050816),
+        border: hexColor(0x1F2937),
+        borderStrong: hexColor(0x374151),
+        ink: hexColor(0xF9FAFB),
+        inkSecondary: hexColor(0xD1D5DB),
+        inkMuted: hexColor(0x9CA3AF),
+        primaryBg: hexColor(0x6956E5),
+        primaryFg: hexColor(0xFFFFFF),
+        secondaryBg: hexColor(0x111827),
+        secondaryFg: hexColor(0xE5E7EB),
+        brand: hexColor(0x6956E5),
+        statusLive: hexColor(0x10B981),
+        statusPending: hexColor(0xF59E0B),
+        statusDanger: hexColor(0xF43F5E)
+    )
+
+    static var current: FlyMyPalette {
+        AppSettings.shared.themeName == "night" ? .night : .studio
+    }
+}
+
+func styleFlatButton(_ btn: NSButton, bg: NSColor, fg: NSColor, border: NSColor? = nil, font: NSFont, radius: CGFloat = 8) {
+    btn.isBordered = false
+    btn.wantsLayer = true
+    btn.layer?.cornerRadius = radius
+    btn.layer?.backgroundColor = bg.cgColor
+    if let b = border {
+        btn.layer?.borderWidth = 1.0
+        btn.layer?.borderColor = b.cgColor
+    } else {
+        btn.layer?.borderWidth = 0
+    }
+    let para = NSMutableParagraphStyle()
+    para.alignment = .center
+    btn.attributedTitle = NSAttributedString(
+        string: btn.title,
+        attributes: [.font: font, .foregroundColor: fg, .paragraphStyle: para]
+    )
+}
 
 // MARK: - Config, Logger & Persistent Settings
 
@@ -124,6 +248,11 @@ final class AppSettings {
     var customApiKey: String {
         get { ud.string(forKey: "customApiKey") ?? "" }
         set { ud.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "customApiKey") }
+    }
+
+    var themeName: String {
+        get { ud.string(forKey: "themeName") ?? "studio" }
+        set { ud.set(newValue, forKey: "themeName") }
     }
 }
 
@@ -908,9 +1037,9 @@ final class ClickRingOverlay {
         w.isOpaque = false; w.backgroundColor = .clear; w.level = .screenSaver; w.ignoresMouseEvents = true
         w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         let v = NSView(frame: NSRect(x: 0, y: 0, width: size, height: size))
-        v.wantsLayer = true; v.layer?.cornerRadius = size/2; v.layer?.borderWidth = 3.5
-        v.layer?.borderColor = NSColor(calibratedRed: 0.13, green: 0.85, blue: 0.45, alpha: 0.95).cgColor
-        v.layer?.backgroundColor = NSColor(calibratedRed: 0.13, green: 0.85, blue: 0.45, alpha: 0.24).cgColor
+        v.wantsLayer = true; v.layer?.cornerRadius = size/2; v.layer?.borderWidth = 3.0
+        v.layer?.borderColor = hexColor(0x6956E5, alpha: 0.95).cgColor
+        v.layer?.backgroundColor = hexColor(0x6956E5, alpha: 0.22).cgColor
         w.contentView = v; w.orderFrontRegardless(); win = w
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak w] in w?.orderOut(nil) }
     }
@@ -939,6 +1068,7 @@ final class SettingsWindowController: NSWindowController {
     private var hkPresetPopup: NSPopUpButton!
     private var recordHkBtn: NSButton!
     private var currentHkLabel: NSTextField!
+    private var themePopup: NSPopUpButton!
     private var langPopup: NSPopUpButton!
     private var resPopup: NSPopUpButton!
     private var maxStepsField: NSTextField!
@@ -956,8 +1086,10 @@ final class SettingsWindowController: NSWindowController {
     init(onSettingsChanged: @escaping () -> Void, onTestGpu: @escaping (@escaping @MainActor (String) -> Void) -> Void) {
         self.onSettingsChanged = onSettingsChanged
         self.onTestGpu = onTestGpu
-        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 520), styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        w.title = "FlyMy Voice Cursor Settings"
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 536, height: 564), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        w.title = "FlyMy.AI · Voice Cursor Settings"
+        w.backgroundColor = FlyMyPalette.current.canvas
+        w.appearance = NSAppearance(named: FlyMyPalette.current.isDark ? .darkAqua : .aqua)
         w.center()
         w.isReleasedWhenClosed = false
         super.init(window: w)
@@ -967,122 +1099,172 @@ final class SettingsWindowController: NSWindowController {
 
     required init?(coder: NSCoder) { fatalError() }
 
-    private func addLabel(_ text: String, x: CGFloat, y: CGFloat, w: CGFloat = 175, bold: Bool = false) {
+    private func addLabel(_ text: String, x: CGFloat, y: CGFloat, w: CGFloat = 180, section: Bool = false) {
+        let p = FlyMyPalette.current
         let lbl = NSTextField(labelWithString: text)
         lbl.frame = NSRect(x: x, y: y, width: w, height: 20)
-        lbl.font = bold ? .boldSystemFont(ofSize: 12.5) : .systemFont(ofSize: 12.5)
+        lbl.font = section ? geistFont(12.5, weight: .semibold) : geistFont(12.5, weight: .regular)
+        lbl.textColor = section ? p.ink : p.inkSecondary
         window?.contentView?.addSubview(lbl)
+    }
+
+    private func styleInput(_ tf: NSTextField) {
+        let p = FlyMyPalette.current
+        tf.font = geistFont(12.5, weight: .regular)
+        tf.textColor = p.ink
+        tf.backgroundColor = p.surface
+        tf.isBezeled = true
+        tf.bezelStyle = .roundedBezel
     }
 
     private func buildUI() {
         guard let v = window?.contentView else { return }
-        var y: CGFloat = 476
+        let p = FlyMyPalette.current
+        v.wantsLayer = true
+        v.layer?.backgroundColor = p.canvas.cgColor
+        var y: CGFloat = 520
 
-        addLabel("Push-To-Talk Hotkey", x: 20, y: y, w: 220, bold: true)
-        y -= 32
-        addLabel("Preset key:", x: 20, y: y)
-        hkPresetPopup = NSPopUpButton(frame: NSRect(x: 195, y: y - 3, width: 145, height: 26), pullsDown: false)
+        // Header badge
+        let header = NSTextField(labelWithString: "FlyMy.AI  ·  Voice Cursor")
+        header.frame = NSRect(x: 22, y: y, width: 260, height: 22)
+        header.font = geistFont(14, weight: .semibold)
+        header.textColor = p.ink
+        v.addSubview(header)
+
+        let sub = NSTextField(labelWithString: "Appearance:")
+        sub.frame = NSRect(x: 288, y: y + 2, width: 82, height: 18)
+        sub.font = geistFont(12, weight: .medium)
+        sub.textColor = p.inkMuted
+        v.addSubview(sub)
+
+        themePopup = NSPopUpButton(frame: NSRect(x: 372, y: y - 2, width: 142, height: 26), pullsDown: false)
+        themePopup.addItems(withTitles: ["Studio Light", "Night Dark"])
+        themePopup.font = geistFont(12, weight: .medium)
+        themePopup.target = self; themePopup.action = #selector(saveAndNotify)
+        v.addSubview(themePopup)
+
+        y -= 36
+        addLabel("Push-To-Talk Hotkey", x: 22, y: y, w: 220, section: true)
+        y -= 30
+        addLabel("Preset key:", x: 22, y: y)
+        hkPresetPopup = NSPopUpButton(frame: NSRect(x: 198, y: y - 3, width: 146, height: 26), pullsDown: false)
         hkPresetPopup.addItems(withTitles: HotkeyConfig.presets.map(\.label) + ["Custom"])
+        hkPresetPopup.font = geistFont(12, weight: .medium)
         hkPresetPopup.target = self; hkPresetPopup.action = #selector(presetChanged)
         v.addSubview(hkPresetPopup)
 
         recordHkBtn = NSButton(title: "Record Custom Key...", target: self, action: #selector(toggleRecordHotkey))
-        recordHkBtn.frame = NSRect(x: 348, y: y - 3, width: 152, height: 26)
-        recordHkBtn.bezelStyle = .rounded
+        recordHkBtn.frame = NSRect(x: 352, y: y - 3, width: 162, height: 26)
+        styleFlatButton(recordHkBtn, bg: p.surface, fg: p.ink, border: p.borderStrong, font: geistFont(12, weight: .medium), radius: 7)
         v.addSubview(recordHkBtn)
 
-        y -= 26
+        y -= 24
         currentHkLabel = NSTextField(labelWithString: "")
-        currentHkLabel.frame = NSRect(x: 195, y: y, width: 305, height: 18)
-        currentHkLabel.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
-        currentHkLabel.textColor = .secondaryLabelColor
+        currentHkLabel.frame = NSRect(x: 198, y: y, width: 316, height: 18)
+        currentHkLabel.font = geistMono(11, weight: .regular)
+        currentHkLabel.textColor = p.inkMuted
         v.addSubview(currentHkLabel)
 
         y -= 34
-        addLabel("Voice & Vision", x: 20, y: y, w: 220, bold: true)
+        addLabel("Voice & Vision", x: 22, y: y, w: 220, section: true)
         y -= 30
-        addLabel("Speech language:", x: 20, y: y)
-        langPopup = NSPopUpButton(frame: NSRect(x: 195, y: y - 3, width: 220, height: 26), pullsDown: false)
+        addLabel("Speech language:", x: 22, y: y)
+        langPopup = NSPopUpButton(frame: NSRect(x: 198, y: y - 3, width: 220, height: 26), pullsDown: false)
         langPopup.addItems(withTitles: ["Russian (ru-RU)", "English (en-US)"])
+        langPopup.font = geistFont(12, weight: .medium)
         langPopup.target = self; langPopup.action = #selector(saveAndNotify)
         v.addSubview(langPopup)
 
         y -= 32
-        addLabel("Screenshot resolution:", x: 20, y: y)
-        resPopup = NSPopUpButton(frame: NSRect(x: 195, y: y - 3, width: 220, height: 26), pullsDown: false)
+        addLabel("Screenshot resolution:", x: 22, y: y)
+        resPopup = NSPopUpButton(frame: NSRect(x: 198, y: y - 3, width: 220, height: 26), pullsDown: false)
         resPopup.addItems(withTitles: ["1024px (Fast)", "1440px (HD - Recommended)", "1710px (Native Display)"])
+        resPopup.font = geistFont(12, weight: .medium)
         resPopup.target = self; resPopup.action = #selector(saveAndNotify)
         v.addSubview(resPopup)
 
         y -= 32
-        addLabel("Max chain steps (1-12):", x: 20, y: y)
-        maxStepsField = NSTextField(frame: NSRect(x: 195, y: y - 2, width: 64, height: 24))
+        addLabel("Max chain steps (1-12):", x: 22, y: y)
+        maxStepsField = NSTextField(frame: NSRect(x: 198, y: y - 2, width: 64, height: 24))
+        styleInput(maxStepsField)
         maxStepsField.target = self; maxStepsField.action = #selector(saveAndNotify)
         v.addSubview(maxStepsField)
 
-        addLabel("Settle delay (ms):", x: 274, y: y, w: 120)
-        settleMsField = NSTextField(frame: NSRect(x: 396, y: y - 2, width: 74, height: 24))
+        addLabel("Settle delay (ms):", x: 278, y: y, w: 120)
+        settleMsField = NSTextField(frame: NSRect(x: 400, y: y - 2, width: 76, height: 24))
+        styleInput(settleMsField)
         settleMsField.target = self; settleMsField.action = #selector(saveAndNotify)
         v.addSubview(settleMsField)
 
         y -= 32
-        alwaysShowCheck = NSButton(checkboxWithTitle: "Always show floating HUD pill (uncheck = menu bar only until hotkey held)", target: self, action: #selector(saveAndNotify))
-        alwaysShowCheck.frame = NSRect(x: 20, y: y, width: 480, height: 22)
+        alwaysShowCheck = NSButton(checkboxWithTitle: "Always show floating HUD pill (uncheck = Menu Bar only until hotkey held)", target: self, action: #selector(saveAndNotify))
+        alwaysShowCheck.frame = NSRect(x: 22, y: y, width: 492, height: 22)
+        alwaysShowCheck.font = geistFont(12, weight: .regular)
         v.addSubview(alwaysShowCheck)
 
         y -= 38
-        addLabel("FlyMy.AI GPU Connection", x: 20, y: y, w: 240, bold: true)
+        addLabel("FlyMy.AI GPU Connection", x: 22, y: y, w: 240, section: true)
         y -= 28
         autoDiscoverCheck = NSButton(checkboxWithTitle: "Auto-discover running GPU server (voice-cursor-fast-gpu)", target: self, action: #selector(saveAndNotify))
-        autoDiscoverCheck.frame = NSRect(x: 20, y: y, width: 460, height: 22)
+        autoDiscoverCheck.frame = NSRect(x: 22, y: y, width: 472, height: 22)
+        autoDiscoverCheck.font = geistFont(12, weight: .regular)
         v.addSubview(autoDiscoverCheck)
 
         y -= 32
-        addLabel("Custom GPU Server ID:", x: 20, y: y)
-        serverIdField = NSTextField(frame: NSRect(x: 195, y: y - 2, width: 305, height: 24))
+        addLabel("Custom GPU Server ID:", x: 22, y: y)
+        serverIdField = NSTextField(frame: NSRect(x: 198, y: y - 2, width: 316, height: 24))
+        styleInput(serverIdField)
         serverIdField.placeholderString = DEFAULT_SERVER_ID
         serverIdField.target = self; serverIdField.action = #selector(saveAndNotify)
         v.addSubview(serverIdField)
 
         y -= 32
-        addLabel("API Key override:", x: 20, y: y)
-        apiKeyField = NSSecureTextField(frame: NSRect(x: 195, y: y - 2, width: 305, height: 24))
+        addLabel("API Key override:", x: 22, y: y)
+        apiKeyField = NSSecureTextField(frame: NSRect(x: 198, y: y - 2, width: 316, height: 24))
+        styleInput(apiKeyField)
         apiKeyField.placeholderString = "(loaded automatically from ~/.flymyai_key or .keys)"
         apiKeyField.target = self; apiKeyField.action = #selector(saveAndNotify)
         v.addSubview(apiKeyField)
 
-        y -= 34
+        y -= 36
         let testBtn = NSButton(title: "Save & Test GPU", target: self, action: #selector(runGpuTest))
-        testBtn.frame = NSRect(x: 195, y: y - 2, width: 135, height: 28)
-        testBtn.bezelStyle = .rounded
+        testBtn.frame = NSRect(x: 198, y: y - 2, width: 140, height: 28)
+        styleFlatButton(testBtn, bg: p.primaryBg, fg: p.primaryFg, font: geistFont(12, weight: .medium), radius: 7)
         v.addSubview(testBtn)
 
         testStatusLabel = NSTextField(labelWithString: "")
-        testStatusLabel.frame = NSRect(x: 338, y: y + 3, width: 162, height: 18)
-        testStatusLabel.font = .monospacedSystemFont(ofSize: 11, weight: .medium)
+        testStatusLabel.frame = NSRect(x: 346, y: y + 3, width: 168, height: 18)
+        testStatusLabel.font = geistMono(11, weight: .medium)
+        testStatusLabel.textColor = p.inkSecondary
         v.addSubview(testStatusLabel)
 
         y -= 38
-        addLabel("macOS Permissions", x: 20, y: y, w: 220, bold: true)
+        addLabel("macOS Permissions & Logs", x: 22, y: y, w: 240, section: true)
         y -= 24
         permStatusLabel = NSTextField(labelWithString: "")
-        permStatusLabel.frame = NSRect(x: 20, y: y, width: 480, height: 18)
-        permStatusLabel.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
+        permStatusLabel.frame = NSRect(x: 22, y: y, width: 492, height: 18)
+        permStatusLabel.font = geistMono(11, weight: .regular)
+        permStatusLabel.textColor = p.inkMuted
         v.addSubview(permStatusLabel)
 
-        y -= 32
+        y -= 34
         let b1 = NSButton(title: "Accessibility", target: self, action: #selector(openAcc))
-        b1.frame = NSRect(x: 20, y: y, width: 115, height: 26); b1.bezelStyle = .rounded; v.addSubview(b1)
+        b1.frame = NSRect(x: 22, y: y, width: 112, height: 28)
+        styleFlatButton(b1, bg: p.surface, fg: p.ink, border: p.borderStrong, font: geistFont(12, weight: .medium), radius: 7); v.addSubview(b1)
         let b2 = NSButton(title: "Screen Recording", target: self, action: #selector(openScreen))
-        b2.frame = NSRect(x: 142, y: y, width: 138, height: 26); b2.bezelStyle = .rounded; v.addSubview(b2)
+        b2.frame = NSRect(x: 142, y: y, width: 142, height: 28)
+        styleFlatButton(b2, bg: p.surface, fg: p.ink, border: p.borderStrong, font: geistFont(12, weight: .medium), radius: 7); v.addSubview(b2)
         let b3 = NSButton(title: "Microphone", target: self, action: #selector(openMic))
-        b3.frame = NSRect(x: 287, y: y, width: 105, height: 26); b3.bezelStyle = .rounded; v.addSubview(b3)
+        b3.frame = NSRect(x: 292, y: y, width: 106, height: 28)
+        styleFlatButton(b3, bg: p.surface, fg: p.ink, border: p.borderStrong, font: geistFont(12, weight: .medium), radius: 7); v.addSubview(b3)
         let b4 = NSButton(title: "Open Log", target: self, action: #selector(openLog))
-        b4.frame = NSRect(x: 400, y: y, width: 100, height: 26); b4.bezelStyle = .rounded; v.addSubview(b4)
+        b4.frame = NSRect(x: 406, y: y, width: 108, height: 28)
+        styleFlatButton(b4, bg: p.surface, fg: p.brand, border: p.borderStrong, font: geistFont(12, weight: .semibold), radius: 7); v.addSubview(b4)
     }
 
     func syncFromSettings() {
         let s = AppSettings.shared
+        themePopup.selectItem(at: s.themeName == "night" ? 1 : 0)
         let hk = s.hotkey
         if let idx = HotkeyConfig.presets.firstIndex(of: hk) { hkPresetPopup.selectItem(at: idx) }
         else { hkPresetPopup.selectItem(at: HotkeyConfig.presets.count) }
@@ -1150,11 +1332,16 @@ final class SettingsWindowController: NSWindowController {
     private func stopRecordingHotkey() {
         isRecordingHotkey = false
         recordHkBtn.title = "Record Custom Key..."
+        let p = FlyMyPalette.current
+        styleFlatButton(recordHkBtn, bg: p.surface, fg: p.ink, border: p.borderStrong, font: geistFont(12, weight: .medium), radius: 7)
         if let m = recordMonitor { NSEvent.removeMonitor(m); recordMonitor = nil }
     }
 
     @objc private func saveAndNotify() {
         let s = AppSettings.shared
+        let nextTheme = themePopup.indexOfSelectedItem == 1 ? "night" : "studio"
+        let themeChanged = s.themeName != nextTheme
+        s.themeName = nextTheme
         s.localeId = langPopup.indexOfSelectedItem == 1 ? "en-US" : "ru-RU"
         s.maxDim = resPopup.indexOfSelectedItem == 0 ? 1024 : (resPopup.indexOfSelectedItem == 2 ? 1710 : 1440)
         if let v = Int(maxStepsField.stringValue) { s.maxSteps = v }
@@ -1163,6 +1350,14 @@ final class SettingsWindowController: NSWindowController {
         s.autoDiscoverGpu = autoDiscoverCheck.state == .on
         s.customServerId = serverIdField.stringValue
         s.customApiKey = apiKeyField.stringValue
+        if themeChanged {
+            let p = FlyMyPalette.current
+            window?.backgroundColor = p.canvas
+            window?.appearance = NSAppearance(named: p.isDark ? .darkAqua : .aqua)
+            window?.contentView?.subviews.forEach { $0.removeFromSuperview() }
+            buildUI()
+            syncFromSettings()
+        }
         onSettingsChanged()
     }
 
@@ -1196,12 +1391,17 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
     private var menuToggleHud: NSMenuItem!
 
     private var panel: NSPanel!
+    private var hudRoot: NSView!
+    private var brandBadge: NSTextField!
     private var statusDot: NSView!
     private var pttBtn: HoldButton!
     private var stopBtn: NSButton!
+    private var inputWrap: NSView!
     private var inputField: NSTextField!
     private var langBtn: NSButton!
     private var permBtn: NSButton!
+    private var gearBtn: NSButton!
+    private var hideBtn: NSButton!
     private var statusLabel: NSTextField!
     private var settingsWC: SettingsWindowController?
 
@@ -1218,6 +1418,7 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        registerBundledGeistFonts()
         appendLog("FlyMy Voice Cursor launched")
 
         let key = loadApiKey() ?? ""
@@ -1282,10 +1483,10 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         let symbolName: String
         let tint: NSColor
         switch state {
-        case "listening": symbolName = "mic.circle.fill"; tint = .systemRed
-        case "running": symbolName = "sparkles"; tint = .systemCyan
-        case "live": symbolName = "waveform.circle.fill"; tint = .systemGreen
-        default: symbolName = "waveform.circle"; tint = .systemOrange
+        case "listening": symbolName = "mic.circle.fill"; tint = hexColor(0xF43F5E)
+        case "running": symbolName = "sparkles"; tint = hexColor(0x6956E5)
+        case "live": symbolName = "waveform.circle.fill"; tint = hexColor(0x6956E5)
+        default: symbolName = "waveform.circle"; tint = hexColor(0xF59E0B)
         }
         if let img = NSImage(systemSymbolName: symbolName, accessibilityDescription: "FlyMy Voice Cursor") {
             let cfg = NSImage.SymbolConfiguration(pointSize: 14, weight: .semibold).applying(.init(paletteColors: [tint]))
@@ -1299,9 +1500,9 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
 
     private func buildFloatingPanel() {
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        let width: CGFloat = 760
-        let height: CGFloat = 78
-        let rect = NSRect(x: screen.midX - width/2, y: screen.maxY - height - 10, width: width, height: height)
+        let width: CGFloat = 784
+        let height: CGFloat = 82
+        let rect = NSRect(x: screen.midX - width/2, y: screen.maxY - height - 12, width: width, height: height)
 
         panel = NSPanel(contentRect: rect, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.level = .floating
@@ -1314,87 +1515,107 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         panel.hasShadow = true
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
 
-        let root = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: width, height: height))
-        root.material = .hudWindow
-        root.blendingMode = .behindWindow
-        root.state = .active
-        root.wantsLayer = true
-        root.layer?.cornerRadius = 18
-        root.layer?.borderWidth = 1.2
-        root.layer?.borderColor = NSColor(calibratedRed: 0.16, green: 0.85, blue: 0.48, alpha: 0.48).cgColor
-        panel.contentView = root
+        hudRoot = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height))
+        hudRoot.wantsLayer = true
+        hudRoot.layer?.cornerRadius = 16
+        hudRoot.layer?.borderWidth = 1.0
+        panel.contentView = hudRoot
 
-        statusDot = NSView(frame: NSRect(x: 14, y: 47, width: 10, height: 10))
+        statusDot = NSView(frame: NSRect(x: 16, y: 51, width: 8, height: 8))
         statusDot.wantsLayer = true
-        statusDot.layer?.cornerRadius = 5
-        statusDot.layer?.backgroundColor = NSColor.systemYellow.cgColor
-        root.addSubview(statusDot)
+        statusDot.layer?.cornerRadius = 4
+        hudRoot.addSubview(statusDot)
 
-        pttBtn = HoldButton(frame: NSRect(x: 32, y: 37, width: 162, height: 30))
-        pttBtn.bezelStyle = .rounded; pttBtn.isBordered = false; pttBtn.wantsLayer = true
-        pttBtn.layer?.cornerRadius = 9
-        pttBtn.layer?.backgroundColor = NSColor(calibratedRed: 0.13, green: 0.77, blue: 0.37, alpha: 1.0).cgColor
-        pttBtn.contentTintColor = .black; pttBtn.font = .boldSystemFont(ofSize: 12)
+        brandBadge = NSTextField(labelWithString: "FlyMy")
+        brandBadge.frame = NSRect(x: 30, y: 45, width: 46, height: 19)
+        brandBadge.font = geistFont(12.5, weight: .semibold)
+        hudRoot.addSubview(brandBadge)
+
+        pttBtn = HoldButton(frame: NSRect(x: 80, y: 39, width: 156, height: 32))
         pttBtn.onPressDown = { [weak self] in self?.beginVoice() }
         pttBtn.onPressUp = { [weak self] in self?.endVoiceAndFire() }
-        root.addSubview(pttBtn)
+        hudRoot.addSubview(pttBtn)
 
         stopBtn = NSButton(title: "■ Stop (Esc)", target: self, action: #selector(cancelChain))
-        stopBtn.frame = NSRect(x: 32, y: 37, width: 162, height: 30)
-        stopBtn.bezelStyle = .rounded; stopBtn.isBordered = false; stopBtn.wantsLayer = true
-        stopBtn.layer?.cornerRadius = 9; stopBtn.layer?.backgroundColor = NSColor.systemRed.cgColor
-        stopBtn.contentTintColor = .white; stopBtn.font = .boldSystemFont(ofSize: 12)
+        stopBtn.frame = NSRect(x: 80, y: 39, width: 156, height: 32)
         stopBtn.isHidden = true
-        root.addSubview(stopBtn)
+        hudRoot.addSubview(stopBtn)
 
-        inputField = NSTextField(frame: NSRect(x: 202, y: 39, width: 396, height: 26))
-        inputField.isBezeled = false; inputField.drawsBackground = true
-        inputField.backgroundColor = NSColor(white: 0.05, alpha: 0.65)
-        inputField.textColor = .white; inputField.font = .systemFont(ofSize: 12.5)
-        inputField.wantsLayer = true; inputField.layer?.cornerRadius = 8
-        inputField.focusRingType = .none; inputField.delegate = self
-        root.addSubview(inputField)
+        inputWrap = NSView(frame: NSRect(x: 244, y: 39, width: 382, height: 32))
+        inputWrap.wantsLayer = true
+        inputWrap.layer?.cornerRadius = 9
+        inputWrap.layer?.borderWidth = 1.0
+        hudRoot.addSubview(inputWrap)
+
+        inputField = NSTextField(frame: NSRect(x: 10, y: 5, width: 362, height: 21))
+        inputField.isBezeled = false
+        inputField.drawsBackground = false
+        inputField.focusRingType = .none
+        inputField.delegate = self
+        inputWrap.addSubview(inputField)
 
         langBtn = NSButton(title: "RU", target: self, action: #selector(toggleLang))
-        langBtn.frame = NSRect(x: 604, y: 38, width: 38, height: 28)
-        langBtn.bezelStyle = .rounded; langBtn.font = .boldSystemFont(ofSize: 11.5)
-        root.addSubview(langBtn)
+        langBtn.frame = NSRect(x: 634, y: 39, width: 38, height: 32)
+        hudRoot.addSubview(langBtn)
 
-        permBtn = NSButton(title: "🔓", target: self, action: #selector(openSettings))
+        permBtn = NSButton(title: "!", target: self, action: #selector(openSettings))
         permBtn.toolTip = "Grant Accessibility / Screen Recording in Settings"
-        permBtn.frame = NSRect(x: 646, y: 38, width: 32, height: 28)
-        permBtn.bezelStyle = .rounded; permBtn.isHidden = true
-        root.addSubview(permBtn)
+        permBtn.frame = NSRect(x: 676, y: 39, width: 28, height: 32)
+        permBtn.isHidden = true
+        hudRoot.addSubview(permBtn)
 
-        let gearBtn = NSButton(title: "⚙", target: self, action: #selector(openSettings))
-        gearBtn.toolTip = "Settings (Hotkey, Resolution, Chains, GPU)"
-        gearBtn.frame = NSRect(x: 682, y: 38, width: 34, height: 28)
-        gearBtn.bezelStyle = .rounded; gearBtn.font = .systemFont(ofSize: 14)
-        root.addSubview(gearBtn)
+        gearBtn = NSButton(title: "⚙", target: self, action: #selector(openSettings))
+        gearBtn.toolTip = "FlyMy.AI Settings (Theme, Hotkey, Resolution, Chains)"
+        gearBtn.frame = NSRect(x: 708, y: 39, width: 32, height: 32)
+        hudRoot.addSubview(gearBtn)
 
-        let hideBtn = NSButton(title: "–", target: self, action: #selector(hideHudToMenuBar))
+        hideBtn = NSButton(title: "–", target: self, action: #selector(hideHudToMenuBar))
         hideBtn.toolTip = "Hide pill to Menu Bar"
-        hideBtn.frame = NSRect(x: 720, y: 38, width: 28, height: 28)
-        hideBtn.bezelStyle = .rounded; hideBtn.font = .boldSystemFont(ofSize: 13)
-        root.addSubview(hideBtn)
+        hideBtn.frame = NSRect(x: 744, y: 39, width: 28, height: 32)
+        hudRoot.addSubview(hideBtn)
 
         statusLabel = NSTextField(labelWithString: "Connecting to FlyMy.AI GPU...")
-        statusLabel.frame = NSRect(x: 16, y: 10, width: width - 32, height: 18)
-        statusLabel.font = .monospacedSystemFont(ofSize: 11, weight: .medium)
-        statusLabel.textColor = NSColor(white: 0.88, alpha: 0.94)
+        statusLabel.frame = NSRect(x: 16, y: 11, width: width - 32, height: 18)
+        statusLabel.font = geistMono(11, weight: .regular)
         statusLabel.lineBreakMode = .byTruncatingTail
-        root.addSubview(statusLabel)
+        hudRoot.addSubview(statusLabel)
 
+        applyThemeToHud()
         panel.orderFrontRegardless()
+    }
+
+    private func applyThemeToHud() {
+        let p = FlyMyPalette.current
+        panel.appearance = NSAppearance(named: p.isDark ? .darkAqua : .aqua)
+        hudRoot.layer?.backgroundColor = p.surface.cgColor
+        hudRoot.layer?.borderColor = p.border.cgColor
+        brandBadge.textColor = p.ink
+        inputWrap.layer?.backgroundColor = p.inputBg.cgColor
+        inputWrap.layer?.borderColor = p.border.cgColor
+        inputField.font = geistFont(12.5, weight: .regular)
+        inputField.textColor = p.ink
+        statusLabel.font = geistMono(11, weight: .regular)
+        statusLabel.textColor = p.inkMuted
+
+        styleFlatButton(stopBtn, bg: p.statusDanger, fg: .white, font: geistFont(12, weight: .semibold), radius: 9)
+        styleFlatButton(langBtn, bg: p.secondaryBg, fg: p.secondaryFg, border: p.border, font: geistMono(11, weight: .semibold), radius: 8)
+        styleFlatButton(permBtn, bg: p.statusPending.withAlphaComponent(0.16), fg: p.statusPending, border: p.statusPending.withAlphaComponent(0.45), font: geistFont(12, weight: .bold), radius: 8)
+        styleFlatButton(gearBtn, bg: p.secondaryBg, fg: p.secondaryFg, border: p.border, font: geistFont(13.5, weight: .regular), radius: 8)
+        styleFlatButton(hideBtn, bg: p.secondaryBg, fg: p.inkMuted, border: p.border, font: geistFont(13, weight: .medium), radius: 8)
+        resetPttButton()
     }
 
     private func applySettingsToUi() {
         let s = AppSettings.shared
+        let p = FlyMyPalette.current
         speech.localeId = s.localeId
         langBtn.title = s.localeId == "en-US" ? "EN" : "RU"
-        resetPttButton()
-        inputField.placeholderString = "Зажми \(s.hotkey.label) и диктуй цепочку (\(s.maxDim)px + AX UI), или Enter..."
-        statusItem?.button?.toolTip = "FlyMy Voice Cursor · Hold \(s.hotkey.label) to speak"
+        applyThemeToHud()
+        inputField.placeholderAttributedString = NSAttributedString(
+            string: "Зажми \(s.hotkey.label) и диктуй (\(s.maxDim)px · AX), или Enter...",
+            attributes: [.font: geistFont(12.5, weight: .regular), .foregroundColor: p.inkMuted]
+        )
+        statusItem?.button?.toolTip = "FlyMy.AI Voice Cursor · Hold \(s.hotkey.label) to speak"
         if s.alwaysShowHud { showFloatingHud() }
         else if !busy && !speech.isListening { panel.orderOut(nil); menuToggleHud.title = "Show Floating HUD" }
         refreshPermissionsUi()
@@ -1417,12 +1638,12 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
                             let s = AppSettings.shared
                             let sid = try await self.gpuClient.reconfigure(apiKey: key, autoDiscover: s.autoDiscoverGpu, customServerId: s.customServerId)
                             let ms = try await self.gpuClient.pingLatencyMs()
-                            self.setDotColor(.systemGreen); self.updateMenuBarIcon(state: "live")
+                            self.setDotColor(FlyMyPalette.current.statusLive); self.updateMenuBarIcon(state: "live")
                             self.menuStatusLine.title = "GPU LIVE (\(sid.prefix(8))) · \(ms)ms"
                             self.setStatus("GPU LIVE (\(sid.prefix(8))) · ping \(ms)ms · Hold \(s.hotkey.label)")
                             done("OK \(ms)ms (\(sid.prefix(8)))")
                         } catch {
-                            self.setDotColor(.systemOrange); self.updateMenuBarIcon(state: "offline")
+                            self.setDotColor(FlyMyPalette.current.statusPending); self.updateMenuBarIcon(state: "offline")
                             done("ERR: \(error.localizedDescription.prefix(24))")
                         }
                     }
@@ -1447,12 +1668,12 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
             let s = AppSettings.shared
             do {
                 let sid = try await gpuClient.reconfigure(apiKey: key, autoDiscover: s.autoDiscoverGpu, customServerId: s.customServerId)
-                setDotColor(.systemGreen); updateMenuBarIcon(state: "live")
+                setDotColor(FlyMyPalette.current.statusLive); updateMenuBarIcon(state: "live")
                 menuStatusLine.title = "GPU LIVE (\(sid.prefix(8))) · \(s.hotkey.label)"
                 setStatus("GPU LIVE (\(sid.prefix(8))) · Hold \(s.hotkey.label) anywhere (\(s.maxDim)px + AX UI · \(s.maxSteps) steps)")
                 appendLog("GPU connected: \(sid)")
             } catch {
-                setDotColor(.systemOrange); updateMenuBarIcon(state: "offline")
+                setDotColor(FlyMyPalette.current.statusPending); updateMenuBarIcon(state: "offline")
                 menuStatusLine.title = "GPU offline"
                 setStatus("GPU offline: \(error.localizedDescription)")
                 appendLog("GPU connect error: \(error.localizedDescription)")
@@ -1550,14 +1771,14 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
     private func setStatus(_ text: String) { statusLabel.stringValue = text }
 
     private func resetPttButton() {
-        pttBtn.layer?.backgroundColor = NSColor(calibratedRed: 0.13, green: 0.77, blue: 0.37, alpha: 1.0).cgColor
-        pttBtn.contentTintColor = .black
-        pttBtn.title = "Hold \(AppSettings.shared.hotkey.label) to Speak"
+        let p = FlyMyPalette.current
+        pttBtn.title = "Hold \(AppSettings.shared.hotkey.label) · Speak"
+        styleFlatButton(pttBtn, bg: p.primaryBg, fg: p.primaryFg, font: geistFont(12, weight: .semibold), radius: 9)
     }
 
     private func abortVoiceUiOnly() {
         if speech.isListening {
-            speech.stopAudioOnly(); resetPttButton(); setDotColor(.systemGreen); updateMenuBarIcon(state: "live")
+            speech.stopAudioOnly(); resetPttButton(); setDotColor(FlyMyPalette.current.statusLive); updateMenuBarIcon(state: "live")
             if !AppSettings.shared.alwaysShowHud { panel.orderOut(nil) }
         }
     }
@@ -1568,11 +1789,12 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         speech.requestPermissions { [weak self] ok, msg in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                if !ok { self.setDotColor(.systemOrange); self.setStatus(msg); return }
-                self.setDotColor(.systemRed); self.updateMenuBarIcon(state: "listening")
-                self.pttBtn.layer?.backgroundColor = NSColor.systemRed.cgColor
-                self.pttBtn.contentTintColor = .white; self.pttBtn.title = "Listening... Release!"
-                self.setStatus("🎤 Listening (\(self.speech.localeId)) - release \(AppSettings.shared.hotkey.label) to fire!")
+                let p = FlyMyPalette.current
+                if !ok { self.setDotColor(p.statusPending); self.setStatus(msg); return }
+                self.setDotColor(p.statusDanger); self.updateMenuBarIcon(state: "listening")
+                self.pttBtn.title = "● Listening..."
+                styleFlatButton(self.pttBtn, bg: p.statusDanger, fg: .white, font: geistFont(12, weight: .semibold), radius: 9)
+                self.setStatus("Listening (\(self.speech.localeId)) - release \(AppSettings.shared.hotkey.label) to fire")
                 self.speech.start()
             }
         }
@@ -1599,7 +1821,7 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         showFloatingHud()
         busy = true; cancelRequested = false
         pttBtn.isHidden = true; stopBtn.isHidden = false
-        setDotColor(.systemCyan); updateMenuBarIcon(state: "running")
+        setDotColor(FlyMyPalette.current.brand); updateMenuBarIcon(state: "running")
 
         let targetDim = AppSettings.shared.maxDim
         let maxSteps = AppSettings.shared.maxSteps
@@ -1625,7 +1847,6 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
             var history: [String] = []
             var totalGpuMs = 0
             var lastTtft = 0
-            var lastCapMs = 0
             var lastKb = 0
             var lastDsl = ""
 
@@ -1657,7 +1878,6 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
                         throw error
                     }
                     panel.alphaValue = 1.0
-                    lastCapMs = cap.captureMs
                     lastKb = cap.bytes / 1024
                     let bounds = MacExecutor.screenBounds()
 
