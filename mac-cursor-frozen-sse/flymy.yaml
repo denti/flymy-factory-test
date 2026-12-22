@@ -1,0 +1,140 @@
+apiVersion: flymy.ai/v1alpha1
+kind: App
+metadata:
+  name: denis8/mac-cursor-frozen-sse
+  title: Mac Voice Cursor - Frozen SSE Streaming Controller
+  description: "Real macOS desktop controller powered by FlyMy.AI: frozen streaming embedded-agent (Accept: text/event-stream), sub-second cloud VLM grounding + voice STT, optional parked RTX GPU vLLM SSE relay, and zero-dependency native macOS client."
+  version: "1.0.0"
+runtime:
+  compatibility_date: "2026-10-01"
+access:
+  visibility: private
+  permissions:
+    - microphone
+billing:
+  payer: owner
+  budgets:
+    project:
+      per_day_usd: "8.00"
+      per_month_usd: "80.00"
+resources:
+  vision_model:
+    kind: ModelAccess
+    model: gemini-3.8-flash
+    capabilities:
+      - vision
+  stt_model:
+    kind: ModelAccess
+    model: gemini-3.8-flash
+    capabilities:
+      - vision
+modules:
+  cursor_agent:
+    use: flymy/embedded-agent@^1
+    with:
+      model: claude-haiku-4-5
+      system: ./prompts/cursor_agent.md
+      input_schema: ./schemas/cursor_input.json
+      output_schema: ./schemas/cursor_output.json
+      budget:
+        per_day_usd: "3.00"
+  vllm:
+    use: flymy/rented-server@^1.11.0
+    with:
+      type: model_server
+      stack: flymy/stack-vllm@1
+      placement:
+        backend: broker
+      gpu:
+        count: 1
+        classes:
+          - rtx-2000-ada
+          - rtx-a4000
+          - rtx-4000-ada
+          - l4
+          - rtx-4090
+      args:
+        - "--model"
+        - "Qwen/Qwen3-VL-4B-Instruct"
+        - "--max-model-len"
+        - "8192"
+        - "--enable-prefix-caching"
+        - "--limit-mm-per-prompt"
+        - '{"image":2}'
+      port: 8000
+      access: private
+      power:
+        policy: manual
+      ttl: 30m
+      idle_stop: 15m
+      max_usd_per_hour: "1.10"
+      budget:
+        per_day_usd: "5.00"
+  web:
+    use: flymy/site-bridge@^1.3.0
+    with:
+      path: ./site
+      settings:
+        app_name: "Mac Voice Cursor - Frozen SSE Streaming"
+        agent_model: "claude-haiku-4-5"
+        vision_model: "gemini-3.8-flash"
+        gpu_model: "Qwen/Qwen3-VL-4B-Instruct"
+      calls:
+        cursor_agent:
+          target: "${modules.cursor_agent.outputs.agent}"
+          rate_limit:
+            per_minute: 60
+        vision:
+          target: "${resources.vision_model}"
+          max_request_kb: 2048
+          rate_limit:
+            per_minute: 120
+          input:
+            inputs:
+              - image_data_url
+              - prompt
+            thinking_level: low
+            max_output_tokens: 512
+            system: |
+              You are a precision macOS GUI grounding model for a real local desktop cursor.
+              Given a screenshot of a real macOS screen and the user's current step/goal, return ONLY a single valid JSON object (no markdown fences, no commentary) with:
+              {
+                "action": "click" | "double_click" | "right_click" | "move" | "type" | "hotkey" | "scroll" | "wait" | "done",
+                "x_norm": 0.0..1.0 (horizontal fraction from left edge, 0.5 is center),
+                "y_norm": 0.0..1.0 (vertical fraction from top edge, 0.5 is center),
+                "text": "text to type when action is type, else empty string",
+                "keys": ["cmd", "space"] (lowercase modifier/key list when action is hotkey, else []),
+                "scroll_dy": integer (negative scrolls down, positive scrolls up, 0 otherwise),
+                "target_label": "short name of the UI element being targeted",
+                "reasoning": "one concise sentence explaining why",
+                "done": true | false
+              }
+              Be accurate with normalized coordinates (x_norm, y_norm) pointing directly to the center of the button, icon, input field, or menu item.
+              If the user's goal is already visibly completed on screen, return action="done" and done=true.
+        stt:
+          target: "${resources.stt_model}"
+          max_request_kb: 2048
+          rate_limit:
+            per_minute: 60
+          input:
+            inputs:
+              - audio_data_url
+              - prompt
+            thinking_level: low
+            max_output_tokens: 256
+            system: |
+              You are an ultra-fast Russian and English speech-to-text transcriber for macOS voice commands.
+              Return ONLY the exact spoken words as plain text with no quotes or markdown.
+              If the clip has no clear speech, output: [SILENCE]
+        gpu_vision_stream:
+          target: "${modules.vllm.outputs.server}"
+          path: /v1/chat/completions
+          stream: sse
+          relay:
+            version: 1
+            http:
+              - path: /v1/chat/completions
+                methods: [POST]
+            websocket: []
+          rate_limit:
+            per_minute: 60

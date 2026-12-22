@@ -194,12 +194,13 @@
         <h1>Official NVIDIA/NOCA Runtime on FlyMy.AI GPU</h1>
         <div class="sub">
           Unmodified <a href="https://github.com/NVIDIA/NOCA/commit/532a0fc983640b6540d47e6d6e0007792c27620c" target="_blank" rel="noreferrer">github.com/NVIDIA/NOCA @ 532a0fc</a> (Apache-2.0):
-          <code>noca-agent</code> + <code>controllers/terminal_controller</code> (TLS) + GPU vLLM <code>Qwen2.5-7B-Instruct-AWQ</code>
+          <code>noca-agent</code> + <code>controllers/browser_controller</code> (Chromium :8001 TLS) + <code>controllers/terminal_controller</code> (:8002 TLS) + GPU vLLM
         </div>
       </div>
     </div>
     <div class="pills">
       <span id="pill-runtime" class="pill">Runtime: checking...</span>
+      <span id="pill-browser" class="pill">browser_controller: --</span>
       <span id="pill-ctrl" class="pill">terminal_controller: --</span>
       <span id="pill-gpu" class="pill">GPU vLLM: --</span>
     </div>
@@ -255,6 +256,26 @@
 
     <section class="card">
       <h2>
+        <span>Live Real Chromium Browser (NVIDIA browser_controller :8001)</span>
+        <span id="browser-session-badge" class="pill">no session</span>
+      </h2>
+      <div class="row">
+        <input id="browser-url" type="text" value="https://flymy.ai" style="flex:1;min-width:220px;" />
+        <button id="btn-browser-open" class="primary" type="button">Open in Chromium</button>
+        <button id="btn-browser-refresh" class="chip" type="button">Refresh Screenshot</button>
+      </div>
+      <div class="row">
+        <input id="browser-click-idx" type="text" placeholder="Element index (e.g. 0)" style="width:140px;" />
+        <button id="btn-browser-click" type="button">Click Index</button>
+        <input id="browser-type-txt" type="text" placeholder="Text to type..." style="flex:1;min-width:140px;" />
+        <button id="btn-browser-type" type="button">Type into Index</button>
+      </div>
+      <div id="browser-viewport" style="background:#05080c;border:1px solid var(--border);border-radius:10px;min-height:240px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+        <span class="sub">Click "Open in Chromium" to launch real headless Chromium via NVIDIA controllers/browser_controller (:8001 TLS) and stream live screenshots here.</span>
+      </div>
+      <pre id="browser-state-box" style="background:var(--panel-2);padding:10px;border-radius:10px;border:1px solid var(--border);max-height:130px;">Indexed DOM elements will appear here after opening a page.</pre>
+
+      <h2>
         <span id="events-title">Live NVIDIA noca-agent Event Stream (SQLite + SSE)</span>
         <span id="task-status-badge" class="pill">idle</span>
       </h2>
@@ -307,6 +328,12 @@ Every plan, terminal_controller HTTPS call, approval pause, and evidence-backed 
           setPill("pill-ctrl", "terminal_controller :8002 TLS OK", "ok");
         } else {
           setPill("pill-ctrl", "terminal_controller: " + (ch?.error || "starting"), "warn");
+        }
+        const bh = h.browser_controller_health;
+        if (bh && bh.ok) {
+          setPill("pill-browser", "browser_controller :8001 Chromium OK", "ok");
+        } else {
+          setPill("pill-browser", "browser_controller: " + (bh?.error || "starting"), "warn");
         }
         if (h.vllm_last_ms) {
           setPill("pill-gpu", `GPU vLLM: ${h.vllm_last_ms}ms (${h.vllm_calls} calls)`, "ok");
@@ -449,6 +476,59 @@ Every plan, terminal_controller HTTPS call, approval pause, and evidence-backed 
     $("btn-probe-gpu").addEventListener("click", probeGpu);
     $("btn-ws").addEventListener("click", refreshWorkspace);
     $("btn-run").addEventListener("click", startTask);
+    let browserSessionId = null;
+
+    function renderBrowserResult(res) {
+      if (res.session_id) {
+        browserSessionId = res.session_id;
+        setPill("browser-session-badge", `session: ${browserSessionId}`, res.ok ? "ok" : "err");
+      }
+      if (res.screenshot_data_url) {
+        $("browser-viewport").innerHTML = `<img src="${res.screenshot_data_url}" alt="Live NVIDIA Chromium Screenshot" style="width:100%;height:auto;display:block;" />`;
+      }
+      $("browser-state-box").textContent = typeof res.state === "string" ? res.state : JSON.stringify(res, null, 2);
+    }
+
+    async function browserOpen() {
+      const url = $("browser-url").value.trim() || "https://flymy.ai";
+      $("btn-browser-open").disabled = true;
+      $("browser-state-box").textContent = `Launching real Chromium in NVIDIA browser_controller -> ${url}...`;
+      try {
+        const res = await rpc("browser_open", { url, session_id: browserSessionId || "" });
+        renderBrowserResult(res);
+      } catch (err) {
+        $("browser-state-box").textContent = "Browser error: " + (err?.message || String(err));
+      } finally {
+        $("btn-browser-open").disabled = false;
+      }
+    }
+
+    async function browserRefresh() {
+      if (!browserSessionId) return browserOpen();
+      const res = await rpc("browser_state", { session_id: browserSessionId });
+      renderBrowserResult(res);
+    }
+
+    async function browserClick() {
+      if (!browserSessionId) return;
+      const idx = parseInt($("browser-click-idx").value || "0", 10);
+      const res = await rpc("browser_click", { session_id: browserSessionId, index: idx });
+      renderBrowserResult(res);
+    }
+
+    async function browserType() {
+      if (!browserSessionId) return;
+      const idx = parseInt($("browser-click-idx").value || "0", 10);
+      const text = $("browser-type-txt").value || "";
+      const res = await rpc("browser_type", { session_id: browserSessionId, index: idx, text });
+      renderBrowserResult(res);
+    }
+
+    $("btn-browser-open").addEventListener("click", browserOpen);
+    $("btn-browser-refresh").addEventListener("click", browserRefresh);
+    $("btn-browser-click").addEventListener("click", browserClick);
+    $("btn-browser-type").addEventListener("click", browserType);
+
     $("btn-approve").addEventListener("click", () => sendDecision("approve"));
     $("btn-deny").addEventListener("click", () => sendDecision("deny"));
 

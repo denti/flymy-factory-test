@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime
+import glob
 import inspect
 import ipaddress
 import json
@@ -43,11 +44,14 @@ GPU_MODEL_ID = os.environ.get("NOCA_GPU_MODEL", "Qwen/Qwen2.5-7B-Instruct-AWQ")
 
 PORT = int(os.environ.get("PORT", "8080"))
 OPENAI_PROXY_PORT = 8009
+BROWSER_CDP_PORT = 9222
+BROWSER_CONTROLLER_PORT = 8001
 TERMINAL_CONTROLLER_PORT = 8002
 
 BASE_DIR = Path("/tmp/noca-official")
 SRC_DIR = BASE_DIR / "src"
 VENV_DIR = BASE_DIR / "venv"
+BROWSER_VENV_DIR = BASE_DIR / "venv-browser"
 CERTS_DIR = BASE_DIR / "certs"
 STATE_DIR = BASE_DIR / "agent-state"
 WORKSPACE_DIR = BASE_DIR / "workspace"
@@ -67,6 +71,9 @@ BOOTSTRAP_STATE: dict[str, Any] = {
     "config_check": None,
     "terminal_controller_pid": None,
     "terminal_controller_health": None,
+    "browser_controller_pid": None,
+    "browser_controller_health": None,
+    "browser_executable": None,
     "flymy_sdk_loaded": False,
     "vllm_calls": 0,
     "vllm_last_ms": None,
@@ -76,6 +83,8 @@ BOOTSTRAP_STATE: dict[str, Any] = {
 
 SERVICE_TOKEN: str = ""
 TERMINAL_PROC: subprocess.Popen | None = None
+CHROMIUM_PROC: subprocess.Popen | None = None
+BROWSER_PROC: subprocess.Popen | None = None
 ACTIVE_TASKS: dict[str, dict[str, Any]] = {}
 
 
@@ -322,19 +331,71 @@ srv_cert = (
 
 
 def check_terminal_controller_health() -> dict[str, Any]:
+    return _controller_get(TERMINAL_CONTROLLER_PORT, "/health")
+
+
+def check_browser_controller_health() -> dict[str, Any]:
+    return _controller_get(BROWSER_CONTROLLER_PORT, "/health")
+
+
+def _controller_ssl_ctx() -> ssl.SSLContext:
     ca_file = CERTS_DIR / "ca.pem"
     if not ca_file.is_file() or not SERVICE_TOKEN:
-        return {"ok": False, "error": "certs_not_ready"}
-    ctx = ssl.create_default_context(cafile=str(ca_file))
-    req = urllib.request.Request(
-        f"https://127.0.0.1:{TERMINAL_CONTROLLER_PORT}/health",
-        headers={"Authorization": f"Bearer {SERVICE_TOKEN}"},
-    )
+        raise RuntimeError("certs_not_ready")
+    return ssl.create_default_context(cafile=str(ca_file))
+
+
+def _controller_get(port: int, path: str, timeout: float = 8.0) -> dict[str, Any]:
     try:
-        with urllib.request.urlopen(req, context=ctx, timeout=5) as r:
+        ctx = _controller_ssl_ctx()
+        req = urllib.request.Request(
+            f"https://127.0.0.1:{port}{path}",
+            headers={"Authorization": f"Bearer {SERVICE_TOKEN}"},
+        )
+        with urllib.request.urlopen(req, context=ctx, timeout=timeout) as r:
             return {"ok": True, "status": r.status, "body": json.loads(r.read().decode("utf-8"))}
     except Exception as exc:
         return {"ok": False, "error": str(exc)}
+
+
+def _controller_post(port: int, path: str, payload: dict[str, Any], timeout: float = 60.0) -> dict[str, Any]:
+    try:
+        ctx = _controller_ssl_ctx()
+        req = urllib.request.Request(
+            f"https://127.0.0.1:{port}{path}",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {SERVICE_TOKEN}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, context=ctx, timeout=timeout) as r:
+            return {"ok": True, "status": r.status, "body": json.loads(r.read().decode("utf-8"))}
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", "replace")[:800]
+        return {"ok": False, "status": exc.code, "error": raw}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def _find_chromium_binary() -> str | None:
+    for cand in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable"):
+        found = shutil.which(cand)
+        if found:
+            return found
+    for pattern in (
+        "/usr/bin/chromium*",
+        "/opt/chrome/chrome*",
+        "/root/.cache/ms-playwright/chromium*/chrome-linux/chrome",
+        os.path.expanduser("~/.cache/ms-playwright/chromium*/chrome-linux/chrome"),
+        "/tmp/ms-playwright/chromium*/chrome-linux/chrome",
+    ):
+        matches = sorted(glob.glob(pattern))
+        for m in matches:
+            if os.path.isfile(m) and os.access(m, os.X_OK):
+                return m
+    return None
 
 
 # ---------------- Official NVIDIA/NOCA Bootstrap ----------------
@@ -399,7 +460,7 @@ def run_noca_cli(args: list[str], timeout: float = 180.0) -> dict[str, Any]:
 
 
 def bootstrap_nvidia_noca() -> None:
-    global TERMINAL_PROC
+    global TERMINAL_PROC, CHROMIUM_PROC, BROWSER_PROC
     try:
         BASE_DIR.mkdir(parents=True, exist_ok=True)
         STATE_DIR.mkdir(parents=True, exist_ok=True)
@@ -432,7 +493,7 @@ def bootstrap_nvidia_noca() -> None:
             tar_path.unlink(missing_ok=True)
             log_boot(f"Extracted official NVIDIA/NOCA to {SRC_DIR}")
 
-        # Stage 2: Create Python 3.12 venv and install official noca-agent + terminal_controller deps
+        # Stage 2: Create Python 3.12 venv for official noca-agent + terminal_controller
         BOOTSTRAP_STATE["stage"] = "installing_noca_agent"
         venv_py = VENV_DIR / "bin" / "python"
         venv_pip = VENV_DIR / "bin" / "pip"
@@ -456,8 +517,72 @@ def bootstrap_nvidia_noca() -> None:
                 timeout=300,
             )
             if p.returncode != 0:
-                raise RuntimeError(f"pip install failed ({p.returncode}): {(p.stderr or p.stdout)[-1200:]}")
-            log_boot("Installed official NVIDIA noca-agent wheel & controller runtime dependencies")
+                raise RuntimeError(f"pip install (noca-agent) failed ({p.returncode}): {(p.stderr or p.stdout)[-1200:]}")
+            log_boot("Installed official NVIDIA noca-agent + terminal_controller dependencies")
+
+        # Stage 2b: Separate venv for official NVIDIA browser_controller (avoids browser-use vs pydantic-ai conflict)
+        BOOTSTRAP_STATE["stage"] = "installing_browser_controller"
+        b_venv_py = BROWSER_VENV_DIR / "bin" / "python"
+        b_venv_pip = BROWSER_VENV_DIR / "bin" / "pip"
+        if not b_venv_py.is_file():
+            log_boot("Creating dedicated Python 3.12 virtualenv for NVIDIA controllers/browser_controller...")
+            subprocess.run([sys.executable, "-m", "venv", str(BROWSER_VENV_DIR)], check=True)
+            pb = subprocess.run(
+                [
+                    str(b_venv_pip),
+                    "install",
+                    "--no-cache-dir",
+                    "--quiet",
+                    "fastapi>=0.115,<1",
+                    "uvicorn[standard]>=0.32,<1",
+                    "pydantic~=2.11.7",
+                    "httpx~=0.28.1",
+                    "browser-use==0.11.11",
+                    "playwright==1.64.1",
+                    "markdownify>=0.11.0",
+                    "markdown>=3.5.1",
+                    "Pillow>=10.0.0",
+                    "aiofiles>=23.0.0",
+                    "beautifulsoup4~=4.13.5",
+                    "lxml>=5.0.0",
+                    "clean-text~=0.6.0",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=360,
+            )
+            if pb.returncode != 0:
+                log_boot(f"WARNING: browser_controller venv install failed ({pb.returncode}): {(pb.stderr or pb.stdout)[-800:]}")
+            else:
+                log_boot("Installed official NVIDIA browser_controller (browser-use==0.11.11 + playwright) in dedicated venv")
+
+        # Stage 2c: Install real headless Chromium for official NVIDIA browser_controller
+        BOOTSTRAP_STATE["stage"] = "installing_chromium"
+        chromium_bin = _find_chromium_binary()
+        if not chromium_bin:
+            if hasattr(os, "geteuid") and os.geteuid() == 0 and shutil.which("apt-get"):
+                log_boot("Installing headless Debian Chromium for NVIDIA browser_controller...")
+                apt_env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+                subprocess.run(["apt-get", "update", "-qq"], env=apt_env, capture_output=True, timeout=120)
+                r_apt = subprocess.run(
+                    ["apt-get", "install", "-y", "-qq", "--no-install-recommends", "chromium", "fonts-liberation", "ca-certificates"],
+                    env=apt_env,
+                    capture_output=True,
+                    text=True,
+                    timeout=240,
+                )
+                if r_apt.returncode == 0:
+                    chromium_bin = _find_chromium_binary()
+                    log_boot(f"Installed system Chromium: {chromium_bin}")
+                else:
+                    log_boot(f"apt-get chromium fallback ({r_apt.returncode}): {(r_apt.stderr or '')[-300:]}")
+            if not chromium_bin and (BROWSER_VENV_DIR / "bin" / "playwright").is_file():
+                log_boot("Installing Playwright Chromium binary...")
+                pw_env = dict(os.environ, PLAYWRIGHT_BROWSERS_PATH="/tmp/ms-playwright")
+                subprocess.run([str(BROWSER_VENV_DIR / "bin" / "playwright"), "install", "chromium"], env=pw_env, capture_output=True, text=True, timeout=240)
+                chromium_bin = _find_chromium_binary()
+        BOOTSTRAP_STATE["browser_executable"] = chromium_bin
+        log_boot(f"Resolved Chromium executable: {chromium_bin}")
 
         BOOTSTRAP_STATE["noca_agent_bin"] = str(VENV_DIR / "bin" / "noca-agent")
 
@@ -540,6 +665,81 @@ model_retry_seconds = 30
             raise RuntimeError(f"NVIDIA terminal_controller failed health check: {health} | log: {tail}")
         log_boot(f"NVIDIA terminal_controller HTTPS health OK: {health.get('body')}")
 
+        # Stage 5b: Launch persistent headless Chromium on CDP :9222 + official NVIDIA browser_controller (:8001)
+        BOOTSTRAP_STATE["stage"] = "starting_browser_controller"
+        if chromium_bin and b_venv_py.is_file():
+            chrome_profile = BASE_DIR / "chromium-profile"
+            chrome_profile.mkdir(parents=True, exist_ok=True)
+            c_log = open(BASE_DIR / "chromium.log", "w", encoding="utf-8")
+            CHROMIUM_PROC = subprocess.Popen(
+                [
+                    chromium_bin,
+                    "--headless=new",
+                    f"--remote-debugging-port={BROWSER_CDP_PORT}",
+                    "--remote-debugging-address=127.0.0.1",
+                    "--no-sandbox",
+                    "--disable-setuid-sandbox",
+                    "--disable-dev-shm-usage",
+                    "--disable-gpu",
+                    "--disable-background-networking",
+                    "--no-first-run",
+                    "--no-default-browser-check",
+                    "--window-size=1280,800",
+                    f"--user-data-dir={chrome_profile}",
+                    "about:blank",
+                ],
+                stdout=c_log,
+                stderr=subprocess.STDOUT,
+            )
+            cdp_ready = False
+            for _ in range(40):
+                try:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{BROWSER_CDP_PORT}/json/version", timeout=2) as r:
+                        if r.status == 200:
+                            cdp_ready = True
+                            break
+                except Exception:
+                    pass
+                time.sleep(0.5)
+            log_boot(f"Headless Chromium CDP :{BROWSER_CDP_PORT} ready={cdp_ready} (pid={CHROMIUM_PROC.pid})")
+
+            b_env = dict(ctrl_env)
+            b_env["PYTHONPATH"] = f"{SRC_DIR / 'controllers'}:{SRC_DIR / 'controllers' / 'browser_controller'}"
+            b_env["BROWSER_EXECUTABLE_PATH"] = chromium_bin
+            b_env["BROWSER_CDP_URL"] = f"http://127.0.0.1:{BROWSER_CDP_PORT}"
+            b_env["BROWSER_HEADLESS"] = "true"
+            b_env["BROWSER_DISABLE_SECURITY"] = "true"
+            b_env["BROWSER_BYPASS_CSP"] = "true"
+            b_env["NOCA_BROWSER_ROOT"] = str(BASE_DIR / "browsers")
+            b_env["BROWSER_USER_DATA_DIR"] = str(chrome_profile)
+            b_env["BROWSER_DOWNLOADS_PATH"] = str(WORKSPACE_DIR / "downloads")
+            (WORKSPACE_DIR / "downloads").mkdir(parents=True, exist_ok=True)
+            b_log = open(BASE_DIR / "browser_controller.log", "w", encoding="utf-8")
+            BROWSER_PROC = subprocess.Popen(
+                [str(b_venv_py), str(SRC_DIR / "controllers" / "browser_controller" / "launcher.py")],
+                cwd=str(SRC_DIR / "controllers"),
+                env=b_env,
+                stdout=b_log,
+                stderr=subprocess.STDOUT,
+            )
+            BOOTSTRAP_STATE["browser_controller_pid"] = BROWSER_PROC.pid
+            log_boot(f"Started official NVIDIA browser_controller (pid={BROWSER_PROC.pid}) on https://127.0.0.1:{BROWSER_CONTROLLER_PORT}")
+            b_health = {"ok": False}
+            for _ in range(60):
+                b_health = check_browser_controller_health()
+                if b_health.get("ok"):
+                    break
+                time.sleep(0.5)
+            BOOTSTRAP_STATE["browser_controller_health"] = b_health
+            if b_health.get("ok"):
+                log_boot(f"NVIDIA browser_controller HTTPS health OK: {b_health.get('body')}")
+            else:
+                btail = (BASE_DIR / "browser_controller.log").read_text(encoding="utf-8", errors="replace")[-800:]
+                log_boot(f"WARNING: browser_controller did not become healthy: {b_health} | {btail}")
+        else:
+            BOOTSTRAP_STATE["browser_controller_health"] = {"ok": False, "error": "chromium_not_found"}
+            log_boot("WARNING: Chromium binary not found; browser_controller skipped")
+
         # Stage 6: Verify official noca-agent config --check
         BOOTSTRAP_STATE["stage"] = "verifying_noca_config"
         chk = run_noca_cli(["config", "--check"], timeout=30)
@@ -614,6 +814,7 @@ def handle_rpc(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
             snap["log"] = list(BOOTSTRAP_STATE["log"][-25:])
         if snap["status"] == "ready":
             snap["terminal_controller_health"] = check_terminal_controller_health()
+            snap["browser_controller_health"] = check_browser_controller_health()
         snap["uptime_s"] = round(time.time() - snap["started_at"], 1)
         return 200, snap
 
@@ -664,6 +865,100 @@ def handle_rpc(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     if action == "workspace":
         return 200, {"ok": True, "root": str(WORKSPACE_DIR), "files": list_workspace_files()}
 
+    # ---- Official NVIDIA browser_controller (:8001) Live Chromium RPCs ----
+    if action == "browser_health":
+        return 200, check_browser_controller_health()
+
+    if action == "browser_open":
+        url = str(body.get("url") or "https://flymy.ai").strip()
+        session_id = str(body.get("session_id") or "").strip()
+        if not session_id:
+            init_res = _controller_post(
+                BROWSER_CONTROLLER_PORT,
+                "/session/initiate",
+                {"browser_args": ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]},
+                timeout=45.0,
+            )
+            if not init_res.get("ok"):
+                return 200, {"ok": False, "stage": "session_initiate", "detail": init_res}
+            session_id = (init_res.get("body") or {}).get("session_id") or ""
+        nav_res = _controller_post(
+            BROWSER_CONTROLLER_PORT,
+            "/navigation/go_to_url",
+            {"session_id": session_id, "url": url},
+            timeout=60.0,
+        )
+        if not nav_res.get("ok"):
+            return 200, {"ok": False, "stage": "go_to_url", "session_id": session_id, "detail": nav_res}
+        time.sleep(1.5)
+        st_res = _controller_post(
+            BROWSER_CONTROLLER_PORT,
+            "/state/get_current_state",
+            {"session_id": session_id},
+            timeout=45.0,
+        )
+        st_body = st_res.get("body") or {}
+        shot = st_body.get("screenshot")
+        return 200, {
+            "ok": bool(st_res.get("ok")),
+            "session_id": session_id,
+            "url": url,
+            "navigation": nav_res.get("body"),
+            "state": st_body.get("result"),
+            "screenshot_data_url": (f"data:image/png;base64,{shot}" if shot and not str(shot).startswith("data:") else shot),
+            "screenshot_bytes": len(shot or ""),
+        }
+
+    if action == "browser_state":
+        session_id = str(body.get("session_id") or "").strip()
+        if not session_id:
+            return 400, {"ok": False, "error": "session_id is required"}
+        st_res = _controller_post(BROWSER_CONTROLLER_PORT, "/state/get_current_state", {"session_id": session_id}, timeout=45.0)
+        st_body = st_res.get("body") or {}
+        shot = st_body.get("screenshot")
+        return 200, {
+            "ok": bool(st_res.get("ok")),
+            "session_id": session_id,
+            "state": st_body.get("result"),
+            "screenshot_data_url": (f"data:image/png;base64,{shot}" if shot and not str(shot).startswith("data:") else shot),
+            "screenshot_bytes": len(shot or ""),
+        }
+
+    if action == "browser_click":
+        session_id = str(body.get("session_id") or "").strip()
+        index = int(body.get("index", 0))
+        if not session_id:
+            return 400, {"ok": False, "error": "session_id is required"}
+        clk = _controller_post(BROWSER_CONTROLLER_PORT, "/interaction/click_element", {"session_id": session_id, "index": index}, timeout=45.0)
+        st_res = _controller_post(BROWSER_CONTROLLER_PORT, "/state/get_current_state", {"session_id": session_id}, timeout=45.0)
+        st_body = st_res.get("body") or {}
+        shot = st_body.get("screenshot")
+        return 200, {
+            "ok": bool(clk.get("ok")),
+            "session_id": session_id,
+            "click": clk.get("body") or clk.get("error"),
+            "state": st_body.get("result"),
+            "screenshot_data_url": (f"data:image/png;base64,{shot}" if shot and not str(shot).startswith("data:") else shot),
+        }
+
+    if action == "browser_type":
+        session_id = str(body.get("session_id") or "").strip()
+        index = int(body.get("index", 0))
+        text = str(body.get("text") or "")
+        if not session_id:
+            return 400, {"ok": False, "error": "session_id is required"}
+        inp = _controller_post(BROWSER_CONTROLLER_PORT, "/interaction/input_text", {"session_id": session_id, "index": index, "text": text}, timeout=45.0)
+        st_res = _controller_post(BROWSER_CONTROLLER_PORT, "/state/get_current_state", {"session_id": session_id}, timeout=45.0)
+        st_body = st_res.get("body") or {}
+        shot = st_body.get("screenshot")
+        return 200, {
+            "ok": bool(inp.get("ok")),
+            "session_id": session_id,
+            "input": inp.get("body") or inp.get("error"),
+            "state": st_body.get("result"),
+            "screenshot_data_url": (f"data:image/png;base64,{shot}" if shot and not str(shot).startswith("data:") else shot),
+        }
+
     if action == "start_task":
         query = str(body.get("query") or "").strip()
         if not query:
@@ -672,11 +967,11 @@ def handle_rpc(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         approve_tools = bool(body.get("approve_tools", False))
         # Ensure terminal-only guidance so NOCA's real planner uses NVIDIA's live terminal_controller
         full_query = query
-        if "terminal" not in query.lower():
+        if "terminal" not in query.lower() and "browser" not in query.lower():
             full_query = (
                 f"{query}\n\n"
-                "Environment note: Use the terminal_use controller on the target Linux host "
-                f"(working directory {WORKSPACE_DIR}). Computer desktop and browser controllers are not running."
+                "Environment note: Both browser_use (headless Chromium on port 8001) and terminal_use "
+                f"(Linux host working directory {WORKSPACE_DIR}, port 8002) controllers are running live."
             )
         cli_args = ["run", "--task-id", task_id, "--query", full_query, "--mode", "sequential"]
         if approve_tools:

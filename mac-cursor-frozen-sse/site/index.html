@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mac Voice Cursor - FlyMy.AI Frozen SSE Streaming</title>
+  <script src="flymy-site.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e14; --panel: #131924; --border: #232d40; --text: #e6edf7;
+      --muted: #8b9bb4; --accent: #38bdf8; --green: #22c55e; --amber: #f59e0b; --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #182234; border: 1px solid var(--border); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .dot.off { background: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    pre, code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .cmd { background: #090c12; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 12px; overflow-x: auto; color: #93c5fd; margin: 8px 0; }
+    textarea, input { width: 100%; background: #090c12; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+    .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    button { background: var(--accent); color: #05131f; border: 0; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    button.sec { background: #1c2536; color: var(--text); border: 1px solid var(--border); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .log { background: #090c12; border: 1px solid var(--border); border-radius: 8px; padding: 12px; height: 320px; overflow-y: auto; font-size: 12px; white-space: pre-wrap; line-height: 1.45; }
+    .meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Mac Voice Cursor - FlyMy.AI Frozen SSE Streaming</h1>
+        <div class="sub">Real local macOS desktop control via FlyMy.AI frozen streaming API (<code>cursor_agent</code> SSE) + sub-second VLM grounding + optional GPU vLLM SSE relay</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="pill"><span class="dot"></span> Frozen Agent SSE: Live</span>
+        <span class="pill"><span class="dot"></span> Cloud VLM + STT: Live (&lt;1s)</span>
+        <span class="pill" id="gpuPill"><span class="dot off"></span> GPU vLLM: checking...</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Run on Your Mac (Zero pip Dependencies)</h2>
+        <div style="font-size:13px;color:var(--muted);line-height:1.5">
+          Captures your real macOS screen, streams plan &amp; safety checks over FlyMy.AI Frozen Agent SSE (<code>Accept: text/event-stream</code>), grounds exact UI coordinates via VLM, and moves/clicks/types with native macOS CoreGraphics.
+        </div>
+        <div class="cmd" id="cliCmd"># Safe dry-run (takes real screenshot, streams plan &amp; coords, does NOT click):
+python3 flymy-factory-test/mac-cursor-frozen-sse/client/mac_cursor_client.py --dry-run "Open Chrome and search FlyMy.AI"
+
+# Interactive confirm before each click (recommended first real run):
+python3 flymy-factory-test/mac-cursor-frozen-sse/client/mac_cursor_client.py --confirm "Открой калькулятор и посчитай 42 * 7"
+
+# Voice push-to-talk (5s mic -> FlyMy.AI STT -> Frozen SSE -> macOS cursor):
+python3 flymy-factory-test/mac-cursor-frozen-sse/client/mac_cursor_client.py --voice --confirm</div>
+        <div class="row">
+          <button class="sec" onclick="checkGpu()">Check GPU Status</button>
+          <button class="sec" onclick="wakeGpu()">Wake GPU vLLM</button>
+        </div>
+        <div class="meta" id="gpuMeta">GPU vLLM is parked at $0/h by default. Cloud VLM + Frozen Agent SSE run 24/7 with &lt;1s latency.</div>
+      </div>
+
+      <div class="card">
+        <h2>2. Live Frozen Streaming Agent Console</h2>
+        <textarea id="cmdInput" rows="3" placeholder="Enter a macOS command (EN or RU)...">Open Safari, navigate to flymy.ai, and open the pricing page</textarea>
+        <div class="row">
+          <button id="runBtn" onclick="runFrozenStream()">Run Frozen Agent (SSE)</button>
+          <button class="sec" onclick="clearLog()">Clear</button>
+        </div>
+        <div class="meta">
+          <span id="traceSpan">traceId: -</span>
+          <span id="latSpan">latency: -</span>
+        </div>
+        <div class="log" id="outLog" style="margin-top:10px">Ready. Click "Run Frozen Agent (SSE)" to test the live frozen compilation.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const outLog = document.getElementById('outLog');
+    const traceSpan = document.getElementById('traceSpan');
+    const latSpan = document.getElementById('latSpan');
+    const gpuPill = document.getElementById('gpuPill');
+    const gpuMeta = document.getElementById('gpuMeta');
+
+    function appendLog(line) {
+      outLog.textContent += (outLog.textContent ? '\n' : '') + line;
+      outLog.scrollTop = outLog.scrollHeight;
+    }
+    function clearLog() { outLog.textContent = ''; }
+
+    async function checkGpu() {
+      try {
+        const st = await flymy.resourceStatus('gpu_vision_stream');
+        const state = st.state || 'off';
+        const dotCls = state === 'live' ? 'dot' : 'dot off';
+        gpuPill.innerHTML = `<span class="${dotCls}"></span> GPU vLLM: ${state}${st.phase ? ' (' + st.phase + ')' : ''}`;
+        gpuMeta.textContent = JSON.stringify(st);
+      } catch (e) {
+        gpuMeta.textContent = 'GPU status check error: ' + (e.message || e);
+      }
+    }
+
+    async function wakeGpu() {
+      try {
+        gpuMeta.textContent = 'Sending wake signal to GPU vLLM...';
+        const res = await flymy.wake('gpu_vision_stream');
+        gpuMeta.textContent = 'Wake response: ' + JSON.stringify(res);
+        checkGpu();
+      } catch (e) {
+        gpuMeta.textContent = 'Wake error: ' + (e.message || e);
+      }
+    }
+
+    async function runFrozenStream() {
+      const btn = document.getElementById('runBtn');
+      const command = document.getElementById('cmdInput').value.trim();
+      if (!command) return;
+      btn.disabled = true;
+      outLog.textContent = `[${new Date().toISOString()}] Calling frozen cursor_agent...\n`;
+      const t0 = performance.now();
+      try {
+        const res = await flymy.callWithMeta('cursor_agent', {
+          command,
+          screen_context: `${window.screen.width || 1440}x${window.screen.height || 900} frontmost=Browser`,
+          history_json: '[]'
+        });
+        const dt = Math.round(performance.now() - t0);
+        traceSpan.textContent = 'traceId: ' + (res.traceId || '-');
+        latSpan.textContent = 'latency: ' + dt + 'ms';
+        appendLog(JSON.stringify(res.output, null, 2));
+      } catch (e) {
+        const dt = Math.round(performance.now() - t0);
+        traceSpan.textContent = 'traceId: ' + (e.traceId || '-');
+        latSpan.textContent = 'latency: ' + dt + 'ms (error)';
+        appendLog('ERROR: ' + (e.code || '') + ' ' + (e.message || e));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    checkGpu();
+  </script>
+</body>
+</html>

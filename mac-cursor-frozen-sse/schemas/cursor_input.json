@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "command",
+    "screen_context",
+    "history_json"
+  ],
+  "properties": {
+    "command": {
+      "type": "string",
+      "description": "User's natural-language command in English or Russian."
+    },
+    "screen_context": {
+      "type": "string",
+      "description": "Logical macOS screen dimensions and frontmost application name."
+    },
+    "history_json": {
+      "type": "string",
+      "description": "JSON array string of actions already executed in this session."
+    }
+  }
+}

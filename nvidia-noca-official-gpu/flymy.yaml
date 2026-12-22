@@ -3,7 +3,7 @@ kind: App
 metadata:
   name: denis8/nvidia-noca-official-gpu
   title: NVIDIA NOCA Official Runtime (GPU vLLM + noca-agent)
-  description: "Official NVIDIA/NOCA (Apache-2.0, commit 532a0fc) running live on FlyMy.AI: unmodified NVIDIA noca-agent (Planner, Terminal Executor, Approval Gate, Evidence Assessor) + NVIDIA controllers/terminal_controller (HTTPS TLS + Bearer auth) backed by private GPU vLLM (Qwen/Qwen2.5-7B-Instruct-AWQ) with live SSE operator console."
+  description: "Official NVIDIA/NOCA (Apache-2.0, commit 532a0fc) running live on FlyMy.AI: unmodified NVIDIA noca-agent + controllers/browser_controller (real headless Chromium :8001 TLS with live screenshots) + controllers/terminal_controller (:8002 TLS) backed by private GPU vLLM with live SSE operator console."
   version: "1.0.0"
   labels:
     upstream: nvidia-noca
@@ -60,7 +60,7 @@ modules:
     with:
       type: service
       stack: flymy/stack-python@1
-      size: performance-1x-2048mb
+      size: performance-2x-4096mb
       files:
         - path: /app/server.py
           from: ./runtime/server.py
@@ -73,7 +73,7 @@ modules:
         policy: manual
       ttl: 1h
       idle_stop: 15m
-      max_usd_per_hour: "0.10"
+      max_usd_per_hour: "0.25"
       budget:
         per_day_usd: "2.00"
       calls:
