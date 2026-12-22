@@ -36,7 +36,6 @@ modules:
       gpu:
         count: 1
         classes:
-          - rtx-4090
           - l4
           - rtx-a6000
           - rtx-2000-ada
