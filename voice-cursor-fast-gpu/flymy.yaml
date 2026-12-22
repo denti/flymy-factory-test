@@ -40,10 +40,6 @@ modules:
         - "--gpu-memory-utilization"
         - "0.90"
         - "--enable-prefix-caching"
-        - "--quantization"
-        - "fp8"
-        - "--kv-cache-dtype"
-        - "fp8"
       port: 8000
       access: private
       power:
