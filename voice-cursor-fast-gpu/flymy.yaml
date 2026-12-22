@@ -40,11 +40,15 @@ modules:
         - "--gpu-memory-utilization"
         - "0.90"
         - "--enable-prefix-caching"
+        - "--quantization"
+        - "fp8"
+        - "--kv-cache-dtype"
+        - "fp8"
       port: 8000
       access: private
       power:
         policy: manual
-      ttl: 30m
+      ttl: 2h
       idle_stop: 20m
       max_usd_per_hour: "2.50"
       budget:
