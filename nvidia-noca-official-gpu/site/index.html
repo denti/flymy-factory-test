@@ -3,416 +3,518 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NVIDIA NOCA Official Runtime - FlyMy.AI GPU</title>
+  <title>macOS Simulator - Official NVIDIA NOCA + Real Chromium &amp; GPU</title>
+  <script src="flymy-site.js"></script>
   <style>
     :root {
-      --bg: #070b0f;
-      --panel: #0f1620;
-      --panel-2: #141e2b;
-      --border: rgba(148, 163, 184, 0.16);
       --nv: #76b900;
-      --nv-soft: rgba(118, 185, 0, 0.14);
-      --text: #eef2f6;
-      --muted: #8ea0b5;
-      --danger: #ef4444;
-      --warn: #f59e0b;
+      --glass: rgba(22, 27, 38, 0.82);
+      --glass-2: rgba(14, 18, 26, 0.92);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --blue: #38bdf8;
+      --warn: #f59e0b;
+      --red: #ef4444;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", sans-serif;
-      background: radial-gradient(circle at top right, rgba(118,185,0,0.09), transparent 40%), var(--bg);
+    * { box-sizing: border-box; user-select: none; }
+    input, textarea, pre { user-select: text; }
+    html, body {
+      margin: 0; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
       color: var(--text);
-      line-height: 1.45;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(118, 185, 0, 0.28), transparent 42%),
+        radial-gradient(circle at 82% 28%, rgba(56, 189, 248, 0.28), transparent 44%),
+        radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.26), transparent 50%),
+        linear-gradient(140deg, #0b1120 0%, #111827 50%, #090d16 100%);
     }
-    header {
-      padding: 18px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: rgba(15, 22, 32, 0.85);
-      backdrop-filter: blur(12px);
-      position: sticky;
-      top: 0;
-      z-index: 10;
+
+    /* macOS Menu Bar */
+    .menubar {
+      height: 30px; padding: 0 14px;
+      background: rgba(15, 20, 30, 0.72);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; position: relative; z-index: 30;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .nv-badge {
-      background: var(--nv);
-      color: #051100;
-      font-weight: 800;
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      padding: 4px 9px;
-      border-radius: 6px;
+    .menu-left, .menu-right { display: flex; align-items: center; gap: 12px; }
+    .apple { font-weight: 800; letter-spacing: 0.02em; color: #fff; }
+    .nv-chip { background: var(--nv); color: #051100; font-weight: 800; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+    .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: var(--muted); }
+    .status-dot.ok { background: var(--nv); box-shadow: 0 0 8px var(--nv); }
+    .status-dot.warn { background: var(--warn); }
+    .status-dot.err { background: var(--red); }
+    .menu-btn {
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.14);
+      color: #fff; border-radius: 5px; padding: 2px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
-    h1 { margin: 0; font-size: 17px; font-weight: 700; }
-    .sub { font-size: 12px; color: var(--muted); }
-    .sub a { color: var(--nv); text-decoration: none; }
-    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pill {
-      font-size: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .pill.ok { border-color: rgba(118,185,0,0.45); color: #b7f550; background: var(--nv-soft); }
-    .pill.warn { border-color: rgba(245,158,11,0.45); color: #fcd34d; }
-    .pill.err { border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-    main {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 20px 24px 48px;
+    .menu-btn:hover { background: rgba(255,255,255,0.18); }
+    .menu-btn.nv { background: var(--nv); color: #051100; border-color: var(--nv); }
+
+    /* Desktop Workspace */
+    .desktop {
+      position: relative;
+      height: calc(100vh - 30px - 76px);
+      padding: 14px 18px;
       display: grid;
-      grid-template-columns: 420px 1fr;
-      gap: 18px;
+      grid-template-columns: 1.45fr 1fr;
+      grid-template-rows: 1fr 0.62fr;
+      gap: 14px;
     }
-    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--panel);
+    @media (max-width: 980px) {
+      .desktop { grid-template-columns: 1fr; grid-template-rows: auto; overflow-y: auto; }
+    }
+
+    /* macOS Window */
+    .win {
+      background: var(--glass);
+      backdrop-filter: blur(22px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      border-radius: 13px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column; overflow: hidden;
+      min-height: 0;
     }
-    .card h2 {
-      margin: 0;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .win.safari { grid-row: 1 / span 2; }
+    .win.hidden { display: none; }
+    .titlebar {
+      height: 36px; padding: 0 12px;
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-shrink: 0;
     }
-    textarea, input[type="text"] {
-      width: 100%;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font: inherit;
-      font-size: 13px;
-      resize: vertical;
-    }
-    textarea:focus, input:focus { outline: 1px solid var(--nv); }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 8px 13px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:hover { border-color: rgba(148,163,184,0.4); }
-    button.primary { background: var(--nv); color: #051100; border-color: var(--nv); }
-    button.primary:hover { filter: brightness(1.08); }
-    button.danger { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
-    button.chip { font-size: 11px; padding: 5px 9px; font-weight: 500; color: var(--muted); }
-    button.chip:hover { color: var(--text); border-color: var(--nv); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    label.toggle {
-      display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); cursor: pointer;
-    }
-    .approval-box {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      border-radius: 12px;
-      padding: 12px;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .approval-box.active { display: flex; }
-    .events {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 540px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .ev {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--blue);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-    }
-    .ev.plan { border-left-color: var(--nv); }
-    .ev.approval { border-left-color: var(--warn); }
-    .ev.error { border-left-color: var(--danger); }
-    .ev-head {
-      display: flex; justify-content: space-between; gap: 8px;
+    .lights { display: flex; gap: 7px; }
+    .light { width: 11px; height: 11px; border-radius: 50%; cursor: pointer; }
+    .light.r { background: #ff5f57; }
+    .light.y { background: #febc2e; }
+    .light.g { background: #28c840; }
+    .win-title { font-size: 12px; font-weight: 600; color: #e2e8f0; display: flex; align-items: center; gap: 8px; }
+    .badge {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--muted); font-size: 11px; margin-bottom: 5px;
+      font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); color: var(--muted); border: 1px solid rgba(255,255,255,0.1);
     }
-    .ev-type { color: var(--text); font-weight: 700; }
-    pre {
-      margin: 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      color: #cbd5e1;
-      max-height: 220px;
-      overflow-y: auto;
+    .badge.ok { background: rgba(118,185,0,0.18); color: #bef264; border-color: rgba(118,185,0,0.4); }
+    .badge.warn { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.4); }
+
+    .win-body {
+      flex: 1; min-height: 0; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px; overflow: hidden;
     }
-    .file-item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+
+    /* Controls */
+    .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex-shrink: 0; }
+    input[type="text"], textarea {
+      background: rgba(8, 12, 20, 0.85); color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 8px;
+      padding: 6px 10px; font: inherit; font-size: 12px;
     }
-    .file-path {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: #b7f550;
-      margin-bottom: 4px;
+    input[type="text"]:focus, textarea:focus { outline: 1px solid var(--nv); }
+    button.btn {
+      background: rgba(255,255,255,0.09); color: #fff;
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    button.btn:hover { background: rgba(255,255,255,0.16); }
+    button.btn.primary { background: var(--nv); color: #051100; border-color: var(--nv); }
+    button.btn.danger { background: rgba(239,68,68,0.2); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Safari Live Chromium Viewport */
+    .viewport {
+      flex: 1; min-height: 220px;
+      background: #060910; border: 1px solid rgba(255,255,255,0.1); border-radius: 9px;
+      display: flex; align-items: center; justify-content: center; overflow: auto;
+      position: relative;
+    }
+    .viewport img { width: 100%; height: auto; display: block; }
+    .placeholder { text-align: center; padding: 24px; color: var(--muted); font-size: 12.5px; max-width: 440px; line-height: 1.5; }
+
+    /* Terminal & Logs */
+    pre.console {
+      margin: 0; flex: 1; min-height: 0; overflow-y: auto;
+      background: rgba(5, 8, 14, 0.9); border: 1px solid rgba(255,255,255,0.09); border-radius: 8px;
+      padding: 9px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; line-height: 1.45; color: #cbd5e1; white-space: pre-wrap; word-break: break-word;
+    }
+    .approval {
+      display: none; padding: 9px 10px; border-radius: 8px;
+      background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.5);
+      gap: 8px; flex-direction: column; flex-shrink: 0;
+    }
+    .approval.active { display: flex; }
+
+    /* macOS Dock */
+    .dock-wrap {
+      height: 76px; display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 25;
+    }
+    .dock {
+      display: flex; align-items: center; gap: 10px; padding: 8px 14px;
+      background: rgba(20, 26, 38, 0.72); backdrop-filter: blur(22px);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    }
+    .dock-item {
+      width: 46px; height: 46px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08); color: #fff; font-size: 20px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      position: relative; transition: transform 0.14s ease;
+    }
+    .dock-item:hover { transform: translateY(-5px) scale(1.08); }
+    .dock-item::after {
+      content: attr(data-label);
+      position: absolute; top: -28px; left: 50%; transform: translateX(-50%);
+      background: rgba(10,14,22,0.92); color: #fff; font-size: 10px; padding: 2px 7px;
+      border-radius: 5px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.12s;
+    }
+    .dock-item:hover::after { opacity: 1; }
+    .dock-item.active-dot::before {
+      content: ""; position: absolute; bottom: -6px; width: 4px; height: 4px; border-radius: 50%; background: var(--nv);
+    }
+
+    /* Animated Virtual Cursor */
+    #vcursor {
+      position: fixed; width: 20px; height: 20px; pointer-events: none; z-index: 100;
+      left: 50%; top: 50%; transition: left 0.45s cubic-bezier(.2,.8,.2,1), top 0.45s cubic-bezier(.2,.8,.2,1);
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.65));
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span class="nv-badge">NVIDIA NOCA</span>
-      <div>
-        <h1>Official NVIDIA/NOCA Runtime on FlyMy.AI GPU</h1>
-        <div class="sub">
-          Unmodified <a href="https://github.com/NVIDIA/NOCA/commit/532a0fc983640b6540d47e6d6e0007792c27620c" target="_blank" rel="noreferrer">github.com/NVIDIA/NOCA @ 532a0fc</a> (Apache-2.0):
-          <code>noca-agent</code> + <code>controllers/browser_controller</code> (Chromium :8001 TLS) + <code>controllers/terminal_controller</code> (:8002 TLS) + GPU vLLM
-        </div>
-      </div>
+  <svg id="vcursor" viewBox="0 0 24 24" fill="none">
+    <path d="M4 2L20 12L12.5 14L9.5 21L4 2Z" fill="#76b900" stroke="#051100" stroke-width="1.6"/>
+  </svg>
+
+  <div class="menubar">
+    <div class="menu-left">
+      <span class="apple">&#63743; macOS</span>
+      <span class="nv-chip">NVIDIA NOCA</span>
+      <span style="color:var(--muted)">Safari (Real Chromium :8001)</span>
+      <span style="color:var(--muted)">Terminal (:8002)</span>
+      <span style="color:var(--muted)">GPU vLLM</span>
     </div>
-    <div class="pills">
-      <span id="pill-runtime" class="pill">Runtime: checking...</span>
-      <span id="pill-browser" class="pill">browser_controller: --</span>
-      <span id="pill-ctrl" class="pill">terminal_controller: --</span>
-      <span id="pill-gpu" class="pill">GPU vLLM: --</span>
+    <div class="menu-right">
+      <span id="mb-runtime"><span class="status-dot" id="dot-runtime"></span><span id="txt-runtime">Runtime: checking...</span></span>
+      <span id="mb-gpu"><span class="status-dot" id="dot-gpu"></span><span id="txt-gpu">GPU: parked</span></span>
+      <button class="menu-btn nv" id="btn-wake-runtime" type="button">Wake Chromium + NOCA</button>
+      <button class="menu-btn" id="btn-wake-gpu" type="button">Wake GPU</button>
+      <span id="clock" style="color:#e2e8f0;font-variant-numeric:tabular-nums"></span>
     </div>
-  </header>
+  </div>
 
-  <main>
-    <section class="card">
-      <h2>
-        <span>Launch Real noca-agent Task</span>
-        <button id="btn-refresh" class="chip" type="button">Refresh Health</button>
-      </h2>
-
-      <div class="row">
-        <button class="chip preset" type="button" data-q="Use the terminal controller to inspect README.txt, then create a file named noca_report.txt containing the current UTC date, kernel version from uname -a, and the phrase VERIFIED_BY_NVIDIA_NOCA_ON_FLYMY_GPU, then read back noca_report.txt to verify it.">
-          Preset 1: System Audit + File Proof
-        </button>
-        <button class="chip preset" type="button" data-q="Use the terminal controller to write a small Python script fib.py that prints the first 10 Fibonacci numbers as JSON, execute it with python3, and save its output into fib_out.json.">
-          Preset 2: Write &amp; Run Python
-        </button>
-        <button class="chip preset" type="button" data-q="Use the terminal controller to list files in the workspace and compute the SHA-256 checksum of README.txt, then save it to checksum.txt.">
-          Preset 3: SHA-256 Checksum
-        </button>
-      </div>
-
-      <textarea id="task-query" rows="5">Use the terminal controller to inspect README.txt, then create a file named noca_report.txt containing the current UTC date, kernel version from uname -a, and the phrase VERIFIED_BY_NVIDIA_NOCA_ON_FLYMY_GPU, then read back noca_report.txt to verify it.</textarea>
-
-      <div class="row" style="justify-content: space-between;">
-        <label class="toggle">
-          <input id="chk-auto-approve" type="checkbox" checked />
-          Pre-approve tools (<code>--approve-tools</code>)
-        </label>
-        <div class="row">
-          <button id="btn-probe-gpu" type="button">Probe GPU vLLM</button>
-          <button id="btn-run" class="primary" type="button">Run noca-agent</button>
+  <div class="desktop">
+    <!-- Safari Window: Real Cloud Chromium via NVIDIA controllers/browser_controller (:8001) -->
+    <section class="win safari" id="win-safari">
+      <div class="titlebar">
+        <div class="lights">
+          <span class="light r" onclick="toggleWin('win-safari')"></span>
+          <span class="light y"></span>
+          <span class="light g"></span>
         </div>
-      </div>
-
-      <div id="approval-box" class="approval-box">
-        <strong style="color:#fcd34d;font-size:13px;">NVIDIA NOCA Approval Gate Paused</strong>
-        <pre id="approval-detail"></pre>
-        <div class="row">
-          <button id="btn-approve" class="primary" type="button">Approve &amp; Resume</button>
-          <button id="btn-deny" class="danger" type="button">Deny</button>
+        <div class="win-title">
+          Safari - Real Cloud Chromium (NVIDIA <code>browser_controller :8001</code>)
+          <span class="badge" id="badge-browser">offline</span>
         </div>
+        <button class="btn" id="btn-browser-refresh" type="button" style="padding:3px 8px;font-size:11px;">Reload Frame</button>
       </div>
-
-      <h2><span>Target Workspace (NVIDIA terminal_controller)</span><button id="btn-ws" class="chip" type="button">Reload</button></h2>
-      <div id="workspace-list" class="events" style="max-height: 240px;"></div>
-
-      <h2><span>Runtime Bootstrap Log</span></h2>
-      <pre id="boot-log" style="background:var(--panel-2);padding:10px;border-radius:10px;border:1px solid var(--border);max-height:170px;">Connecting to FlyMy.AI Site Bridge...</pre>
+      <div class="win-body">
+        <div class="bar">
+          <input id="browser-url" type="text" value="https://flymy.ai" style="flex:1;min-width:180px;" />
+          <button class="btn primary" id="btn-browser-open" type="button">Go</button>
+          <button class="btn" type="button" onclick="quickUrl('https://flymy.ai')">flymy.ai</button>
+          <button class="btn" type="button" onclick="quickUrl('https://news.ycombinator.com')">HN</button>
+          <button class="btn" type="button" onclick="quickUrl('https://github.com/NVIDIA/NOCA')">NVIDIA/NOCA</button>
+        </div>
+        <div class="bar">
+          <input id="browser-click-idx" type="text" placeholder="DOM index (e.g. 0)" style="width:130px;" />
+          <button class="btn" id="btn-browser-click" type="button">Click [idx]</button>
+          <input id="browser-type-txt" type="text" placeholder="Type text into element [idx]..." style="flex:1;min-width:130px;" />
+          <button class="btn" id="btn-browser-type" type="button">Type</button>
+        </div>
+        <div class="viewport" id="browser-viewport">
+          <div class="placeholder">
+            <strong>Real Headless Chromium inside macOS Safari</strong><br/><br/>
+            Click <b>Wake Chromium + NOCA</b> in the top menu bar (or switch <code>noca_runtime</code> to <b>Always ON</b> in the project), then press <b>Go</b> to render any live webpage through NVIDIA's unmodified <code>controllers/browser_controller</code> (:8001 TLS).
+          </div>
+        </div>
+        <pre class="console" id="browser-state-box" style="max-height:110px;flex:0 0 100px;">Indexed clickable elements will appear here after opening a URL.</pre>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>
-        <span>Live Real Chromium Browser (NVIDIA browser_controller :8001)</span>
-        <span id="browser-session-badge" class="pill">no session</span>
-      </h2>
-      <div class="row">
-        <input id="browser-url" type="text" value="https://flymy.ai" style="flex:1;min-width:220px;" />
-        <button id="btn-browser-open" class="primary" type="button">Open in Chromium</button>
-        <button id="btn-browser-refresh" class="chip" type="button">Refresh Screenshot</button>
-      </div>
-      <div class="row">
-        <input id="browser-click-idx" type="text" placeholder="Element index (e.g. 0)" style="width:140px;" />
-        <button id="btn-browser-click" type="button">Click Index</button>
-        <input id="browser-type-txt" type="text" placeholder="Text to type..." style="flex:1;min-width:140px;" />
-        <button id="btn-browser-type" type="button">Type into Index</button>
-      </div>
-      <div id="browser-viewport" style="background:#05080c;border:1px solid var(--border);border-radius:10px;min-height:240px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
-        <span class="sub">Click "Open in Chromium" to launch real headless Chromium via NVIDIA controllers/browser_controller (:8001 TLS) and stream live screenshots here.</span>
-      </div>
-      <pre id="browser-state-box" style="background:var(--panel-2);padding:10px;border-radius:10px;border:1px solid var(--border);max-height:130px;">Indexed DOM elements will appear here after opening a page.</pre>
-
-      <h2>
-        <span id="events-title">Live NVIDIA noca-agent Event Stream (SQLite + SSE)</span>
-        <span id="task-status-badge" class="pill">idle</span>
-      </h2>
-      <div id="events-list" class="events">
-        <div class="ev">
-          <div class="ev-head"><span class="ev-type">ready</span><span>waiting for task</span></div>
-          <pre>Click "Run noca-agent" to execute the real NVIDIA/NOCA CLI:
-  noca-agent --config agent.toml run --task-id &lt;id&gt; --query "..." --mode sequential
-Every plan, terminal_controller HTTPS call, approval pause, and evidence-backed assessment below comes directly from NVIDIA's unmodified noca-agent.</pre>
+    <!-- NOCA Agent Window: Command Bar + Live Event Stream + Approval Gate -->
+    <section class="win" id="win-agent">
+      <div class="titlebar">
+        <div class="lights">
+          <span class="light r" onclick="toggleWin('win-agent')"></span>
+          <span class="light y"></span>
+          <span class="light g"></span>
         </div>
+        <div class="win-title">
+          NVIDIA <code>noca-agent</code> Controller
+          <span class="badge" id="badge-task">idle</span>
+        </div>
+        <button class="btn" id="btn-probe-gpu" type="button" style="padding:3px 8px;font-size:11px;">Probe GPU</button>
       </div>
-      <h2><span>Final Assessment / Task Result</span></h2>
-      <pre id="result-box" style="background:var(--panel-2);padding:12px;border-radius:10px;border:1px solid var(--border);min-height:80px;">No completed task yet.</pre>
+      <div class="win-body">
+        <div class="bar">
+          <textarea id="task-query" rows="2" style="flex:1;resize:none;">Use the terminal controller to inspect README.txt and create noca_report.txt with current UTC date and VERIFIED_BY_NVIDIA_NOCA_ON_FLYMY_GPU.</textarea>
+        </div>
+        <div class="bar" style="justify-content:space-between;">
+          <label style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+            <input id="chk-auto-approve" type="checkbox" checked /> Pre-approve tools
+          </label>
+          <div class="bar">
+            <button class="btn" id="btn-refresh" type="button">Refresh</button>
+            <button class="btn primary" id="btn-run" type="button">Run noca-agent</button>
+          </div>
+        </div>
+        <div id="approval-box" class="approval">
+          <div style="font-size:12px;font-weight:700;color:#fcd34d;">NVIDIA NOCA Approval Gate Paused</div>
+          <pre class="console" id="approval-detail" style="max-height:80px;"></pre>
+          <div class="bar">
+            <button class="btn primary" id="btn-approve" type="button">Approve &amp; Resume</button>
+            <button class="btn danger" id="btn-deny" type="button">Deny</button>
+          </div>
+        </div>
+        <pre class="console" id="events-log">Waiting for command. Live events from NVIDIA noca-agent (SQLite + SSE) appear here.</pre>
+      </div>
     </section>
-  </main>
 
-  <script src="/flymy-site.js"></script>
+    <!-- Terminal Window: Real NVIDIA controllers/terminal_controller (:8002) -->
+    <section class="win" id="win-terminal">
+      <div class="titlebar">
+        <div class="lights">
+          <span class="light r" onclick="toggleWin('win-terminal')"></span>
+          <span class="light y"></span>
+          <span class="light g"></span>
+        </div>
+        <div class="win-title">
+          Terminal - NVIDIA <code>terminal_controller :8002</code>
+          <span class="badge" id="badge-term">offline</span>
+        </div>
+        <button class="btn" id="btn-ws" type="button" style="padding:3px 8px;font-size:11px;">Reload Files</button>
+      </div>
+      <div class="win-body">
+        <pre class="console" id="term-console">Checking FlyMy.AI Site Bridge...</pre>
+      </div>
+    </section>
+  </div>
+
+  <div class="dock-wrap">
+    <div class="dock">
+      <div class="dock-item active-dot" data-label="Safari (Real Chromium)" onclick="toggleWin('win-safari')">🧭</div>
+      <div class="dock-item active-dot" data-label="NVIDIA noca-agent" onclick="toggleWin('win-agent')">⚡</div>
+      <div class="dock-item active-dot" data-label="Terminal (:8002)" onclick="toggleWin('win-terminal')">💻</div>
+      <div class="dock-item" data-label="Wake Runtime" onclick="wakeResource('noca_rpc')">🚀</div>
+      <div class="dock-item" data-label="Refresh All" onclick="refreshAll()">🔄</div>
+    </div>
+  </div>
+
   <script>
     const $ = (id) => document.getElementById(id);
+    let browserSessionId = null;
     let currentTaskId = null;
     let lastSeq = 0;
     let pendingRequestId = null;
     let pollTimer = null;
 
+    function updateClock() {
+      const now = new Date();
+      $("clock").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+    setInterval(updateClock, 10000);
+    updateClock();
+
+    function moveCursorToEl(el) {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      $("vcursor").style.left = Math.round(r.left + r.width / 2) + "px";
+      $("vcursor").style.top = Math.round(r.top + r.height / 2) + "px";
+    }
+
+    function toggleWin(id) {
+      $(id).classList.toggle("hidden");
+    }
+
     async function rpc(action, extra = {}) {
       if (!window.flymy || !window.flymy.call) {
-        throw new Error("flymy-site.js bridge not available");
+        throw new Error("flymy-site.js bridge not ready yet");
       }
       return await window.flymy.call("noca_rpc", { action, ...extra });
     }
 
-    function setPill(id, text, cls) {
-      const el = $(id);
-      el.textContent = text;
-      el.className = "pill" + (cls ? " " + cls : "");
+    function setDot(dotId, txtId, cls, text) {
+      $(dotId).className = "status-dot" + (cls ? " " + cls : "");
+      $(txtId).textContent = text;
+    }
+
+    function setBadge(id, cls, text) {
+      $(id).className = "badge" + (cls ? " " + cls : "");
+      $(id).textContent = text;
+    }
+
+    async function wakeResource(route) {
+      try {
+        setDot(route === "vllm_stream" ? "dot-gpu" : "dot-runtime",
+               route === "vllm_stream" ? "txt-gpu" : "txt-runtime", "warn", "Waking...");
+        const res = await window.flymy.wake(route);
+        $("term-console").textContent = `[wake ${route}] ` + JSON.stringify(res, null, 2);
+        setTimeout(refreshHealth, 4000);
+      } catch (err) {
+        $("term-console").textContent = `[wake ${route} error] ` + (err?.message || String(err));
+      }
     }
 
     async function refreshHealth() {
       try {
+        const rs = await window.flymy.resourceStatus("noca_rpc");
+        if (rs.state === "off") {
+          setDot("dot-runtime", "txt-runtime", "", "NOCA Runtime: parked ($0/h)");
+          setBadge("badge-browser", "", "parked");
+          setBadge("badge-term", "", "parked");
+          $("term-console").textContent = "noca_runtime is parked at $0/h. Click 'Wake Chromium + NOCA' in the menu bar to start real headless Chromium (:8001) and terminal_controller (:8002).";
+          return;
+        }
+        if (rs.state === "waking") {
+          setDot("dot-runtime", "txt-runtime", "warn", `NOCA Runtime: waking (${rs.phase || "booting"})`);
+          return;
+        }
         const h = await rpc("health");
         if (h.status === "ready") {
-          setPill("pill-runtime", `noca-agent: READY (${h.uptime_s}s)`, "ok");
+          setDot("dot-runtime", "txt-runtime", "ok", `NOCA Ready (${h.uptime_s}s)`);
         } else if (h.status === "failed") {
-          setPill("pill-runtime", `Runtime FAILED: ${h.stage}`, "err");
+          setDot("dot-runtime", "txt-runtime", "err", `Failed: ${h.stage}`);
         } else {
-          setPill("pill-runtime", `Bootstrapping: ${h.stage}`, "warn");
+          setDot("dot-runtime", "txt-runtime", "warn", `Booting: ${h.stage}`);
         }
-        const ch = h.terminal_controller_health;
-        if (ch && ch.ok) {
-          setPill("pill-ctrl", "terminal_controller :8002 TLS OK", "ok");
-        } else {
-          setPill("pill-ctrl", "terminal_controller: " + (ch?.error || "starting"), "warn");
-        }
-        const bh = h.browser_controller_health;
-        if (bh && bh.ok) {
-          setPill("pill-browser", "browser_controller :8001 Chromium OK", "ok");
-        } else {
-          setPill("pill-browser", "browser_controller: " + (bh?.error || "starting"), "warn");
-        }
+        setBadge("badge-browser", h.browser_controller_health?.ok ? "ok" : "warn",
+                 h.browser_controller_health?.ok ? "Chromium :8001 OK" : (h.stage || "starting"));
+        setBadge("badge-term", h.terminal_controller_health?.ok ? "ok" : "warn",
+                 h.terminal_controller_health?.ok ? "TLS :8002 OK" : (h.stage || "starting"));
         if (h.vllm_last_ms) {
-          setPill("pill-gpu", `GPU vLLM: ${h.vllm_last_ms}ms (${h.vllm_calls} calls)`, "ok");
-        } else if (h.vllm_last_error) {
-          setPill("pill-gpu", "GPU vLLM: error (parked?)", "err");
-        }
-        $("boot-log").textContent = (h.log || []).join("\n") || JSON.stringify(h, null, 2);
-      } catch (err) {
-        setPill("pill-runtime", "Runtime offline / parked", "err");
-        $("boot-log").textContent = "Health error: " + (err?.message || String(err));
-      }
-    }
-
-    async function probeGpu() {
-      setPill("pill-gpu", "GPU vLLM: probing...", "warn");
-      try {
-        const r = await rpc("probe_vllm");
-        if (r.ok) {
-          setPill("pill-gpu", `GPU vLLM OK · ${r.latency_ms}ms · "${r.reply}"`, "ok");
+          setDot("dot-gpu", "txt-gpu", "ok", `GPU: ${h.vllm_last_ms}ms`);
         } else {
-          setPill("pill-gpu", `GPU vLLM ERR: ${r.error}`, "err");
+          const gs = await window.flymy.resourceStatus("vllm_stream").catch(() => ({ state: "off" }));
+          setDot("dot-gpu", "txt-gpu", gs.state === "live" ? "ok" : gs.state === "waking" ? "warn" : "",
+                 `GPU: ${gs.state || "off"}`);
+        }
+        if (h.status !== "ready") {
+          $("term-console").textContent = (h.log || []).join("\n");
         }
       } catch (err) {
-        setPill("pill-gpu", `GPU probe failed: ${err?.message || err}`, "err");
+        setDot("dot-runtime", "txt-runtime", "warn", "Runtime: " + (err?.code || "offline"));
+        $("term-console").textContent = "Status: " + (err?.message || String(err));
       }
     }
 
     async function refreshWorkspace() {
       try {
         const w = await rpc("workspace");
-        const list = $("workspace-list");
-        list.innerHTML = "";
+        if (!w.ok) {
+          $("term-console").textContent = (w.log || [JSON.stringify(w)]).join("\n");
+          return;
+        }
+        const lines = [`$ ls -la ${w.root}`];
         for (const f of (w.files || [])) {
-          const div = document.createElement("div");
-          div.className = "file-item";
-          div.innerHTML = `<div class="file-path">${f.path} (${f.size} B)</div><pre></pre>`;
-          div.querySelector("pre").textContent = f.preview || "";
-          list.appendChild(div);
+          lines.push(`\n--- ${f.path} (${f.size} B) ---\n${f.preview || ""}`);
         }
-        if (!(w.files || []).length) {
-          list.innerHTML = `<div class="sub">No files in workspace yet.</div>`;
-        }
+        $("term-console").textContent = lines.join("\n");
       } catch (err) {
-        $("workspace-list").innerHTML = `<div class="sub">Workspace unavailable: ${err?.message || err}</div>`;
+        // handled by refreshHealth
       }
     }
 
-    function appendEvent(ev) {
-      const list = $("events-list");
-      const kind = String(ev.type || ev.event_type || ev.kind || "event");
-      let cls = "ev";
-      if (/plan|assess|complete/i.test(kind)) cls += " plan";
-      else if (/approv|human|question/i.test(kind)) cls += " approval";
-      else if (/fail|error/i.test(kind)) cls += " error";
-      const div = document.createElement("div");
-      div.className = cls;
-      const seq = ev.sequence ?? ev.seq ?? "-";
-      div.innerHTML = `<div class="ev-head"><span class="ev-type">#${seq} · ${kind}</span><span>${ev.created_at || ev.timestamp || ""}</span></div><pre></pre>`;
-      div.querySelector("pre").textContent = JSON.stringify(ev.payload ?? ev.data ?? ev, null, 2);
-      list.appendChild(div);
-      list.scrollTop = list.scrollHeight;
+    function renderBrowserResult(res) {
+      if (res.session_id) {
+        browserSessionId = res.session_id;
+        setBadge("badge-browser", res.ok ? "ok" : "warn", `live · ${browserSessionId.slice(-6)}`);
+      }
+      if (res.screenshot_data_url) {
+        $("browser-viewport").innerHTML = `<img src="${res.screenshot_data_url}" alt="Real NVIDIA Chromium Screenshot" />`;
+      }
+      const st = res.state;
+      if (st && typeof st === "object") {
+        $("browser-state-box").textContent = `URL: ${st.url || ""} | Title: ${st.title || ""}\n\n${st.interactive_elements || JSON.stringify(st, null, 2)}`;
+      } else {
+        $("browser-state-box").textContent = JSON.stringify(res, null, 2);
+      }
+    }
+
+    async function browserOpen() {
+      const url = $("browser-url").value.trim() || "https://flymy.ai";
+      moveCursorToEl($("btn-browser-open"));
+      $("btn-browser-open").disabled = true;
+      $("browser-state-box").textContent = `Opening ${url} in real headless Chromium (:8001)...`;
+      try {
+        const res = await rpc("browser_open", { url, session_id: browserSessionId || "" });
+        renderBrowserResult(res);
+      } catch (err) {
+        $("browser-state-box").textContent = "Chromium error: " + (err?.message || String(err));
+      } finally {
+        $("btn-browser-open").disabled = false;
+      }
+    }
+
+    function quickUrl(u) {
+      $("browser-url").value = u;
+      browserOpen();
+    }
+
+    async function browserRefresh() {
+      if (!browserSessionId) return browserOpen();
+      const res = await rpc("browser_state", { session_id: browserSessionId });
+      renderBrowserResult(res);
+    }
+
+    async function browserClick() {
+      if (!browserSessionId) return;
+      moveCursorToEl($("btn-browser-click"));
+      const idx = parseInt($("browser-click-idx").value || "0", 10);
+      const res = await rpc("browser_click", { session_id: browserSessionId, index: idx });
+      renderBrowserResult(res);
+    }
+
+    async function browserType() {
+      if (!browserSessionId) return;
+      moveCursorToEl($("btn-browser-type"));
+      const idx = parseInt($("browser-click-idx").value || "0", 10);
+      const text = $("browser-type-txt").value || "";
+      const res = await rpc("browser_type", { session_id: browserSessionId, index: idx, text });
+      renderBrowserResult(res);
+    }
+
+    async function probeGpu() {
+      moveCursorToEl($("btn-probe-gpu"));
+      setDot("dot-gpu", "txt-gpu", "warn", "GPU: probing...");
+      try {
+        const r = await rpc("probe_vllm");
+        setDot("dot-gpu", "txt-gpu", r.ok ? "ok" : "err", r.ok ? `GPU OK ${r.latency_ms}ms` : "GPU offline");
+        $("events-log").textContent = `[probe_vllm] ${JSON.stringify(r, null, 2)}`;
+      } catch (err) {
+        setDot("dot-gpu", "txt-gpu", "err", "GPU err");
+        $("events-log").textContent = `[probe_vllm error] ${err?.message || err}`;
+      }
     }
 
     async function pollTask() {
       if (!currentTaskId) return;
       try {
         const evRes = await rpc("events", { task_id: currentTaskId, after: lastSeq, limit: 100 });
-        const events = evRes?.data?.events || [];
-        for (const ev of events) {
+        for (const ev of (evRes?.data?.events || [])) {
           const s = ev.sequence ?? ev.seq ?? 0;
           if (s > lastSeq) lastSeq = s;
-          appendEvent(ev);
+          const k = ev.type || ev.event_type || ev.kind || "event";
+          $("events-log").textContent += `\n[#${s} ${k}] ${JSON.stringify(ev.payload ?? ev.data ?? {}).slice(0, 400)}`;
+          $("events-log").scrollTop = $("events-log").scrollHeight;
         }
         const stRes = await rpc("status", { task_id: currentTaskId });
         const st = stRes?.data || {};
-        const status = st.status || (stRes?._runner?.running ? "running" : "unknown");
-        setPill("task-status-badge", `${currentTaskId}: ${status}`,
-          status === "completed" ? "ok" : status === "failed" ? "err" : "warn");
-
+        const status = st.status || "running";
+        setBadge("badge-task", status === "completed" ? "ok" : "warn", `${currentTaskId}: ${status}`);
         const pending = st.pending_requests || [];
         if (pending.length > 0) {
           pendingRequestId = pending[0].request_id || pending[0].id;
@@ -422,41 +524,34 @@ Every plan, terminal_controller HTTPS call, approval pause, and evidence-backed 
           pendingRequestId = null;
           $("approval-box").classList.remove("active");
         }
-
         if (["completed", "failed", "stopped"].includes(status)) {
-          clearInterval(pollTimer);
-          pollTimer = null;
+          clearInterval(pollTimer); pollTimer = null;
           const res = await rpc("result", { task_id: currentTaskId });
-          $("result-box").textContent = JSON.stringify(res, null, 2);
+          $("events-log").textContent += `\n\n=== RESULT ===\n${JSON.stringify(res?.data?.final || res, null, 2)}`;
           refreshWorkspace();
-          refreshHealth();
         }
       } catch (err) {
-        $("result-box").textContent = "Poll error: " + (err?.message || String(err));
+        $("events-log").textContent += `\n[poll error] ${err?.message || err}`;
       }
     }
 
     async function startTask() {
       const query = $("task-query").value.trim();
       if (!query) return;
+      moveCursorToEl($("btn-run"));
       $("btn-run").disabled = true;
-      $("events-list").innerHTML = "";
-      $("result-box").textContent = "Running official NVIDIA noca-agent against GPU vLLM...";
+      $("events-log").textContent = "Launching real NVIDIA noca-agent...";
       lastSeq = 0;
       try {
-        const r = await rpc("start_task", {
-          query,
-          approve_tools: $("chk-auto-approve").checked,
-        });
+        const r = await rpc("start_task", { query, approve_tools: $("chk-auto-approve").checked });
         if (!r.ok) throw new Error(r.error || JSON.stringify(r));
         currentTaskId = r.task_id;
-        $("events-title").textContent = `Live NVIDIA noca-agent Events · ${currentTaskId}`;
-        appendEvent({ sequence: 0, type: "cli_launch", payload: r });
+        setBadge("badge-task", "warn", `${currentTaskId}: running`);
         if (pollTimer) clearInterval(pollTimer);
         pollTimer = setInterval(pollTask, 1500);
-        setTimeout(pollTask, 600);
+        setTimeout(pollTask, 500);
       } catch (err) {
-        $("result-box").textContent = "Launch error: " + (err?.message || String(err));
+        $("events-log").textContent = "Launch error: " + (err?.message || String(err));
       } finally {
         $("btn-run").disabled = false;
       }
@@ -469,72 +564,26 @@ Every plan, terminal_controller HTTPS call, approval pause, and evidence-backed 
       if (!pollTimer) pollTimer = setInterval(pollTask, 1500);
     }
 
-    document.querySelectorAll(".preset").forEach((btn) => {
-      btn.addEventListener("click", () => { $("task-query").value = btn.dataset.q; });
-    });
-    $("btn-refresh").addEventListener("click", refreshHealth);
-    $("btn-probe-gpu").addEventListener("click", probeGpu);
-    $("btn-ws").addEventListener("click", refreshWorkspace);
-    $("btn-run").addEventListener("click", startTask);
-    let browserSessionId = null;
-
-    function renderBrowserResult(res) {
-      if (res.session_id) {
-        browserSessionId = res.session_id;
-        setPill("browser-session-badge", `session: ${browserSessionId}`, res.ok ? "ok" : "err");
-      }
-      if (res.screenshot_data_url) {
-        $("browser-viewport").innerHTML = `<img src="${res.screenshot_data_url}" alt="Live NVIDIA Chromium Screenshot" style="width:100%;height:auto;display:block;" />`;
-      }
-      $("browser-state-box").textContent = typeof res.state === "string" ? res.state : JSON.stringify(res, null, 2);
+    function refreshAll() {
+      refreshHealth();
+      refreshWorkspace();
     }
 
-    async function browserOpen() {
-      const url = $("browser-url").value.trim() || "https://flymy.ai";
-      $("btn-browser-open").disabled = true;
-      $("browser-state-box").textContent = `Launching real Chromium in NVIDIA browser_controller -> ${url}...`;
-      try {
-        const res = await rpc("browser_open", { url, session_id: browserSessionId || "" });
-        renderBrowserResult(res);
-      } catch (err) {
-        $("browser-state-box").textContent = "Browser error: " + (err?.message || String(err));
-      } finally {
-        $("btn-browser-open").disabled = false;
-      }
-    }
-
-    async function browserRefresh() {
-      if (!browserSessionId) return browserOpen();
-      const res = await rpc("browser_state", { session_id: browserSessionId });
-      renderBrowserResult(res);
-    }
-
-    async function browserClick() {
-      if (!browserSessionId) return;
-      const idx = parseInt($("browser-click-idx").value || "0", 10);
-      const res = await rpc("browser_click", { session_id: browserSessionId, index: idx });
-      renderBrowserResult(res);
-    }
-
-    async function browserType() {
-      if (!browserSessionId) return;
-      const idx = parseInt($("browser-click-idx").value || "0", 10);
-      const text = $("browser-type-txt").value || "";
-      const res = await rpc("browser_type", { session_id: browserSessionId, index: idx, text });
-      renderBrowserResult(res);
-    }
-
+    $("btn-wake-runtime").addEventListener("click", () => wakeResource("noca_rpc"));
+    $("btn-wake-gpu").addEventListener("click", () => wakeResource("vllm_stream"));
     $("btn-browser-open").addEventListener("click", browserOpen);
     $("btn-browser-refresh").addEventListener("click", browserRefresh);
     $("btn-browser-click").addEventListener("click", browserClick);
     $("btn-browser-type").addEventListener("click", browserType);
-
+    $("btn-probe-gpu").addEventListener("click", probeGpu);
+    $("btn-run").addEventListener("click", startTask);
+    $("btn-refresh").addEventListener("click", refreshAll);
+    $("btn-ws").addEventListener("click", refreshWorkspace);
     $("btn-approve").addEventListener("click", () => sendDecision("approve"));
     $("btn-deny").addEventListener("click", () => sendDecision("deny"));
 
-    refreshHealth();
-    refreshWorkspace();
-    setInterval(refreshHealth, 12000);
+    refreshAll();
+    setInterval(refreshHealth, 10000);
   </script>
 </body>
 </html>
