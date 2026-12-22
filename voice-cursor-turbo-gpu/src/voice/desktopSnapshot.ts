@@ -144,8 +144,8 @@ export function extractInteractiveElements(): {
 
 export function captureMacDesktopJpeg(): DesktopSnapshot {
   const t0 = performance.now();
-  const outW = 512;
-  const outH = 320;
+  const outW = 384;
+  const outH = 240;
   const vw = Math.max(1, window.innerWidth);
   const vh = Math.max(1, window.innerHeight);
   const sx = outW / vw;

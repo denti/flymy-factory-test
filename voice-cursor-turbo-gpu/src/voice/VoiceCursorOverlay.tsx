@@ -29,58 +29,15 @@ const DEMO_CHIPS = [
   { label: "Close Window", cmd: "Close the current window" }
 ];
 
-const SYSTEM_PROMPT = `You are an accurate, ultra-fast macOS Voice Cursor controller running on Qwen3-VL-4B-Instruct GPU. Understand Russian & English.
-Given the macOS desktop screenshot, open windows, live app state, and clickable Elements (label@x,y in 0..1000), output ONLY 1-3 exact action lines (NO markdown, NO explanation):
-O <App>         (open/focus app: Notes, Calculator, Terminal, Safari, FaceTime, TurboBench, Launchpad)
-C <x> <y>       (left click exact element coordinates from Elements list, e.g. close red dot or button)
-D <x> <y>       (double click)
-T <text>        (type text into active Notes/Terminal/input)
-CALC <expr>     (compute on Calculator, e.g. CALC 7*8)
-K <key>         (Enter, Escape, Backspace)
-X               (already complete / done)
-Rules:
-- Always match the user's exact request. For "Close window" / "Закрой окно", click the exact Close button coordinates from Elements (C x y).
-- For multi-step commands like "Open Notes and type X", emit O Notes then T X on two lines.
-- For Calculator math like "7 times 8", emit O Calculator then CALC 7*8.
-- For Terminal commands like "run ls", emit O Terminal, T ls, K Enter.
-- If the app is already open and the goal is done, output X.`;
-
-function encodePcm16WavBase64(chunks: Int16Array[], sampleRate: number): string {
-  let totalSamples = 0;
-  for (const c of chunks) totalSamples += c.length;
-  const dataLen = totalSamples * 2;
-  const buf = new ArrayBuffer(44 + dataLen);
-  const view = new DataView(buf);
-  const w = (off: number, s: string) => {
-    for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
-  };
-  w(0, "RIFF");
-  view.setUint32(4, 36 + dataLen, true);
-  w(8, "WAVE");
-  w(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  w(36, "data");
-  view.setUint32(40, dataLen, true);
-  const dst = new Int16Array(buf, 44, totalSamples);
-  let offset = 0;
-  for (const c of chunks) {
-    dst.set(c, offset);
-    offset += c.length;
-  }
-  const bytes = new Uint8Array(buf);
-  let bin = "";
-  const STEP = 0x8000;
-  for (let i = 0; i < bytes.length; i += STEP) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + STEP));
-  }
-  return "data:audio/wav;base64," + btoa(bin);
-}
+const SYSTEM_PROMPT = `Ultra-fast macOS Voice Cursor controller (Qwen3-VL-4B, RU+EN). Output ONLY 1-3 action lines (no markdown/text):
+O <App> (Notes|Calculator|Terminal|Safari|FaceTime|TurboBench|Launchpad)
+C <x> <y> (click element 0..1000)
+D <x> <y> (double click)
+T <text> (type into active input)
+CALC <expr> (e.g. CALC 7*8)
+K <key> (Enter|Escape|Backspace)
+X (done)
+Rules: Close window->C x y of Close button. Open+type->O Notes\\nT text. Math->O Calculator\\nCALC expr. Terminal->O Terminal\\nT cmd\\nK Enter.`;
 
 function parseDslLine(raw: string): OsAction | null {
   const s = String(raw || "").trim().replace(/^[-*`>\s]+/, "").trim();
@@ -233,16 +190,14 @@ export default function VoiceCursorOverlay() {
   const [ripple, setRipple] = useState<{ x: number; y: number; key: number } | null>(null);
 
   const relayCacheRef = useRef<{ url: string; exp: number } | null>(null);
+  const relayWarmingRef = useRef<boolean>(false);
   const speechHandleRef = useRef<any>(null);
-  const micHandleRef = useRef<any>(null);
-  const pttHandleRef = useRef<any>(null);
   const pttActiveRef = useRef<boolean>(false);
-  const pttChunksRef = useRef<Int16Array[]>([]);
+  const pttFinalPartsRef = useRef<string[]>([]);
+  const pttLatestInterimRef = useRef<string>("");
+  const pttPendingFireRef = useRef<boolean>(false);
+  const pttFallbackTimerRef = useRef<number>(0);
   const speechRecRef = useRef<any>(null);
-  const audioStreamRef = useRef<MediaStream | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const meterRafRef = useRef<number>(0);
-  const micActiveRef = useRef<boolean>(false);
   const inFlightRef = useRef<boolean>(false);
   const logIdRef = useRef<number>(1);
   const lastStateRef = useRef<any>({});
@@ -280,8 +235,26 @@ export default function VoiceCursorOverlay() {
       if (s === "live") {
         setGpuState("live");
         setGpuPhase("serving");
-        if (!inFlightRef.current && !micActiveRef.current) {
-          setStatusText("Turbo GPU LIVE · Speak or type (Sub-400ms 6-tok DSL)");
+        if (!inFlightRef.current && !pttActiveRef.current) {
+          setStatusText("Turbo GPU LIVE · Hold button or Space to speak");
+        }
+        // Pre-warm turbo_stream relay URL in background so first command has 0ms handshake overhead
+        const now = Date.now();
+        if (
+          !relayWarmingRef.current &&
+          (!relayCacheRef.current || relayCacheRef.current.exp - now < 25_000) &&
+          fm?.connect
+        ) {
+          relayWarmingRef.current = true;
+          fm.connect("turbo_stream")
+            .then((conn: any) => {
+              const url = String(conn?.url || "").replace(/\/+$/, "");
+              if (url) relayCacheRef.current = { url, exp: Date.now() + 90_000 };
+            })
+            .catch(() => {})
+            .finally(() => {
+              relayWarmingRef.current = false;
+            });
         }
       } else if (s === "waking") {
         setGpuState("waking");
@@ -347,13 +320,14 @@ export default function VoiceCursorOverlay() {
     async (
       jpegDataUrl: string,
       prompt: string,
-      onToken: (acc: string, ttftMs: number) => void
+      onToken: (acc: string, ttftMs: number) => void,
+      onLine?: (line: string, ttftMs: number) => void
     ): Promise<{ text: string; ttftMs: number; totalMs: number; tokens: number }> => {
       const payload = {
         model: GPU_MODEL,
         stream: true,
         temperature: 0.0,
-        max_tokens: 48,
+        max_tokens: 40,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           {
@@ -395,6 +369,7 @@ export default function VoiceCursorOverlay() {
           const decoder = new TextDecoder();
           let buffer = "";
           let fullText = "";
+          let emittedLineCursor = 0;
           let ttftMs = 0;
           let tokens = 0;
 
@@ -417,11 +392,24 @@ export default function VoiceCursorOverlay() {
                   tokens += 1;
                   fullText += delta;
                   onToken(fullText, ttftMs);
+                  if (onLine) {
+                    let nlIdx = fullText.indexOf("\n", emittedLineCursor);
+                    while (nlIdx !== -1) {
+                      const readyLine = fullText.slice(emittedLineCursor, nlIdx).trim();
+                      emittedLineCursor = nlIdx + 1;
+                      if (readyLine) onLine(readyLine, ttftMs);
+                      nlIdx = fullText.indexOf("\n", emittedLineCursor);
+                    }
+                  }
                 }
               } catch {
                 // ignore partial SSE JSON frames
               }
             }
+          }
+          if (onLine && emittedLineCursor < fullText.length) {
+            const tail = fullText.slice(emittedLineCursor).trim();
+            if (tail) onLine(tail, ttftMs || Math.round(performance.now() - t0));
           }
           const totalMs = Math.round(performance.now() - t0);
           return { text: fullText, ttftMs: ttftMs || totalMs, totalMs, tokens };
@@ -448,6 +436,12 @@ export default function VoiceCursorOverlay() {
         const text = String(out?.choices?.[0]?.message?.content ?? out?.text ?? "").trim();
         const tokens = Number(out?.usage?.completion_tokens || Math.max(1, text.split(/\s+/).length));
         onToken(text, totalMs);
+        if (onLine) {
+          for (const ln of text.split("\n")) {
+            const s = ln.trim();
+            if (s) onLine(s, totalMs);
+          }
+        }
         return { text, ttftMs: totalMs, totalMs, tokens };
       }
 
@@ -475,19 +469,19 @@ export default function VoiceCursorOverlay() {
       const history: string[] = [];
 
       try {
-        const MAX_STEPS = 3;
+        const MAX_STEPS = 2;
         for (let step = 1; step <= MAX_STEPS; step++) {
           const snap = captureMacDesktopJpeg();
           const calcDisp = document.getElementById("macos-calc-display")?.textContent?.trim() || "";
           const notesVal =
             (document.getElementById("macos-notes-editor") as HTMLTextAreaElement | null)?.value || "";
           const elemText = snap.elements
-            .slice(0, 32)
+            .slice(0, 18)
             .map((e) => `${e.label}@${e.x},${e.y}`)
             .join(" | ");
           const stateNotes: string[] = [];
-          if (snap.openApps.includes("Calculator")) stateNotes.push(`Calculator="${calcDisp}"`);
-          if (snap.openApps.includes("Notes")) stateNotes.push(`Notes=${JSON.stringify(notesVal.slice(0, 80))}`);
+          if (snap.openApps.includes("Calculator")) stateNotes.push(`Calc="${calcDisp}"`);
+          if (snap.openApps.includes("Notes")) stateNotes.push(`Notes=${JSON.stringify(notesVal.slice(0, 60))}`);
 
           const prompt = [
             `Cmd: ${resolvedCommand}`,
@@ -499,11 +493,45 @@ export default function VoiceCursorOverlay() {
             .filter(Boolean)
             .join("\n");
 
-          setStatusText(`Turbo GPU DSL #${step}...`);
-          const res = await streamGpuVlm(snap.jpegDataUrl, prompt, (acc, ttft) => {
-            setStreamPreview(acc.replace(/\n+/g, " · ").slice(-110));
-            setStatusText(`Turbo SSE · TTFT ${ttft}ms`);
-          });
+          setStatusText(`Turbo GPU #${step}...`);
+
+          // Execute each completed DSL line immediately as it streams in from SSE!
+          let streamedCount = 0;
+          let sawDone = false;
+          let actionChain: Promise<void> = Promise.resolve();
+
+          const enqueueAct = (act: OsAction) => {
+            if (act.kind === "DONE") {
+              sawDone = true;
+              return;
+            }
+            streamedCount++;
+            actionChain = actionChain.then(async () => {
+              const execRes = await executeOsAction(act, {
+                onMoveCursor: moveCursor,
+                onClickRipple: triggerRipple
+              });
+              history.push(execRes.detail);
+              addLog(execRes.ok ? "info" : "err", act.kind, execRes.detail);
+              if (act.kind === "OPEN_APP") {
+                // Single rAF flush so React mounts newly opened app window before T/CALC executes
+                await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+              }
+            });
+          };
+
+          const res = await streamGpuVlm(
+            snap.jpegDataUrl,
+            prompt,
+            (acc, ttft) => {
+              setStreamPreview(acc.replace(/\n+/g, " · ").slice(-110));
+              setStatusText(`Turbo SSE · TTFT ${ttft}ms`);
+            },
+            (readyLine) => {
+              const parsed = parseDslLine(readyLine);
+              if (parsed) enqueueAct(parsed);
+            }
+          );
 
           totalGpuMs += res.totalMs;
           if (!bestTtftMs) bestTtftMs = res.ttftMs;
@@ -511,15 +539,7 @@ export default function VoiceCursorOverlay() {
           vlmTurns += 1;
           setGpuState("live");
 
-          const dslActions: OsAction[] = [];
-          for (const ln of res.text.split("\n")) {
-            const a = parseDslLine(ln);
-            if (a) dslActions.push(a);
-          }
-          const fallback = dslActions.length ? null : parseVlmJsonResponse(res.text);
-          const actions = dslActions.length ? dslActions : fallback?.actions || [];
           finalReason = res.text.replace(/\n+/g, " · ").slice(0, 72);
-
           const tps = res.totalMs > 0 ? Math.round((res.tokens / (res.totalMs / 1000)) * 10) / 10 : 0;
           addLog(
             "hit",
@@ -527,24 +547,16 @@ export default function VoiceCursorOverlay() {
             finalReason || "Executed"
           );
 
-          if (!actions.length) break;
-
-          let sawDone = false;
-          for (const act of actions) {
-            if (act.kind === "DONE") {
-              sawDone = true;
-              break;
-            }
-            const execRes = await executeOsAction(act, {
-              onMoveCursor: moveCursor,
-              onClickRipple: triggerRipple
-            });
-            history.push(execRes.detail);
-            addLog(execRes.ok ? "info" : "err", act.kind, execRes.detail);
-            if (act.kind === "OPEN_APP") await new Promise((r) => setTimeout(r, 85));
+          // JSON fallback only if the model didn't emit any valid DSL lines
+          let shouldContinue = false;
+          if (streamedCount === 0 && !sawDone) {
+            const fallback = parseVlmJsonResponse(res.text);
+            for (const act of fallback.actions) enqueueAct(act);
+            shouldContinue = fallback.shouldContinue;
           }
 
-          if (sawDone || dslActions.length > 0 || !fallback?.shouldContinue) break;
+          await actionChain;
+          if (sawDone || streamedCount > 0 || !shouldContinue) break;
         }
 
         const totalMs = Math.round(performance.now() - tStart);
@@ -567,9 +579,14 @@ export default function VoiceCursorOverlay() {
     [addLog, moveCursor, streamGpuVlm, triggerRipple]
   );
 
-  // Stop microphone (FlyMy host-mediated bridge or fallback SpeechRecognition) cleanly
+  // Stop speech cleanly without firing a command
   const stopVoice = useCallback(() => {
-    micActiveRef.current = false;
+    pttActiveRef.current = false;
+    pttPendingFireRef.current = false;
+    if (pttFallbackTimerRef.current) {
+      window.clearTimeout(pttFallbackTimerRef.current);
+      pttFallbackTimerRef.current = 0;
+    }
     setMicActive(false);
     setListening(false);
     setMicLevel(0);
@@ -580,19 +597,6 @@ export default function VoiceCursorOverlay() {
       } catch {}
       speechHandleRef.current = null;
     }
-    if (micHandleRef.current) {
-      try {
-        micHandleRef.current.stop();
-      } catch {}
-      micHandleRef.current = null;
-    }
-    if (pttHandleRef.current) {
-      try {
-        pttHandleRef.current.stop();
-      } catch {}
-      pttHandleRef.current = null;
-    }
-    pttActiveRef.current = false;
     if (speechRecRef.current) {
       try {
         speechRecRef.current.onend = null;
@@ -600,339 +604,174 @@ export default function VoiceCursorOverlay() {
       } catch {}
       speechRecRef.current = null;
     }
-    if (meterRafRef.current) {
-      cancelAnimationFrame(meterRafRef.current);
-      meterRafRef.current = 0;
-    }
-    if (audioStreamRef.current) {
-      audioStreamRef.current.getTracks().forEach((t) => t.stop());
-      audioStreamRef.current = null;
-    }
-    if (audioCtxRef.current) {
-      try {
-        void audioCtxRef.current.close();
-      } catch {}
-      audioCtxRef.current = null;
-    }
   }, []);
 
-  const transcribeAndRun = useCallback(
-    async (chunks: Int16Array[], sampleRate: number, lang: "ru-RU" | "en-US") => {
-      const fm = (window as any).flymy;
-      if (!fm?.call || !chunks.length || inFlightRef.current) return;
-      inFlightRef.current = true;
-      setBusy(true);
-      setStatusText("Transcribing voice...");
-      const tStt = performance.now();
-      let spoken = "";
-      try {
-        const wavUrl = encodePcm16WavBase64(chunks, sampleRate);
-        const langHint = lang === "ru-RU" ? "Russian or English" : "English or Russian";
-        const res = await fm.call("stt", {
-          audio_data_url: wavUrl,
-          prompt: `Transcribe this short ${langHint} macOS voice command verbatim. Output [SILENCE] if no speech.`
-        });
-        const raw = String(res?.text ?? res?.output ?? res?.answer ?? res?.result ?? "").trim();
-        const sttMs = Math.round(performance.now() - tStt);
-        if (!raw || /\[SILENCE\]/i.test(raw)) {
-          setStatusText("Mic ON - listening (no speech detected)");
-          addLog("info", `STT (${sttMs}ms)`, "[SILENCE]");
-          return;
-        }
-        spoken = raw.replace(/^["']|["']$/g, "").trim();
-        setLastTranscript(spoken);
-        setCommandInput(spoken);
-        setInterimVoice("");
-        addLog("hit", `Voice STT (${sttMs}ms)`, `"${spoken}"`);
-      } catch (e: any) {
-        const msg = String(e?.message || e);
-        setStatusText(`STT error: ${msg.slice(0, 64)}`);
-        addLog("err", "STT failed", msg);
-        return;
-      } finally {
-        inFlightRef.current = false;
-        setBusy(false);
-      }
-      if (spoken) {
-        await executeCommandPipeline({ text: spoken });
-      }
-    },
-    [addLog, executeCommandPipeline]
-  );
+  const getCapturedPttText = () => {
+    const parts = [...pttFinalPartsRef.current];
+    const interim = pttLatestInterimRef.current.trim();
+    if (interim && (!parts.length || parts[parts.length - 1] !== interim)) {
+      parts.push(interim);
+    }
+    return parts.join(" ").trim();
+  };
 
-  // Instant Live Speech Recognition via FlyMy.AI host bridge (~80ms, $0, beats Skydive 704ms!),
-  // with automatic fallback to host-mediated PCM microphone + server STT on browsers without Web Speech.
-  const startVoice = useCallback(
+  // Push-To-Talk: Press & Hold button (or Space) -> streams live speech -> Release = INSTANT 0ms GPU fire!
+  const startPushToTalk = useCallback(
     async (langOverride?: "ru-RU" | "en-US") => {
+      if (pttActiveRef.current || inFlightRef.current) return;
       const lang = langOverride || voiceLang;
       stopVoice();
+      pttActiveRef.current = true;
+      pttPendingFireRef.current = false;
+      pttFinalPartsRef.current = [];
+      pttLatestInterimRef.current = "";
+      setMicActive(true);
+      setListening(true);
+      setMicLevel(45);
+      setInterimVoice("");
+      setStatusText(`Listening (${lang === "ru-RU" ? "RU" : "EN"}) - release to fire!`);
+
       const fm = (window as any).flymy;
 
-      // 1. Primary path: instant ~80ms live streaming speech via app.flymy.ai origin (zero 5s cloud STT!)
+      const handleTranscript = (transcript: string, isFinal: boolean) => {
+        const txt = String(transcript || "").trim();
+        if (!txt) return;
+        if (isFinal) {
+          pttFinalPartsRef.current.push(txt);
+          pttLatestInterimRef.current = "";
+        } else {
+          pttLatestInterimRef.current = txt;
+        }
+        const combined = getCapturedPttText();
+        setInterimVoice(combined);
+        setCommandInput(combined);
+        setMicLevel(85);
+        // If user already released the button while speech was still delivering the first chunk, fire immediately!
+        if (pttPendingFireRef.current && combined) {
+          pttPendingFireRef.current = false;
+          if (pttFallbackTimerRef.current) {
+            window.clearTimeout(pttFallbackTimerRef.current);
+            pttFallbackTimerRef.current = 0;
+          }
+          stopVoice();
+          addLog("hit", `Push-To-Talk (${lang === "ru-RU" ? "RU" : "EN"}) · 0ms release`, `"${combined}"`);
+          void executeCommandPipeline({ text: combined });
+        }
+      };
+
+      // 1. Primary: FlyMy.AI host-mediated live browser speech bridge (works in sandboxed iframe, $0, 0ms release)
       if (fm?.speech?.start) {
-        micActiveRef.current = true;
-        setStatusText("Requesting browser microphone permission (Live Speech)...");
         try {
           const handle = await fm.speech.start({
             lang,
             onResult: ({ transcript, isFinal }: { transcript: string; isFinal: boolean }) => {
-              if (!micActiveRef.current) return;
-              const txt = String(transcript || "").trim();
-              if (!txt) return;
-              if (!isFinal) {
-                setListening(true);
-                setMicLevel(68);
-                setInterimVoice(txt);
-                setCommandInput(txt);
-                setStatusText(`Hearing: "${txt}"`);
-              } else {
-                setListening(false);
-                setMicLevel(15);
-                setInterimVoice("");
-                setLastTranscript(txt);
-                setCommandInput(txt);
-                addLog("hit", `Live Speech (${lang === "ru-RU" ? "RU" : "EN"}) · ~80ms`, `"${txt}"`);
-                void executeCommandPipeline({ text: txt });
-              }
+              handleTranscript(transcript, Boolean(isFinal));
             },
             onEnd: () => {
-              micActiveRef.current = false;
-              setMicActive(false);
-              setListening(false);
-              setMicLevel(0);
               speechHandleRef.current = null;
+              if (!pttPendingFireRef.current) {
+                pttActiveRef.current = false;
+                setMicActive(false);
+                setListening(false);
+                setMicLevel(0);
+              }
             }
           });
-          speechHandleRef.current = handle;
-          setMicActive(true);
-          setStatusText(`Live Voice ON (${lang === "ru-RU" ? "RU" : "EN"}) · ~80ms STT -> GPU SSE`);
-          addLog("hit", "Live Speech Bridge ON", `flymy.speech (${lang}, ~80ms) -> Turbo GPU 6-tok DSL`);
-          return;
-        } catch (err: any) {
-          const code = String(err?.code || "");
-          if (code === "denied" || code === "not_allowed") {
-            micActiveRef.current = false;
-            setMicActive(false);
-            setStatusText(`Mic blocked: ${String(err?.message || code).slice(0, 64)}`);
-            addLog("err", "Live Speech denied", String(err?.message || err));
+          // Handle case where user released button while awaiting permission/start
+          if (!pttActiveRef.current && !pttPendingFireRef.current) {
+            try {
+              handle.stop();
+            } catch {}
             return;
           }
-          addLog("info", "Live Speech unavailable", `${String(err?.message || err)} - falling back to PCM mic`);
-        }
-      }
-
-      if (fm?.microphone?.start) {
-        micActiveRef.current = true;
-        setStatusText("Requesting browser microphone permission...");
-        try {
-          const sampleRate = 16000;
-          const maxSamples = sampleRate * 7;
-          const preRollMax = Math.round(sampleRate * 0.25);
-          let preRoll: Int16Array[] = [];
-          let preRollSamples = 0;
-          let utterance: Int16Array[] = [];
-          let utteranceSamples = 0;
-          let speaking = false;
-          let startMs = 0;
-          let lastSpeechMs = 0;
-
-          const flush = (durMs: number) => {
-            const captured = utterance;
-            utterance = [];
-            utteranceSamples = 0;
-            speaking = false;
-            setListening(false);
-            if (durMs >= 240 && captured.length && !inFlightRef.current) {
-              void transcribeAndRun(captured, sampleRate, lang);
-            }
-          };
-
-          const handle = await fm.microphone.start({
-            sampleRate,
-            onChunk: (pcm16: Int16Array) => {
-              if (!micActiveRef.current) return;
-              const copy = new Int16Array(pcm16);
-              let sum = 0;
-              let cnt = 0;
-              for (let i = 0; i < copy.length; i += 4) {
-                sum += Math.abs(copy[i]);
-                cnt++;
-              }
-              const avg = sum / Math.max(1, cnt);
-              setMicLevel(Math.min(100, Math.round((avg / 2800) * 100)));
-              const now = performance.now();
-
-              if (!speaking) {
-                preRoll.push(copy);
-                preRollSamples += copy.length;
-                while (preRollSamples > preRollMax && preRoll.length > 1) {
-                  preRollSamples -= preRoll.shift()!.length;
-                }
-              }
-
-              if (avg >= 650) {
-                lastSpeechMs = now;
-                if (!speaking) {
-                  speaking = true;
-                  startMs = now;
-                  utterance = [...preRoll];
-                  utteranceSamples = preRollSamples;
-                  preRoll = [];
-                  preRollSamples = 0;
-                  setListening(true);
-                  setInterimVoice(`Hearing speech (${lang === "ru-RU" ? "RU" : "EN"})...`);
-                  setStatusText(`Listening (${lang === "ru-RU" ? "RU" : "EN"})...`);
-                } else {
-                  utterance.push(copy);
-                  utteranceSamples += copy.length;
-                }
-                if (utteranceSamples >= maxSamples) flush(now - startMs);
-              } else if (speaking) {
-                utterance.push(copy);
-                utteranceSamples += copy.length;
-                if (now - lastSpeechMs >= 320 || utteranceSamples >= maxSamples) {
-                  flush(lastSpeechMs - startMs);
-                }
-              }
-            },
-            onEnd: () => {
-              micActiveRef.current = false;
-              setMicActive(false);
-              setListening(false);
-              setMicLevel(0);
-              micHandleRef.current = null;
-            }
-          });
-
-          micHandleRef.current = handle;
-          setMicActive(true);
-          setStatusText(`Mic ON (${lang === "ru-RU" ? "RU" : "EN"}) · Speak or hold Space`);
-          addLog("hit", "Mic Bridge ON", `FlyMy microphone (${lang}, 320ms VAD) -> Turbo GPU DSL`);
+          speechHandleRef.current = handle;
           return;
         } catch (err: any) {
-          micActiveRef.current = false;
-          setMicActive(false);
-          const msg = String(err?.message || err);
-          setStatusText(`Mic permission error: ${msg.slice(0, 64)}`);
-          addLog("err", "FlyMy Mic error", msg);
+          stopVoice();
+          const msg = String(err?.message || err?.code || err);
+          setStatusText(`Mic error: ${msg.slice(0, 64)}`);
+          addLog("err", "Live Speech error", msg);
           return;
         }
       }
 
-      // Local non-sandboxed fallback (direct browser Web Speech API)
+      // 2. Direct browser Web Speech fallback (local non-iframe testing)
       const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
       if (!SR) {
-        addLog("err", "Mic unavailable", "Open on FlyMy.AI for host-mediated microphone bridge");
-        setStatusText("Mic bridge unavailable here - open on app.flymy.ai");
+        stopVoice();
+        setStatusText("Use Chrome/Edge for live Push-To-Talk voice");
+        addLog("err", "Speech unavailable", "window.flymy.speech requires Chrome/Edge");
         return;
       }
-      micActiveRef.current = true;
-      setMicActive(true);
-      setListening(true);
-      setStatusText(`Listening (${lang === "ru-RU" ? "RU" : "EN"}) - speak now...`);
       const rec = new SR();
       rec.lang = lang;
       rec.continuous = true;
       rec.interimResults = true;
       rec.onresult = (event: any) => {
-        let interim = "";
-        let finalChunk = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const r = event.results[i];
-          const t = String(r[0]?.transcript || "").trim();
-          if (r.isFinal) finalChunk += (finalChunk ? " " : "") + t;
-          else interim += (interim ? " " : "") + t;
-        }
-        if (interim) {
-          setInterimVoice(interim);
-          setCommandInput(interim);
-        }
-        if (finalChunk) {
-          setInterimVoice("");
-          setLastTranscript(finalChunk);
-          setCommandInput(finalChunk);
-          void executeCommandPipeline({ text: finalChunk });
+          handleTranscript(String(r[0]?.transcript || ""), Boolean(r.isFinal));
         }
       };
       rec.onerror = (e: any) => {
         const code = String(e?.error || "error");
         if (code !== "no-speech" && code !== "aborted") setStatusText(`Mic error: ${code}`);
       };
-      rec.onend = () => {
-        if (micActiveRef.current) {
-          try {
-            rec.start();
-          } catch {
-            stopVoice();
-          }
-        }
-      };
       speechRecRef.current = rec;
       try {
         rec.start();
       } catch (e: any) {
-        setStatusText(`Mic error: ${String(e?.message || e)}`);
         stopVoice();
+        setStatusText(`Mic error: ${String(e?.message || e)}`);
       }
     },
-    [addLog, executeCommandPipeline, stopVoice, transcribeAndRun, voiceLang]
+    [addLog, executeCommandPipeline, stopVoice, voiceLang]
   );
 
-  // Hold Space Push-to-Talk via FlyMy.AI host-mediated microphone bridge
+  const releasePushToTalk = useCallback(() => {
+    if (!pttActiveRef.current) return;
+    pttActiveRef.current = false;
+    setListening(false);
+    setMicLevel(0);
+    const spoken = getCapturedPttText();
+    if (spoken) {
+      // INSTANT 0ms FIRE - do NOT wait 1.5s for Chrome isFinal!
+      stopVoice();
+      addLog("hit", `Push-To-Talk (${voiceLang === "ru-RU" ? "RU" : "EN"}) · 0ms release`, `"${spoken}"`);
+      void executeCommandPipeline({ text: spoken });
+      return;
+    }
+    // User released very fast before Chrome delivered the first interim packet - wait briefly (350ms max) for it
+    pttPendingFireRef.current = true;
+    setStatusText("Catching last words...");
+    pttFallbackTimerRef.current = window.setTimeout(() => {
+      const late = getCapturedPttText();
+      stopVoice();
+      if (late) {
+        addLog("hit", `Push-To-Talk (${voiceLang === "ru-RU" ? "RU" : "EN"})`, `"${late}"`);
+        void executeCommandPipeline({ text: late });
+      } else {
+        setStatusText("No speech heard - hold button while speaking");
+      }
+    }, 350);
+  }, [addLog, executeCommandPipeline, stopVoice, voiceLang]);
+
+  // Hold Space Push-to-Talk -> uses the exact same instant window.flymy.speech bridge (0ms release!)
   useEffect(() => {
     const isTyping = (t: EventTarget | null) =>
       t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
 
-    const onKeyDown = async (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat || pttActiveRef.current || micActiveRef.current || inFlightRef.current) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat || pttActiveRef.current || inFlightRef.current) return;
       if (isTyping(e.target)) return;
-      const fm = (window as any).flymy;
-      if (!fm?.microphone?.start) return;
       e.preventDefault();
-      pttActiveRef.current = true;
-      pttChunksRef.current = [];
-      setListening(true);
-      setStatusText(`Hold Space: Listening (${voiceLang === "ru-RU" ? "RU" : "EN"})...`);
-      try {
-        const handle = await fm.microphone.start({
-          sampleRate: 16000,
-          onChunk: (pcm16: Int16Array) => {
-            if (!pttActiveRef.current) return;
-            const copy = new Int16Array(pcm16);
-            pttChunksRef.current.push(copy);
-            let sum = 0;
-            for (let i = 0; i < copy.length; i += 4) sum += Math.abs(copy[i]);
-            setMicLevel(Math.min(100, Math.round((sum / Math.max(1, copy.length / 4) / 2800) * 100)));
-          },
-          onEnd: () => {
-            pttActiveRef.current = false;
-            pttHandleRef.current = null;
-            setListening(false);
-            setMicLevel(0);
-          }
-        });
-        pttHandleRef.current = handle;
-      } catch (err: any) {
-        pttActiveRef.current = false;
-        setListening(false);
-        setStatusText(`Mic error: ${String(err?.message || err).slice(0, 64)}`);
-      }
+      void startPushToTalk();
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.code !== "Space" || !pttActiveRef.current) return;
-      pttActiveRef.current = false;
-      setListening(false);
-      setMicLevel(0);
-      if (pttHandleRef.current) {
-        try {
-          pttHandleRef.current.stop();
-        } catch {}
-        pttHandleRef.current = null;
-      }
-      const chunks = pttChunksRef.current;
-      pttChunksRef.current = [];
-      if (chunks.length) void transcribeAndRun(chunks, 16000, voiceLang);
+      e.preventDefault();
+      releasePushToTalk();
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -941,24 +780,12 @@ export default function VoiceCursorOverlay() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, [transcribeAndRun, voiceLang]);
-
-  const toggleMic = useCallback(() => {
-    if (micActiveRef.current) {
-      stopVoice();
-      setStatusText("Mic stopped");
-    } else {
-      void startVoice();
-    }
-  }, [startVoice, stopVoice]);
+  }, [releasePushToTalk, startPushToTalk]);
 
   const switchLang = useCallback(() => {
     const next: "ru-RU" | "en-US" = voiceLang === "ru-RU" ? "en-US" : "ru-RU";
     setVoiceLang(next);
-    if (micActiveRef.current) {
-      void startVoice(next);
-    }
-  }, [startVoice, voiceLang]);
+  }, [voiceLang]);
 
   useEffect(() => {
     return () => stopVoice();
@@ -990,7 +817,7 @@ export default function VoiceCursorOverlay() {
       <div id="vc-cursor-layer" className="fixed inset-0 pointer-events-none" style={{ zIndex: 99999 }}>
         {cursor.visible && (
           <div
-            className="absolute transition-all duration-150 ease-out"
+            className="absolute transition-all duration-75 ease-out"
             style={{
               left: `${(cursor.x / 10).toFixed(2)}%`,
               top: `${(cursor.y / 10).toFixed(2)}%`,
@@ -1050,12 +877,24 @@ export default function VoiceCursorOverlay() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={toggleMic}
-              className={`px-2.5 py-1 rounded-xl text-xs font-semibold shrink-0 transition cursor-pointer ${
-                listening ? "bg-rose-500 text-white" : micActive ? "bg-emerald-500 text-black" : "bg-[#76b900] hover:brightness-110 text-black"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                try {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                } catch {}
+                void startPushToTalk();
+              }}
+              onPointerUp={(e) => {
+                e.preventDefault();
+                releasePushToTalk();
+              }}
+              onPointerCancel={() => releasePushToTalk()}
+              className={`px-2.5 py-1 rounded-xl text-xs font-semibold shrink-0 transition select-none cursor-pointer ${
+                listening ? "bg-rose-500 text-white scale-95 shadow-lg shadow-rose-500/40" : "bg-[#76b900] hover:brightness-110 text-black"
               }`}
+              title="Hold button (or Hold Space) to speak, release to fire instantly"
             >
-              {micActive ? "Mic ON (Live)" : "Start Voice"}
+              {listening ? "Release to Send..." : "Hold to Speak (Space)"}
             </button>
 
             <button

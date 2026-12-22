@@ -144,7 +144,6 @@ export async function executeOsAction(
     const nx = Math.max(0, Math.min(1000, Math.round((px / vw) * 1000)));
     const ny = Math.max(0, Math.min(1000, Math.round((py / vh) * 1000)));
     cb.onMoveCursor(nx, ny, `OPEN ${appId}`);
-    await sleep(35);
     cb.onClickRipple(nx, ny);
     dispatchPointerClick(dockEl, px, py, false);
     return { ok: true, detail: `OPEN_APP ${appId} (Dock @ ${nx},${ny})` };
@@ -165,7 +164,7 @@ export async function executeOsAction(
       if (dockCalc) {
         const r = dockCalc.getBoundingClientRect();
         dispatchPointerClick(dockCalc, r.left + r.width / 2, r.top + r.height / 2, false);
-        await sleep(60);
+        await sleep(16);
       }
     }
     const win = document.querySelector<HTMLElement>('[data-vc-window="calculator"]');
@@ -188,7 +187,6 @@ export async function executeOsAction(
         cb.onClickRipple(Math.round((px / vw) * 1000), Math.round((py / vh) * 1000));
         dispatchPointerClick(btn, px, py, false);
         pressed++;
-        await sleep(22);
       }
     }
     return { ok: pressed > 0, detail: `CALC ${expr}= (${pressed} keys)` };
@@ -201,7 +199,6 @@ export async function executeOsAction(
     const py = (ny / 1000) * vh;
 
     cb.onMoveCursor(nx, ny, action.label ? `CLICK ${action.label}` : "CLICK");
-    await sleep(35);
     cb.onClickRipple(nx, ny);
 
     const hit = document.elementFromPoint(px, py);
@@ -231,7 +228,6 @@ export async function executeOsAction(
       const px = (nx / 1000) * vw;
       const py = (ny / 1000) * vh;
       cb.onMoveCursor(nx, ny, `TYPE "${text.slice(0, 18)}"`);
-      await sleep(30);
       cb.onClickRipple(nx, ny);
       hit = document.elementFromPoint(px, py);
       if (hit && !hit.closest("#vc-hud-root, #vc-cursor-layer")) {
