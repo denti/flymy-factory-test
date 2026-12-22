@@ -50,7 +50,7 @@ modules:
       access: private
       power:
         policy: manual
-      ttl: 2h
+      ttl: 30m
       idle_stop: 20m
       max_usd_per_hour: "2.50"
       budget:
