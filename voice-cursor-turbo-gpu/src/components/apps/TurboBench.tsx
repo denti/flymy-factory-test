@@ -59,7 +59,22 @@ async function streamBench(
     ]
   };
   for (let attempt = 0; attempt < 2; attempt++) {
-    const base = await getTurboRelay(cache, attempt === 1);
+    let base = "";
+    try {
+      base = await getTurboRelay(cache, attempt === 1);
+    } catch (err: any) {
+      if (err?.code === "not_declared" || /not_declared|not declare/i.test(String(err?.message || ""))) {
+        const fm = (window as any).flymy;
+        if (fm?.call) {
+          const t0 = performance.now();
+          const out = await fm.call("vision", { ...payload, stream: false });
+          const totalMs = Math.round(performance.now() - t0);
+          const text = String(out?.choices?.[0]?.message?.content ?? "").trim();
+          return { text, ttft: totalMs, totalMs, tokens: Number(out?.usage?.completion_tokens || 4) };
+        }
+      }
+      throw err;
+    }
     const t0 = performance.now();
     const res = await fetch(`${base}/v1/chat/completions`, {
       method: "POST",

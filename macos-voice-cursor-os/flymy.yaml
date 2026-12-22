@@ -4,7 +4,7 @@ metadata:
   name: denis8/voice-cursor-gpu
   title: macOS Voice Cursor OS - FlyMy.AI GPU
 runtime:
-  compatibility_date: "2026-09-27"
+  compatibility_date: "2026-10-01"
 access:
   permissions:
     - camera
@@ -18,7 +18,7 @@ resources:
       - vision
 modules:
   vllm:
-    use: flymy/rented-server@^1.10.0
+    use: flymy/rented-server@^1.11.0
     with:
       type: model_server
       stack: flymy/stack-vllm@1

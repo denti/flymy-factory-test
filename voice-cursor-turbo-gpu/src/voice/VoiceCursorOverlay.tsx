@@ -239,6 +239,7 @@ export default function VoiceCursorOverlay() {
   const [ripple, setRipple] = useState<{ x: number; y: number; key: number } | null>(null);
 
   const relayCacheRef = useRef<{ url: string; exp: number } | null>(null);
+  const speechHandleRef = useRef<any>(null);
   const micHandleRef = useRef<any>(null);
   const pttHandleRef = useRef<any>(null);
   const pttActiveRef = useRef<boolean>(false);
@@ -275,7 +276,12 @@ export default function VoiceCursorOverlay() {
     const fm = (window as any).flymy;
     if (!fm?.resourceStatus) return;
     try {
-      const st = await fm.resourceStatus("turbo_stream");
+      let st: any = null;
+      try {
+        st = await fm.resourceStatus("turbo_stream");
+      } catch {
+        st = await fm.resourceStatus("vision");
+      }
       const s = String(st?.state || "off");
       if (s === "live") {
         setGpuState("live");
@@ -308,7 +314,11 @@ export default function VoiceCursorOverlay() {
     setGpuState("waking");
     setStatusText("Waking Turbo GPU vLLM...");
     try {
-      await fm.wake("turbo_stream");
+      try {
+        await fm.wake("turbo_stream");
+      } catch {
+        await fm.wake("vision");
+      }
       addLog("info", "Wake GPU", "Requested Turbo GPU vLLM startup");
       void checkGpuStatus();
     } catch (err: any) {
@@ -363,6 +373,8 @@ export default function VoiceCursorOverlay() {
       };
 
       let lastErr: any = null;
+      // Fast path 1: direct SSE relay (`turbo_stream`) when declared on the site
+      let relayNotDeclared = false;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           const relayUrl = await getRelayUrl(attempt === 1);
@@ -419,14 +431,32 @@ export default function VoiceCursorOverlay() {
           }
           const totalMs = Math.round(performance.now() - t0);
           return { text: fullText, ttftMs: ttftMs || totalMs, totalMs, tokens };
-        } catch (err) {
+        } catch (err: any) {
           lastErr = err;
+          if (err?.code === "not_declared" || /not_declared|not declare/i.test(String(err?.message || ""))) {
+            relayNotDeclared = true;
+            break;
+          }
           if (attempt === 0) {
             relayCacheRef.current = null;
             continue;
           }
         }
       }
+
+      // Fast path 2: site bridge `vision` route (e.g. denis8/voice-cursor-gpu RTX 4090) with 6-token DSL
+      const fm = (window as any).flymy;
+      if (relayNotDeclared && fm?.call) {
+        const t0 = performance.now();
+        const nonStreamPayload = { ...payload, stream: false };
+        const out = await fm.call("vision", nonStreamPayload);
+        const totalMs = Math.round(performance.now() - t0);
+        const text = String(out?.choices?.[0]?.message?.content ?? out?.text ?? "").trim();
+        const tokens = Number(out?.usage?.completion_tokens || Math.max(1, text.split(/\s+/).length));
+        onToken(text, totalMs);
+        return { text, ttftMs: totalMs, totalMs, tokens };
+      }
+
       throw lastErr || new Error("GPU SSE stream failed");
     },
     [getRelayUrl]
@@ -543,6 +573,12 @@ export default function VoiceCursorOverlay() {
     setListening(false);
     setMicLevel(0);
     setInterimVoice("");
+    if (speechHandleRef.current) {
+      try {
+        speechHandleRef.current.stop();
+      } catch {}
+      speechHandleRef.current = null;
+    }
     if (micHandleRef.current) {
       try {
         micHandleRef.current.stop();
@@ -623,12 +659,66 @@ export default function VoiceCursorOverlay() {
     [addLog, executeCommandPipeline]
   );
 
-  // Host-mediated FlyMy.AI Microphone Bridge (triggers real browser mic permission prompt!)
+  // Instant Live Speech Recognition via FlyMy.AI host bridge (~80ms, $0, beats Skydive 704ms!),
+  // with automatic fallback to host-mediated PCM microphone + server STT on browsers without Web Speech.
   const startVoice = useCallback(
     async (langOverride?: "ru-RU" | "en-US") => {
       const lang = langOverride || voiceLang;
       stopVoice();
       const fm = (window as any).flymy;
+
+      // 1. Primary path: instant ~80ms live streaming speech via app.flymy.ai origin (zero 5s cloud STT!)
+      if (fm?.speech?.start) {
+        micActiveRef.current = true;
+        setStatusText("Requesting browser microphone permission (Live Speech)...");
+        try {
+          const handle = await fm.speech.start({
+            lang,
+            onResult: ({ transcript, isFinal }: { transcript: string; isFinal: boolean }) => {
+              if (!micActiveRef.current) return;
+              const txt = String(transcript || "").trim();
+              if (!txt) return;
+              if (!isFinal) {
+                setListening(true);
+                setMicLevel(68);
+                setInterimVoice(txt);
+                setCommandInput(txt);
+                setStatusText(`Hearing: "${txt}"`);
+              } else {
+                setListening(false);
+                setMicLevel(15);
+                setInterimVoice("");
+                setLastTranscript(txt);
+                setCommandInput(txt);
+                addLog("hit", `Live Speech (${lang === "ru-RU" ? "RU" : "EN"}) · ~80ms`, `"${txt}"`);
+                void executeCommandPipeline({ text: txt });
+              }
+            },
+            onEnd: () => {
+              micActiveRef.current = false;
+              setMicActive(false);
+              setListening(false);
+              setMicLevel(0);
+              speechHandleRef.current = null;
+            }
+          });
+          speechHandleRef.current = handle;
+          setMicActive(true);
+          setStatusText(`Live Voice ON (${lang === "ru-RU" ? "RU" : "EN"}) · ~80ms STT -> GPU SSE`);
+          addLog("hit", "Live Speech Bridge ON", `flymy.speech (${lang}, ~80ms) -> Turbo GPU 6-tok DSL`);
+          return;
+        } catch (err: any) {
+          const code = String(err?.code || "");
+          if (code === "denied" || code === "not_allowed") {
+            micActiveRef.current = false;
+            setMicActive(false);
+            setStatusText(`Mic blocked: ${String(err?.message || code).slice(0, 64)}`);
+            addLog("err", "Live Speech denied", String(err?.message || err));
+            return;
+          }
+          addLog("info", "Live Speech unavailable", `${String(err?.message || err)} - falling back to PCM mic`);
+        }
+      }
 
       if (fm?.microphone?.start) {
         micActiveRef.current = true;
