@@ -36,7 +36,6 @@ modules:
       gpu:
         count: 1
         classes:
-          - rtx-5090
           - a100-40
       args:
         - "--model"
@@ -52,7 +51,7 @@ modules:
         policy: manual
       ttl: 30m
       idle_stop: 20m
-      max_usd_per_hour: "2.50"
+      max_usd_per_hour: "3.50"
       budget:
         per_day_usd: "15.00"
   web:
