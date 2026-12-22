@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You vs Jev - a block arena duel</title>
+<meta name="description" content="A block-arena duel against Jev, a decision model that picks its next move twice a second, with an agent coach between rounds.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%237c3aed'/%3E%3Crect x='3' y='5' width='3' height='2' fill='%2367e8f9'/%3E%3Crect x='10' y='5' width='3' height='2' fill='%2367e8f9'/%3E%3Crect x='4' y='10' width='8' height='2' fill='%234c1d95'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="flymy-site.js"></script>
+<script src="flymy-mock.js"></script>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="view" tabindex="0" aria-label="The arena"></canvas>
+
+  <div id="hud" hidden>
+    <div class="topbar">
+      <div class="hp you" aria-label="Your health">
+        <span class="who">You</span>
+        <div class="meter"><i id="you-bar"></i></div>
+        <b id="you-hp">20</b>
+      </div>
+      <div class="center">
+        <div class="round">Round <b id="round-n">1</b> of <b id="round-of">3</b></div>
+        <div class="timer" id="timer">1:00</div>
+        <div class="pips" id="pips"></div>
+      </div>
+      <div class="hp jev" aria-label="Jev's health">
+        <b id="jev-hp">20</b>
+        <div class="meter"><i id="jev-bar"></i></div>
+        <span class="who">Jev</span>
+      </div>
+    </div>
+
+    <div id="coach-line" class="coach-line">
+      <span class="tag">Coach to Jev</span>
+      <span id="coach-text" class="text">-</span>
+      <span id="coach-src" class="src"></span>
+    </div>
+
+    <div id="crosshair" aria-hidden="true"><i class="h"></i><i class="v"></i><div class="cool"><i id="cool"></i></div></div>
+
+    <aside id="jev-panel" class="panel" aria-live="off">
+      <div class="head">
+        <span id="jev-pulse" class="pulse" title="Jev is thinking"></span>
+        <span class="title">Jev decision:</span>
+        <b id="jev-action" data-src="local">-</b>
+        <span id="jev-ms" class="ms"></span>
+      </div>
+      <div id="jev-probs" class="probs"></div>
+      <canvas id="jev-spark" width="276" height="44" aria-label="Round trips of the last decisions against a 200 ms human reaction"></canvas>
+      <div class="meta">
+        <span id="jev-avg">avg -</span>
+        <span id="jev-dpm">- decisions/min</span>
+        <span id="jev-spend"></span>
+      </div>
+      <div id="jev-trail" class="trail"></div>
+      <div class="foot"><span id="jev-src" class="src" data-src="local">local rules</span></div>
+    </aside>
+
+    <div id="hotbar">
+      <div class="slot sword on" title="Sword: left click"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 1h2v2l-7 7-2-2z" fill="#cfe8ff"/><path d="M14 1h1v1l-7 7-1-1z" fill="#fff"/><path d="M3 9l4 4-1 1-1-1-2 2-2-2 2-2-1-1z" fill="#6b4a2a"/><path d="M4 8l4 4-1 1-4-4z" fill="#3b2a1a"/></svg><span class="key">LMB</span></div>
+      <div class="slot blocks" title="Blocks: right click or E to place, F to break"><i class="cube"></i><b id="blocks-n">12</b><span class="key">RMB</span></div>
+    </div>
+    <div id="hint" class="hint" hidden></div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <div id="big" class="big" aria-live="assertive"></div>
+    <div id="vignette" class="vignette"></div>
+  </div>
+
+  <section id="start" class="screen start" hidden>
+    <div class="shade"></div>
+    <div class="card">
+      <div class="logo" id="logo"></div>
+      <p class="pitch"><b>Jev decides in tens of milliseconds.</b> You react in about 200.</p>
+      <p class="sub">Best of 3 rounds on a floating block island. Knock Jev out, or knock it off the edge. Jev picks its next move twice a second, and a coach agent rewrites its tactic between rounds.</p>
+      <div class="versus">
+        <div class="side jev"><b>Jev</b><span>tens of ms per decision</span></div>
+        <div class="vs">VS</div>
+        <div class="side you"><b>You</b><span>~200 ms reactions</span></div>
+      </div>
+      <div class="controls">
+        <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>move</span></div>
+        <div><span class="keys"><kbd class="wide">Mouse</kbd></span><span>look</span></div>
+        <div><span class="keys"><kbd class="wide">Space</kbd></span><span>jump; hit while falling to crit</span></div>
+        <div><span class="keys"><kbd class="wide">Left click</kbd></span><span>hit</span></div>
+        <div><span class="keys"><kbd class="wide">Right click</kbd><kbd>E</kbd></span><span>place a block</span></div>
+        <div><span class="keys"><kbd>F</kbd></span><span>break a block</span></div>
+        <div><span class="keys"><kbd class="wide">Shift</kbd></span><span>guard</span></div>
+        <div><span class="keys"><kbd>V</kbd><kbd>M</kbd><kbd class="wide">Esc</kbd></span><span>camera, sound, pause</span></div>
+      </div>
+      <div class="actions">
+        <button id="play" class="play" type="button" disabled>Loading...</button>
+        <span id="mode-badge" class="badge">-</span>
+      </div>
+      <details class="how">
+        <summary>How Jev and the coach are wired</summary>
+        <p>About twice a second this page sends Jev a short text observation: health, distance, where the player is and what they are doing, how far the void is, a 5x5 map and the coach's tactic. Jev answers with one move from a fixed menu of ten, with a probability for each. A local controller plays that move until the next one arrives, so the game never waits for the network, and a late answer is dropped.</p>
+        <p>Between rounds a coach agent (Claude Haiku 5.5) reads a summary of the round and writes Jev one tactic line for the next. Both are routes of one FlyMyAI project: <code>decide</code> (Jev) and <code>coach</code> (the agent).</p>
+      </details>
+    </div>
+    <div class="preview-tag">Preview: Jev vs Jev on local rules</div>
+  </section>
+
+  <section id="break" class="screen overlay" hidden>
+    <div class="card mid">
+      <div id="break-title" class="title-slot"></div>
+      <div class="score"><span class="you">You <b id="break-you">0</b></span><span class="dash">-</span><span class="jev"><b id="break-jev">0</b> Jev</span></div>
+      <div id="break-how" class="how-line"></div>
+      <div id="break-stats" class="stats-line"></div>
+      <div class="coach-card">
+        <div class="who"><span id="coach-pulse" class="pulse on"></span><span>Coach</span><span id="break-coach-src" class="src">agent</span></div>
+        <div id="break-tactic" class="tactic">Reading the round...</div>
+        <div id="break-read" class="read"></div>
+      </div>
+      <div class="next"><span id="break-count"></span><button id="next-btn" type="button" class="play small">Next round</button></div>
+    </div>
+  </section>
+
+  <section id="end" class="screen overlay" hidden>
+    <div class="card mid">
+      <div id="end-title" class="title-slot"></div>
+      <div class="score score-lg"><span class="you">You <b id="end-you">0</b></span><span class="dash">-</span><span class="jev"><b id="end-jev">0</b> Jev</span></div>
+      <div class="grid">
+        <div><b id="e-dec">0</b><span>Jev decisions</span></div>
+        <div><b id="e-lat">-</b><span>average Jev round trip</span></div>
+        <div><b id="e-dpm">-</b><span>decisions per minute</span></div>
+        <div><b id="e-cost">-</b><span>cost of this match</span></div>
+      </div>
+      <div id="e-cost-note" class="note"></div>
+      <div id="e-line" class="stats-line"></div>
+      <div class="next"><button id="again" type="button" class="play">Play again</button></div>
+      <p class="made">One FlyMyAI project: a <code>flymy.yaml</code> with a Jev route, a coach agent and this page.</p>
+    </div>
+  </section>
+
+  <section id="pause" class="screen overlay" hidden>
+    <div class="card mid narrow">
+      <div id="pause-title" class="title-slot"></div>
+      <p id="pause-text" class="how-line">Click to fight on. Jev waits: no calls while paused.</p>
+      <div class="next"><button id="resume" type="button" class="play small">Resume</button><button id="quit" type="button" class="ghost">Leave the match</button></div>
+    </div>
+  </section>
+
+  <section id="phone" class="screen phone" hidden>
+    <div class="phone-inner">
+      <div class="logo" id="phone-logo"></div>
+      <canvas id="phone-preview" aria-label="Preview: Jev fights Jev"></canvas>
+      <p class="pitch"><b>Jev decides in tens of milliseconds.</b> You react in about 200.</p>
+      <p class="sub">You vs Jev is a duel for keyboard and mouse. Open this page on a computer to fight Jev: best of 3 rounds on a floating block island, with a coach agent rewriting Jev's tactic between rounds.</p>
+      <button id="phone-anyway" type="button" class="ghost">Play anyway with a keyboard</button>
+    </div>
+  </section>
+
+  <section id="fatal" class="screen overlay" hidden>
+    <div class="card mid narrow">
+      <p class="how-line" id="fatal-text">This browser could not start 3D graphics (WebGL). Try a current Chrome, Edge, Firefox or Safari.</p>
+    </div>
+  </section>
+
+  <div id="loading" class="loading">Building the arena...</div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

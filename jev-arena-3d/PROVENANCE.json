@@ -1,0 +1,192 @@
+{
+  "captured_at": "2026-10-05T06:28:46.092300+00:00",
+  "source_commit": "86611caac82eecf4618f16a5eb23b37fe07c236a",
+  "source_templates": [
+    "product-is-config/templates/jev-arena"
+  ],
+  "status": "development_snapshot_not_deployment_receipt",
+  "exported_files": [
+    {
+      "path": "app/README.md",
+      "source_path": "product-is-config/templates/jev-arena/README.md",
+      "source_sha256": "bc893c8792ccbae36e99503990b1ff7a2891adea49ba0efb7ebefa9e1a2ea5d1",
+      "export_sha256": "058b5e2b08b1e30987e8521b2392f026b5eac8858f984857442fcb8dcc633341",
+      "packaging_modified": true
+    },
+    {
+      "path": "app/agents/coach.input.json",
+      "source_path": "product-is-config/templates/jev-arena/agents/coach.input.json",
+      "source_sha256": "5a2ca708379f6658a0bab74826971589320d4c1becac16698360fb6567236add",
+      "export_sha256": "5a2ca708379f6658a0bab74826971589320d4c1becac16698360fb6567236add",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/agents/coach.md",
+      "source_path": "product-is-config/templates/jev-arena/agents/coach.md",
+      "source_sha256": "f5e33f0adf164bf6a7eb3b38e1c47d0341d7078000c308e6e394f8c12ac21a42",
+      "export_sha256": "f5e33f0adf164bf6a7eb3b38e1c47d0341d7078000c308e6e394f8c12ac21a42",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/agents/coach.output.json",
+      "source_path": "product-is-config/templates/jev-arena/agents/coach.output.json",
+      "source_sha256": "889324950f3f6ee2c4b2417b9cdce14efb2527d149ad6309904944c88e5e1727",
+      "export_sha256": "889324950f3f6ee2c4b2417b9cdce14efb2527d149ad6309904944c88e5e1727",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/flymy.yaml",
+      "source_path": "product-is-config/templates/jev-arena/flymy.yaml",
+      "source_sha256": "7fe796957cd28c686cb31c7c28999081b221b7d311f80532f46a97f0675b82b1",
+      "export_sha256": "fc3588991607e3e2faf651ebdf8c3e98259953313f7d8a991c700bc8875c0d4c",
+      "packaging_modified": true
+    },
+    {
+      "path": "app/questions/decide.yaml",
+      "source_path": "product-is-config/templates/jev-arena/questions/decide.yaml",
+      "source_sha256": "59884cd75207ed1e91b83b75ac10014ffc391bd28ae379195148aac59299c69a",
+      "export_sha256": "59884cd75207ed1e91b83b75ac10014ffc391bd28ae379195148aac59299c69a",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/flymy-mock.js",
+      "source_path": "product-is-config/templates/jev-arena/site/flymy-mock.js",
+      "source_sha256": "abb02e898155ee939bee284bfb04093c7aff363ab887d41201f1934caea971f3",
+      "export_sha256": "abb02e898155ee939bee284bfb04093c7aff363ab887d41201f1934caea971f3",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/flymy-site.js",
+      "source_path": "product-is-config/templates/jev-arena/site/flymy-site.js",
+      "source_sha256": "a1eb5e3de2553ee9ad84931e799f56bfe83fd3d9a347ee1f87bc3cc409273e9a",
+      "export_sha256": "a1eb5e3de2553ee9ad84931e799f56bfe83fd3d9a347ee1f87bc3cc409273e9a",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/index.html",
+      "source_path": "product-is-config/templates/jev-arena/site/index.html",
+      "source_sha256": "107f6a2877363888b99fd7d2f8cf72dd860398527df0468a76702426044fe8de",
+      "export_sha256": "107f6a2877363888b99fd7d2f8cf72dd860398527df0468a76702426044fe8de",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/audio.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/audio.js",
+      "source_sha256": "4b9a2371b4842a5dde1f595c4018465c20e5da59d23024b2b4769c5fb262cb04",
+      "export_sha256": "4b9a2371b4842a5dde1f595c4018465c20e5da59d23024b2b4769c5fb262cb04",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/coach.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/coach.js",
+      "source_sha256": "70a738c446ede3a598f142bdb62bb536a1758ddfdedb7f23cb88be8273cc4341",
+      "export_sha256": "70a738c446ede3a598f142bdb62bb536a1758ddfdedb7f23cb88be8273cc4341",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/config.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/config.js",
+      "source_sha256": "a9295239d24af95fa3ab62db388fd689184a2ffbbb1b95dc21c29376d597d42d",
+      "export_sha256": "a9295239d24af95fa3ab62db388fd689184a2ffbbb1b95dc21c29376d597d42d",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/fighter.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/fighter.js",
+      "source_sha256": "559ac408b5f8450e7677c9854acd6160b639380b551e9750d2d86af603699112",
+      "export_sha256": "559ac408b5f8450e7677c9854acd6160b639380b551e9750d2d86af603699112",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/fx.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/fx.js",
+      "source_sha256": "ee0ef53668394a5f6839dbaf518fe6896a73f9fa47743b0ae1fb2b9c7583a08b",
+      "export_sha256": "ee0ef53668394a5f6839dbaf518fe6896a73f9fa47743b0ae1fb2b9c7583a08b",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/hand.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/hand.js",
+      "source_sha256": "34ae3831bb61d3cd2986dc998d77c21f4777201df25502476980db33e1145758",
+      "export_sha256": "34ae3831bb61d3cd2986dc998d77c21f4777201df25502476980db33e1145758",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/hud.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/hud.js",
+      "source_sha256": "b9b1550b43362a0416bf050e6f05bda8c54a6c83f96252f4885f1521f23050da",
+      "export_sha256": "b9b1550b43362a0416bf050e6f05bda8c54a6c83f96252f4885f1521f23050da",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/jev.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/jev.js",
+      "source_sha256": "9cf0eb1a7975484fa2d2baa32b22aaa60930b15dfbce1a31cba9e6ecf1c7e780",
+      "export_sha256": "9cf0eb1a7975484fa2d2baa32b22aaa60930b15dfbce1a31cba9e6ecf1c7e780",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/main.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/main.js",
+      "source_sha256": "f1f52d7fa441e9e5c1c37875a886694bf28f16f57fc0b57a1141b3cac645df3b",
+      "export_sha256": "f1f52d7fa441e9e5c1c37875a886694bf28f16f57fc0b57a1141b3cac645df3b",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/policy.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/policy.js",
+      "source_sha256": "cb355d7bb23640db82d4d517dd5033488beac21b2a14d13abdef136fcb3b6199",
+      "export_sha256": "cb355d7bb23640db82d4d517dd5033488beac21b2a14d13abdef136fcb3b6199",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/preview.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/preview.js",
+      "source_sha256": "a1ecf5ff33ba1568a76c24ea44e9ce105106bce80fcb04561ae8e419e9c0d77f",
+      "export_sha256": "a1ecf5ff33ba1568a76c24ea44e9ce105106bce80fcb04561ae8e419e9c0d77f",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/sky.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/sky.js",
+      "source_sha256": "0288e4f57a2a2887bd808749e3633ee53dc8a2eb7514950fa31c6996ad862d38",
+      "export_sha256": "0288e4f57a2a2887bd808749e3633ee53dc8a2eb7514950fa31c6996ad862d38",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/textures.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/textures.js",
+      "source_sha256": "c67c52cce79d80385734a54474bac0462b654148e6e2db78b854c4bdbce36c9a",
+      "export_sha256": "c67c52cce79d80385734a54474bac0462b654148e6e2db78b854c4bdbce36c9a",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/src/world.js",
+      "source_path": "product-is-config/templates/jev-arena/site/src/world.js",
+      "source_sha256": "4f66121d73e5e60834868a15a307b131f1b000c5b94c19477f0bced7f99a6f60",
+      "export_sha256": "4f66121d73e5e60834868a15a307b131f1b000c5b94c19477f0bced7f99a6f60",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/style.css",
+      "source_path": "product-is-config/templates/jev-arena/site/style.css",
+      "source_sha256": "3c9659f0561a6e429825dd028f40ecf85ae037e02092b7a50922d4ebea0514be",
+      "export_sha256": "3c9659f0561a6e429825dd028f40ecf85ae037e02092b7a50922d4ebea0514be",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/vendor/three-LICENSE.txt",
+      "source_path": "product-is-config/templates/jev-arena/site/vendor/three-LICENSE.txt",
+      "source_sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+      "export_sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+      "packaging_modified": false
+    },
+    {
+      "path": "app/site/vendor/three.module.min.js",
+      "source_path": "product-is-config/templates/jev-arena/site/vendor/three.module.min.js",
+      "source_sha256": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7",
+      "export_sha256": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7",
+      "packaging_modified": false
+    }
+  ]
+}

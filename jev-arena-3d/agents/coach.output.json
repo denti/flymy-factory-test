@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "tactic": {
+      "type": "string",
+      "maxLength": 90
+    },
+    "stance": {
+      "type": "string",
+      "enum": [
+        "rush",
+        "counter",
+        "kite",
+        "edge_push"
+      ]
+    },
+    "read": {
+      "type": "string",
+      "maxLength": 90
+    }
+  },
+  "required": [
+    "tactic",
+    "stance",
+    "read"
+  ]
+}

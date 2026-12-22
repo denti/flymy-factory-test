@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "properties": {
+    "round": {
+      "type": "integer",
+      "default": 1
+    },
+    "rounds_to_win": {
+      "type": "integer",
+      "default": 2
+    },
+    "jev_wins": {
+      "type": "integer",
+      "default": 1
+    },
+    "player_wins": {
+      "type": "integer",
+      "default": 0
+    },
+    "result": {
+      "type": "string",
+      "default": "Jev won by knockout with 6 health left"
+    },
+    "jev_hits": {
+      "type": "integer",
+      "default": 7
+    },
+    "player_hits": {
+      "type": "integer",
+      "default": 4
+    },
+    "player_style": {
+      "type": "string",
+      "default": "jumps before most swings, guards rarely, fights close at about 2.4 blocks, backed toward the edge twice"
+    },
+    "jev_moves": {
+      "type": "string",
+      "default": "attack 38%, approach 22%, strafe 18%, block 12%, other 10%"
+    },
+    "tactic": {
+      "type": "string",
+      "default": "take the center fast and strike first"
+    }
+  },
+  "required": [
+    "round",
+    "result"
+  ]
+}

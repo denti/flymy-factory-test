@@ -1,0 +1,25 @@
+# Jev's next move in a 1v1 block-arena duel. The page sends one compact observation as `state`
+# about twice a second; Jev answers with one choice from this fixed menu and a probability for
+# every option. The page never sends questions: they are fixed here, by the author.
+action:
+  type: choice
+  instructions: >-
+    You are Jev, a fighter in a 1v1 duel against a human in a floating block arena. The state is
+    the latest observation from Jev's point of view, refreshed about twice a second: health out of
+    20, distance in blocks, which way the player is, what the player is doing, blocks to the void
+    in each direction and a 5x5 map with row 1 toward the player. Reach is 3 blocks. A hit landed
+    while falling from a jump is a critical hit. Guarding takes 60% less damage but you cannot hit.
+    Hits knock back, and whoever falls into the void loses the round. Health slowly comes back
+    after 4 seconds without damage. Pick the move for the next half second. Follow the coach
+    tactic when it fits, but never back into the void.
+  criteria:
+    approach: the player is out of reach (dist over 3) and you are not much weaker; close in
+    attack: the player is in reach and your attack is ready; strike now
+    jump: the player is in reach or just beyond it, your attack is ready and you are on the ground; the hit on the way down is critical
+    block: the player is in reach and swinging or about to hit while your attack is not ready; guard up
+    retreat: your health is much lower than the player's or you just took hits, and there is no void close behind you; back off to recover
+    strafe_left: sidestep left to dodge a charging or swinging player, or because void or a wall is close on your right
+    strafe_right: sidestep right to dodge a charging or swinging player, or because void or a wall is close on your left
+    circle: keep about 3 blocks and circle the player to leave the edge or to turn the player's back toward the void
+    place_block_between: the player charges from 2 to 5 blocks away while you are weaker and you have blocks; build a wall between you
+    dig_down: void is close behind you and the player keeps knocking you back, or you are much weaker; dig a pit that stops knockback
