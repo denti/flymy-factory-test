@@ -10,7 +10,7 @@ SDK="/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk"
 [ -d "$SDK" ] || SDK="/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
 swiftc -O -sdk "$SDK" -target arm64-apple-macosx14.0 \
   -framework AppKit -framework AVFoundation -framework CoreGraphics \
-  -framework ImageIO -framework ScreenCaptureKit -framework Speech \
+  -framework ImageIO -framework Speech \
   -framework UniformTypeIdentifiers \
   "$DIR/FlyMyVoiceCursor.swift" \
   -o "$APP/Contents/MacOS/FlyMyVoiceCursor"

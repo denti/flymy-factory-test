@@ -2,7 +2,6 @@ import AppKit
 import AVFoundation
 import CoreGraphics
 import ImageIO
-import ScreenCaptureKit
 import Speech
 import UniformTypeIdentifiers
 
@@ -365,45 +364,34 @@ final class MacExecutor {
     }
 }
 
-// MARK: - Native ScreenCaptureKit Fast JPEG Capture
+// MARK: - Fast Native Screen Capture (Zero ScreenCaptureKit / Zero System Audio Prompt!)
 
-func captureDesktopJpeg(maxDim: Int, excludingWindowID: CGWindowID?) async throws -> (dataUrl: String, bytes: Int, captureMs: Int) {
+func captureDesktopJpeg(maxDim: Int) async throws -> (dataUrl: String, bytes: Int, captureMs: Int) {
     let t0 = CFAbsoluteTimeGetCurrent()
-    var cgImg: CGImage?
+    let tmp = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("fmy_cap_\(UUID().uuidString).jpg")
+    defer { try? FileManager.default.removeItem(at: tmp) }
 
-    if let content = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true),
-       let display = content.displays.first {
-        let excluded = content.windows.filter { excludingWindowID != nil && $0.windowID == excludingWindowID! }
-        let filter = SCContentFilter(display: display, excludingWindows: excluded)
-        let cfg = SCStreamConfiguration()
-        let scale = min(1.0, Double(maxDim) / Double(max(display.width, display.height)))
-        cfg.width = max(320, Int((Double(display.width) * scale).rounded()))
-        cfg.height = max(200, Int((Double(display.height) * scale).rounded()))
-        cfg.showsCursor = true
-        cfg.capturesAudio = false
-        cgImg = try? await SCScreenshotManager.captureImage(contentFilter: filter, configuration: cfg)
-    }
-
-    if let img = cgImg {
-        let data = NSMutableData()
-        if let dest = CGImageDestinationCreateWithData(data as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil) {
-            CGImageDestinationAddImage(dest, img, [kCGImageDestinationLossyCompressionQuality: 0.68] as CFDictionary)
-            if CGImageDestinationFinalize(dest) {
-                let raw = data as Data
-                return ("data:image/jpeg;base64,\(raw.base64EncodedString())", raw.count, Int(((CFAbsoluteTimeGetCurrent() - t0) * 1000).rounded()))
+    try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+        DispatchQueue.global(qos: .userInitiated).async {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            p.arguments = ["-m", "-x", "-t", "jpg", tmp.path]
+            do {
+                try p.run()
+                p.waitUntilExit()
+                if p.terminationStatus == 0 {
+                    cont.resume()
+                } else {
+                    cont.resume(throwing: NSError(domain: "FlyMyVoiceCursor", code: 1, userInfo: [NSLocalizedDescriptionKey: "Screen Recording permission required (enable in System Settings -> Screen Recording, then relaunch app)"]))
+                }
+            } catch {
+                cont.resume(throwing: error)
             }
         }
     }
 
-    let tmp = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("fmy_cap_\(UUID().uuidString).jpg")
-    defer { try? FileManager.default.removeItem(at: tmp) }
-    let p = Process()
-    p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-    p.arguments = ["-m", "-x", "-t", "jpg", tmp.path]
-    try p.run()
-    p.waitUntilExit()
     guard let src = CGImageSourceCreateWithURL(tmp as CFURL, nil) else {
-        throw NSError(domain: "FlyMyVoiceCursor", code: 1, userInfo: [NSLocalizedDescriptionKey: "Grant Screen Recording in System Settings"])
+        throw NSError(domain: "FlyMyVoiceCursor", code: 1, userInfo: [NSLocalizedDescriptionKey: "Screen Recording permission required (enable in System Settings -> Screen Recording, then relaunch app)"])
     }
     let thumbOpts: [CFString: Any] = [
         kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -1532,7 +1520,6 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         let targetDim = AppSettings.shared.maxDim
         let maxSteps = AppSettings.shared.maxSteps
         let settleNs = UInt64(AppSettings.shared.settleMs) * 1_000_000
-        let ownWindowId = CGWindowID(panel.windowNumber)
 
         Task {
             defer {
@@ -1573,7 +1560,15 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
                     }
 
                     setStatus("📸 Step \(step)/\(maxSteps) · Capturing \(targetDim)px + RTX 6000 Ada SSE...")
-                    let cap = try await captureDesktopJpeg(maxDim: targetDim, excludingWindowID: ownWindowId)
+                    panel.alphaValue = 0.0
+                    let cap: (dataUrl: String, bytes: Int, captureMs: Int)
+                    do {
+                        cap = try await captureDesktopJpeg(maxDim: targetDim)
+                    } catch {
+                        panel.alphaValue = 1.0
+                        throw error
+                    }
+                    panel.alphaValue = 1.0
                     lastCapMs = cap.captureMs
                     lastKb = cap.bytes / 1024
                     let bounds = MacExecutor.screenBounds()
