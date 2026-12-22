@@ -30,8 +30,7 @@ modules:
       gpu:
         count: 1
         classes:
-          - rtx-4090
-          - l4
+          - l40s
       args:
         - "--model"
         - "Qwen/Qwen3-VL-4B-Instruct"
@@ -46,7 +45,7 @@ modules:
         policy: manual
       ttl: 2h
       idle_stop: 20m
-      max_usd_per_hour: "2.50"
+      max_usd_per_hour: "2.30"
       budget:
         per_day_usd: "25.00"
   web:
