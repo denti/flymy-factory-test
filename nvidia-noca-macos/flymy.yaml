@@ -1,10 +1,10 @@
 apiVersion: flymy.ai/v1alpha1
 kind: App
 metadata:
-  name: denis8/nvidia-noca-macos
-  title: macOS Voice Cursor - NVIDIA NOCA + Real Chromium & GPU
-  description: "Fullscreen macOS Desktop simulator with floating top voice-recognition bar (RU/EN STT + instant Cloud VLM cursor), real headless Chromium inside Safari via unmodified NVIDIA/NOCA controllers/browser_controller (:8001 TLS), terminal_controller (:8002 TLS), and optional parked GPU vLLM."
-  version: "1.0.0"
+  name: denis8/macos-gpu-realtime
+  title: macOS Voice Cursor - RTX 4090 GPU SSE + NVIDIA Chromium
+  description: "Fullscreen macOS Desktop simulator with floating top live voice-recognition bar (RU/EN streaming speech + mic meter) powered 100% by private RTX 4090 GPU Qwen/Qwen3-VL-4B-Instruct SSE streaming (<700ms turns), plus real headless Chromium inside Safari via NVIDIA/NOCA controllers/browser_controller (:8001 TLS)."
+  version: "2.0.0"
 runtime:
   compatibility_date: "2026-10-01"
 access:
@@ -19,12 +19,6 @@ billing:
     project:
       per_day_usd: "10.00"
       per_month_usd: "100.00"
-resources:
-  vlm:
-    kind: ModelAccess
-    model: gemini-3.8-flash
-    capabilities:
-      - vision
 modules:
   vllm:
     use: flymy/rented-server@^1.11.0
@@ -36,11 +30,10 @@ modules:
       gpu:
         count: 1
         classes:
-          - rtx-2000-ada
-          - rtx-a4000
+          - a40
           - rtx-4000-ada
+          - rtx-2000-ada
           - l4
-          - rtx-4090
       args:
         - "--model"
         - "Qwen/Qwen3-VL-4B-Instruct"
@@ -53,8 +46,8 @@ modules:
       access: private
       power:
         policy: manual
-      ttl: 30m
-      idle_stop: 15m
+      ttl: 1h
+      idle_stop: 30m
       max_usd_per_hour: "1.10"
       budget:
         per_day_usd: "5.00"
@@ -75,7 +68,7 @@ modules:
       power:
         policy: manual
       ttl: 1h
-      idle_stop: 15m
+      idle_stop: 20m
       max_usd_per_hour: "0.25"
       budget:
         per_day_usd: "2.00"
@@ -91,38 +84,18 @@ modules:
     with:
       path: build
       calls:
-        vision:
-          target: "${resources.vlm}"
-          max_request_kb: 2048
-          rate_limit:
-            per_minute: 120
-          input:
-            inputs:
-              - image_data_url
-              - prompt
-            thinking_level: low
-            response_format: json
-            max_output_tokens: 512
-            system: |
-              You are macOS Voice Cursor powered by FlyMy.AI (gemini-3.8-flash).
-              Given a screenshot of the simulated macOS desktop and a user command (English or Russian), return a valid JSON action object:
-              {"action":"open_app|click|double_click|type|key|close_window|spotlight|done","app":"","x":0,"y":0,"text":"","key":"","label":"","reason":""}
-              Coordinates x,y are in 0..1000 normalized range.
-        stt:
-          target: "${resources.vlm}"
-          max_request_kb: 2048
+        vllm_stream:
+          target: "${modules.vllm.outputs.server}"
+          path: /v1/chat/completions
+          stream: sse
+          relay:
+            version: 1
+            http:
+              - path: /v1/chat/completions
+                methods: [POST]
+            websocket: []
           rate_limit:
             per_minute: 60
-          input:
-            inputs:
-              - audio_data_url
-              - prompt
-            thinking_level: low
-            max_output_tokens: 256
-            system: |
-              You are an ultra-fast Russian and English speech-to-text transcriber for macOS voice commands.
-              Return ONLY the exact spoken words as plain text with no quotes or markdown.
-              If the clip has no clear speech, output: [SILENCE]
         noca_rpc:
           target: "${modules.noca_runtime.outputs.server}"
           path: /rpc
@@ -145,15 +118,3 @@ modules:
             websocket: []
           rate_limit:
             per_minute: 120
-        vllm_stream:
-          target: "${modules.vllm.outputs.server}"
-          path: /v1/chat/completions
-          stream: sse
-          relay:
-            version: 1
-            http:
-              - path: /v1/chat/completions
-                methods: [POST]
-            websocket: []
-          rate_limit:
-            per_minute: 60

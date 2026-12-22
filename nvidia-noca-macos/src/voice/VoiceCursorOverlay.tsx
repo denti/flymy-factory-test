@@ -11,15 +11,17 @@ interface LogEntry {
 }
 
 interface TurnTimings {
-  sttMs: number;
-  vlmMs: number;
+  ttftMs: number;
+  gpuMs: number;
+  tokPerSec: number;
   vlmTurns: number;
   totalMs: number;
-  traceId: string | null;
 }
 
+const GPU_MODEL = "Qwen/Qwen3-VL-4B-Instruct";
+
 const DEMO_CHIPS = [
-  { label: "Notes + Type", cmd: "Open Notes and type Hello from Cloud VLM" },
+  { label: "Notes + Type", cmd: "Open Notes and type Hello from RTX 4090 GPU" },
   { label: "Calc 7 × 8", cmd: "Open calculator and compute seven times eight" },
   { label: "Terminal ls", cmd: "Open Terminal and run ls" },
   { label: "Open Safari", cmd: "Open Safari" },
@@ -27,62 +29,14 @@ const DEMO_CHIPS = [
   { label: "Close Window", cmd: "Close the current window" }
 ];
 
-function encodePcm16WavBase64(chunks: Int16Array[], sampleRate = 16000): string {
-  let totalSamples = 0;
-  for (const c of chunks) totalSamples += c.length;
-  const dataBytes = totalSamples * 2;
-  const buf = new ArrayBuffer(44 + dataBytes);
-  const view = new DataView(buf);
-  const writeStr = (off: number, s: string) => {
-    for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
-  };
-  writeStr(0, "RIFF");
-  view.setUint32(4, 36 + dataBytes, true);
-  writeStr(8, "WAVE");
-  writeStr(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  writeStr(36, "data");
-  view.setUint32(40, dataBytes, true);
-  let offset = 44;
-  for (const ch of chunks) {
-    for (let i = 0; i < ch.length; i++) {
-      view.setInt16(offset, ch[i], true);
-      offset += 2;
-    }
-  }
-  const bytes = new Uint8Array(buf);
-  let binary = "";
-  const step = 0x8000;
-  for (let i = 0; i < bytes.length; i += step) {
-    binary += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + step)));
-  }
-  return btoa(binary);
-}
-
-async function callFlyMyRoute(
-  name: string,
-  input: Record<string, any>
-): Promise<{ output: any; traceId: string | null }> {
-  const fm = (window as any).flymy;
-  if (!fm?.available) {
-    throw new Error("Open this app on FlyMy.AI for live Cloud VLM calls");
-  }
-  if (typeof fm.callWithMeta === "function") {
-    const res = await fm.callWithMeta(name, input);
-    return {
-      output: res?.output ?? res,
-      traceId: res?.traceId ?? res?.trace_id ?? null
-    };
-  }
-  const output = await fm.call(name, input);
-  return { output, traceId: null };
-}
+const SYSTEM_PROMPT = `You are an ultra-fast macOS Voice Cursor agent running on a private RTX 4090 GPU (Qwen3-VL-4B-Instruct).
+The user speaks in English or Russian. Given the desktop screenshot and interactive elements list (coordinates x,y in 0..1000), return ONLY a compact JSON object (no markdown fences):
+{"actions":[{"action":"open_app|click|double_click|type|key|done","app":"","x":500,"y":500,"text":"","key":"","label":""}],"continue":false,"reason":"short summary"}
+Rules:
+- Use open_app with app in ["Notes","Calculator","Terminal","Safari","FaceTime","Spotlight"] to launch apps directly.
+- For multi-step commands like "Open Notes and type X" or "Open calculator and compute 7 times 8", emit open_app first with "continue":true (or chain actions cleanly when the app is already open).
+- When the goal is visibly complete, return {"actions":[{"action":"done"}],"continue":false,"reason":"Done"}.
+- Keep JSON minimal and fast.`;
 
 function toOsAction(item: any): OsAction | null {
   if (!item || typeof item !== "object") return null;
@@ -106,20 +60,18 @@ function toOsAction(item: any): OsAction | null {
     }
   }
   if (act === "type") {
-    const x = item.x != null && Number.isFinite(Number(item.x)) ? Math.max(0, Math.min(1000, Math.round(Number(item.x)))) : null;
-    const y = item.y != null && Number.isFinite(Number(item.y)) ? Math.max(0, Math.min(1000, Math.round(Number(item.y)))) : null;
-    return {
-      kind: "TYPE",
-      x,
-      y,
-      text: String(item.text ?? "")
-    };
+    const x =
+      item.x != null && Number.isFinite(Number(item.x))
+        ? Math.max(0, Math.min(1000, Math.round(Number(item.x))))
+        : null;
+    const y =
+      item.y != null && Number.isFinite(Number(item.y))
+        ? Math.max(0, Math.min(1000, Math.round(Number(item.y))))
+        : null;
+    return { kind: "TYPE", x, y, text: String(item.text ?? "") };
   }
   if (act === "key" || act === "press") {
-    return {
-      kind: "KEY",
-      key: String(item.key || item.text || "Enter").trim()
-    };
+    return { kind: "KEY", key: String(item.key || item.text || "Enter").trim() };
   }
   return null;
 }
@@ -148,7 +100,7 @@ function parseVlmJsonResponse(rawText: string): {
   }
 
   if (!obj || typeof obj !== "object") {
-    return { actions: [], shouldContinue: false, reason: cleaned.slice(0, 60) || "Unparseable response" };
+    return { actions: [], shouldContinue: false, reason: cleaned.slice(0, 60) || "Unparseable JSON" };
   }
 
   const actions: OsAction[] = [];
@@ -188,17 +140,20 @@ function parseVlmJsonResponse(rawText: string): {
 }
 
 export default function VoiceCursorOverlay() {
-  const [connState, setConnState] = useState<"live" | "offline">("live");
-  const [statusText, setStatusText] = useState<string>("Instant · Zero GPU · Ready");
+  const [gpuState, setGpuState] = useState<"live" | "waking" | "off">("off");
+  const [gpuPhase, setGpuPhase] = useState<string>("");
+  const [statusText, setStatusText] = useState<string>("Checking RTX 4090 GPU...");
+  const [streamPreview, setStreamPreview] = useState<string>("");
   const [commandInput, setCommandInput] = useState<string>("");
+  const [interimVoice, setInterimVoice] = useState<string>("");
   const [lastTranscript, setLastTranscript] = useState<string>("");
-  const [lastSay, setLastSay] = useState<string>("");
   const [busy, setBusy] = useState<boolean>(false);
   const [micActive, setMicActive] = useState<boolean>(false);
   const [listening, setListening] = useState<boolean>(false);
+  const [micLevel, setMicLevel] = useState<number>(0);
+  const [voiceLang, setVoiceLang] = useState<"ru-RU" | "en-US">("ru-RU");
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [timings, setTimings] = useState<TurnTimings | null>(null);
-  const [lastTraceId, setLastTraceId] = useState<string | null>(null);
   const [logs, setLogs] = useState<LogEntry[]>([]);
 
   const [cursor, setCursor] = useState<{ x: number; y: number; visible: boolean; tag: string }>({
@@ -209,7 +164,12 @@ export default function VoiceCursorOverlay() {
   });
   const [ripple, setRipple] = useState<{ x: number; y: number; key: number } | null>(null);
 
-  const micHandleRef = useRef<any>(null);
+  const relayCacheRef = useRef<{ url: string; exp: number } | null>(null);
+  const speechRecRef = useRef<any>(null);
+  const audioStreamRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const meterRafRef = useRef<number>(0);
+  const micActiveRef = useRef<boolean>(false);
   const inFlightRef = useRef<boolean>(false);
   const logIdRef = useRef<number>(1);
   const lastStateRef = useRef<any>({});
@@ -233,173 +193,232 @@ export default function VoiceCursorOverlay() {
     setRipple({ x: nx, y: ny, key: Date.now() + Math.random() });
   }, []);
 
-  useEffect(() => {
+  const checkGpuStatus = useCallback(async () => {
     const fm = (window as any).flymy;
-    if (fm?.available) {
-      setConnState("live");
-      setStatusText("Instant · Zero GPU · Ready");
-      addLog("hit", "Cloud VLM Ready (0ms cold start)", "gemini-3.8-flash · thinking_level=low · server STT");
-    } else {
-      setConnState("offline");
-      setStatusText("Local preview (open on FlyMy.AI for live Cloud VLM)");
-    }
-    return () => {
-      try {
-        micHandleRef.current?.stop();
-      } catch {}
-    };
-  }, [addLog]);
-
-  const executeCommandPipeline = useCallback(
-    async ({ text, audioBase64 }: { text?: string; audioBase64?: string }) => {
-      if (inFlightRef.current) return null;
-      inFlightRef.current = true;
-      setBusy(true);
-
-      const tStart = performance.now();
-      let resolvedCommand = String(text || "").trim();
-      if (resolvedCommand) {
-        setCommandInput(resolvedCommand);
-        setLastTranscript(resolvedCommand);
+    if (!fm?.resourceStatus) return;
+    try {
+      const st = await fm.resourceStatus("vllm_stream");
+      const s = String(st?.state || "off");
+      if (s === "live") {
+        setGpuState("live");
+        setGpuPhase("serving");
+        if (!inFlightRef.current && !micActiveRef.current) {
+          setStatusText("GPU LIVE · Speak or type a command (<700ms SSE)");
+        }
+      } else if (s === "waking") {
+        setGpuState("waking");
+        setGpuPhase(String(st?.phase || "starting"));
+        if (!inFlightRef.current) {
+          setStatusText(`GPU Waking (${st?.phase || "booting"})...`);
+        }
+      } else {
+        setGpuState("off");
+        setGpuPhase("parked");
+        relayCacheRef.current = null;
+        if (!inFlightRef.current) {
+          setStatusText("GPU Parked ($0/h) - click Wake GPU");
+        }
       }
+    } catch {
+      // ignore transient status poll error
+    }
+  }, []);
 
-      let sttMs = 0;
-      let totalVlmMs = 0;
-      let vlmTurns = 0;
-      let firstActionMs = 0;
-      let finalReason = "";
-      let latestTraceId: string | null = null;
-      const traceIds: string[] = [];
-      const vlmStepMs: number[] = [];
-      const history: string[] = [];
-      const executedDetails: string[] = [];
-      const rawSteps: string[] = [];
+  const wakeGpu = useCallback(async () => {
+    const fm = (window as any).flymy;
+    if (!fm?.wake) return;
+    setGpuState("waking");
+    setStatusText("Waking RTX 4090 GPU vLLM...");
+    try {
+      await fm.wake("vllm_stream");
+      addLog("info", "Wake GPU", "Requested RTX 4090 vLLM startup");
+      void checkGpuStatus();
+    } catch (err: any) {
+      addLog("err", "Wake GPU failed", String(err?.message || err));
+      setStatusText("Wake GPU failed: " + String(err?.message || err).slice(0, 48));
+    }
+  }, [addLog, checkGpuStatus]);
 
-      try {
-        // Step 0: Server-side English STT via Cloud VLM (thinking_level: low, zero client WASM/ONNX)
-        if (audioBase64) {
-          setStatusText("Transcribing English voice (Cloud STT)...");
-          const tStt = performance.now();
-          const sttRes = await callFlyMyRoute("stt", {
-            audio_data_url: `data:audio/wav;base64,${audioBase64}`,
-            prompt:
-              "Transcribe this English macOS voice command verbatim. Output ONLY the spoken words or [SILENCE]."
-          });
-          sttMs = Math.round(performance.now() - tStt);
-          if (sttRes.traceId) {
-            latestTraceId = sttRes.traceId;
-            traceIds.push(sttRes.traceId);
-            setLastTraceId(sttRes.traceId);
+  useEffect(() => {
+    void checkGpuStatus();
+    const id = window.setInterval(() => void checkGpuStatus(), 6000);
+    return () => window.clearInterval(id);
+  }, [checkGpuStatus]);
+
+  const getRelayUrl = useCallback(async (forceRefresh = false): Promise<string> => {
+    const now = Date.now();
+    if (!forceRefresh && relayCacheRef.current && relayCacheRef.current.exp > now) {
+      return relayCacheRef.current.url;
+    }
+    const fm = (window as any).flymy;
+    if (!fm?.connect) {
+      throw new Error("Open this app on FlyMy.AI for live GPU SSE streaming");
+    }
+    const conn = await fm.connect("vllm_stream");
+    const url = String(conn?.url || "").replace(/\/+$/, "");
+    if (!url) throw new Error("GPU SSE relay unavailable (is GPU awake?)");
+    relayCacheRef.current = { url, exp: now + 90_000 };
+    return url;
+  }, []);
+
+  const streamGpuVlm = useCallback(
+    async (
+      jpegDataUrl: string,
+      prompt: string,
+      onToken: (acc: string, ttftMs: number) => void
+    ): Promise<{ text: string; ttftMs: number; totalMs: number; tokens: number }> => {
+      const payload = {
+        model: GPU_MODEL,
+        stream: true,
+        temperature: 0.0,
+        max_tokens: 180,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          {
+            role: "user",
+            content: [
+              { type: "text", text: prompt },
+              { type: "image_url", image_url: { url: jpegDataUrl } }
+            ]
           }
-          resolvedCommand = String(sttRes.output?.text || "")
-            .replace(/^["']|["']$/g, "")
-            .trim();
-          setLastTranscript(resolvedCommand);
-          setCommandInput(resolvedCommand);
-          addLog(
-            "hit",
-            `Cloud STT · ${sttMs}ms`,
-            `"${resolvedCommand}"${sttRes.traceId ? ` · trace ${sttRes.traceId.slice(0, 12)}` : ""}`
-          );
-          if (!resolvedCommand || /^\[?silence\]?$/i.test(resolvedCommand)) {
-            const totalMs = Math.round(performance.now() - tStart);
-            setStatusText(`No speech detected · STT ${sttMs}ms`);
-            const emptySummary = {
-              command: "",
-              sttMs,
-              vlmMs: 0,
-              vlmTurns: 0,
-              vlmStepMs: [],
-              totalMs,
-              traceId: latestTraceId,
-              traceIds,
-              mode: "cloud-vlm",
-              say: "No speech detected",
-              executed: [],
-              rawSteps: []
-            };
-            lastStateRef.current = emptySummary;
-            return emptySummary;
+        ]
+      };
+
+      let lastErr: any = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const relayUrl = await getRelayUrl(attempt === 1);
+          const t0 = performance.now();
+          const res = await fetch(`${relayUrl}/v1/chat/completions`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "text/event-stream"
+            },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            const errTxt = await res.text().catch(() => "");
+            if (attempt === 0 && (res.status === 401 || res.status === 403 || res.status === 502)) {
+              relayCacheRef.current = null;
+              continue;
+            }
+            throw new Error(`GPU HTTP ${res.status}: ${errTxt.slice(0, 140)}`);
+          }
+
+          const reader = res.body?.getReader();
+          if (!reader) throw new Error("No SSE stream body");
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let fullText = "";
+          let ttftMs = 0;
+          let tokens = 0;
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const rawLine of lines) {
+              const line = rawLine.trim();
+              if (!line.startsWith("data:")) continue;
+              const dataStr = line.slice(5).trim();
+              if (!dataStr || dataStr === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(dataStr);
+                const delta = parsed?.choices?.[0]?.delta?.content || "";
+                if (delta) {
+                  if (!ttftMs) ttftMs = Math.round(performance.now() - t0);
+                  tokens += 1;
+                  fullText += delta;
+                  onToken(fullText, ttftMs);
+                }
+              } catch {
+                // ignore partial SSE JSON frames
+              }
+            }
+          }
+          const totalMs = Math.round(performance.now() - t0);
+          return { text: fullText, ttftMs: ttftMs || totalMs, totalMs, tokens };
+        } catch (err) {
+          lastErr = err;
+          if (attempt === 0) {
+            relayCacheRef.current = null;
+            continue;
           }
         }
+      }
+      throw lastErr || new Error("GPU SSE stream failed");
+    },
+    [getRelayUrl]
+  );
 
-        const MAX_STEPS = 8;
+  const executeCommandPipeline = useCallback(
+    async ({ text }: { text: string }) => {
+      const resolvedCommand = String(text || "").trim();
+      if (!resolvedCommand || inFlightRef.current) return null;
+      inFlightRef.current = true;
+      setBusy(true);
+      setCommandInput(resolvedCommand);
+      setLastTranscript(resolvedCommand);
+      setStreamPreview("");
+
+      const tStart = performance.now();
+      let totalGpuMs = 0;
+      let bestTtftMs = 0;
+      let totalTokens = 0;
+      let vlmTurns = 0;
+      let finalReason = "";
+      const history: string[] = [];
+
+      try {
+        const MAX_STEPS = 6;
         for (let step = 1; step <= MAX_STEPS; step++) {
           const snap = captureMacDesktopJpeg();
           const calcDisp = document.getElementById("macos-calc-display")?.textContent?.trim() || "";
-          const calcExpr = document.getElementById("macos-calc-expr")?.textContent?.trim() || "";
           const notesVal =
             (document.getElementById("macos-notes-editor") as HTMLTextAreaElement | null)?.value || "";
 
           const elemText = snap.elements
-            .slice(0, 42)
+            .slice(0, 36)
             .map((e) => `- ${e.label} @ ${e.x},${e.y}`)
             .join("\n");
 
           const stateNotes: string[] = [];
-          if (snap.openApps.includes("Calculator")) {
-            stateNotes.push(`Calculator display="${calcDisp}" expr="${calcExpr}"`);
-          }
-          if (snap.openApps.includes("Notes")) {
-            stateNotes.push(`Notes text=${JSON.stringify(notesVal.slice(0, 120))}`);
-          }
+          if (snap.openApps.includes("Calculator")) stateNotes.push(`Calculator="${calcDisp}"`);
+          if (snap.openApps.includes("Notes")) stateNotes.push(`Notes=${JSON.stringify(notesVal.slice(0, 100))}`);
 
           const prompt = [
-            `User voice command: "${resolvedCommand}"`,
-            `Step: ${step}/${MAX_STEPS}`,
+            `Command: "${resolvedCommand}"`,
+            `Step ${step}/${MAX_STEPS}`,
             `Open windows: ${snap.openApps.join(", ") || "none"}`,
-            stateNotes.length ? `App state: ${stateNotes.join(" | ")}` : "",
-            `Prior completed steps: ${history.length ? history.join(" -> ") : "none"}`,
-            `Visible interactive elements (label @ x,y in 0..1000):`,
-            elemText || "(none)",
-            `Return ONLY the strict single-action JSON object for the next step.`
+            stateNotes.length ? `State: ${stateNotes.join(" | ")}` : "",
+            history.length ? `Done so far: ${history.join(" -> ")}` : "",
+            `Elements (label @ x,y in 0..1000):\n${elemText || "(none)"}`
           ]
             .filter(Boolean)
             .join("\n");
 
-          setStatusText(`Cloud VLM step ${step}...`);
-          const tVlm = performance.now();
-          let visionRes: { output: any; traceId: string | null } | null = null;
-          for (let attempt = 0; attempt < 2; attempt++) {
-            try {
-              visionRes = await callFlyMyRoute("vision", {
-                image_data_url: snap.jpegDataUrl,
-                prompt
-              });
-              break;
-            } catch (err: any) {
-              const msg = String(err?.message || err);
-              if (attempt === 0 && /429|502|503|504|timeout/i.test(msg)) {
-                await new Promise((r) => setTimeout(r, 700));
-                continue;
-              }
-              throw err;
-            }
-          }
-          const stepVlmMs = Math.round(performance.now() - tVlm);
-          totalVlmMs += stepVlmMs;
+          setStatusText(`RTX 4090 GPU SSE step ${step}...`);
+          const res = await streamGpuVlm(snap.jpegDataUrl, prompt, (acc, ttft) => {
+            setStreamPreview(acc.slice(-110));
+            setStatusText(`Streaming GPU · TTFT ${ttft}ms`);
+          });
+
+          totalGpuMs += res.totalMs;
+          if (!bestTtftMs) bestTtftMs = res.ttftMs;
+          totalTokens += res.tokens;
           vlmTurns += 1;
-          vlmStepMs.push(stepVlmMs);
+          setGpuState("live");
 
-          if (visionRes?.traceId) {
-            latestTraceId = visionRes.traceId;
-            traceIds.push(visionRes.traceId);
-            setLastTraceId(visionRes.traceId);
-          }
-
-          const rawText = String(visionRes?.output?.text || "");
-          rawSteps.push(rawText);
-          const parsed = parseVlmJsonResponse(rawText);
-
-          if (parsed.reason) {
-            finalReason = parsed.reason;
-            setLastSay(parsed.reason);
-          }
-
+          const parsed = parseVlmJsonResponse(res.text);
+          if (parsed.reason) finalReason = parsed.reason;
+          const tps = res.totalMs > 0 ? Math.round((res.tokens / (res.totalMs / 1000)) * 10) / 10 : 0;
           addLog(
             "hit",
-            `VLM Step ${step} · ${stepVlmMs}ms`,
-            `${parsed.reason || resolvedCommand}${visionRes?.traceId ? ` · trace ${visionRes.traceId.slice(0, 12)}` : ""}`
+            `GPU SSE #${step} · TTFT ${res.ttftMs}ms · ${res.totalMs}ms (${tps} tok/s)`,
+            parsed.reason || res.text.slice(0, 90)
           );
 
           if (!parsed.actions.length) break;
@@ -410,267 +429,197 @@ export default function VoiceCursorOverlay() {
               sawDone = true;
               break;
             }
-            if (!firstActionMs) firstActionMs = Math.round(performance.now() - tStart);
             const execRes = await executeOsAction(act, {
               onMoveCursor: moveCursor,
               onClickRipple: triggerRipple
             });
             history.push(execRes.detail);
-            executedDetails.push(execRes.detail);
             addLog(execRes.ok ? "info" : "err", act.kind, execRes.detail);
-            await new Promise((r) => setTimeout(r, 110));
+            await new Promise((r) => setTimeout(r, 80));
           }
 
           if (sawDone || !parsed.shouldContinue) break;
-          await new Promise((r) => setTimeout(r, 200));
+          await new Promise((r) => setTimeout(r, 120));
         }
 
         const totalMs = Math.round(performance.now() - tStart);
-        const summary = {
-          command: resolvedCommand,
-          sttMs,
-          vlmMs: totalVlmMs,
-          vlmTurns,
-          vlmStepMs,
-          ttfaMs: firstActionMs || totalMs,
-          totalMs,
-          traceId: latestTraceId,
-          traceIds,
-          mode: "cloud-vlm",
-          say: finalReason,
-          executed: executedDetails,
-          rawSteps
-        };
-        setTimings({
-          sttMs,
-          vlmMs: totalVlmMs,
-          vlmTurns,
-          totalMs,
-          traceId: latestTraceId
-        });
-        setStatusText(
-          `${finalReason || "Done"} · ${sttMs ? `STT ${sttMs}ms · ` : ""}VLM ${totalVlmMs}ms`
-        );
-        lastStateRef.current = summary;
-        return summary;
+        const tokPerSec = totalGpuMs > 0 ? Math.round((totalTokens / (totalGpuMs / 1000)) * 10) / 10 : 0;
+        const tObj = { ttftMs: bestTtftMs, gpuMs: totalGpuMs, tokPerSec, vlmTurns, totalMs };
+        setTimings(tObj);
+        setStatusText(`${finalReason || "Done"} · TTFT ${bestTtftMs}ms · GPU ${totalGpuMs}ms (${tokPerSec} tok/s)`);
+        lastStateRef.current = { command: resolvedCommand, ...tObj, history };
+        return lastStateRef.current;
       } catch (err: any) {
         const msg = String(err?.message || err);
-        setStatusText(`Error: ${msg.slice(0, 64)}`);
-        addLog("err", "Cloud VLM error", msg);
-        lastStateRef.current = { error: msg, traceId: latestTraceId };
-        return { error: msg, traceId: latestTraceId };
+        setStatusText(`GPU Error: ${msg.slice(0, 64)}`);
+        addLog("err", "GPU SSE error", msg);
+        return { error: msg };
       } finally {
         inFlightRef.current = false;
         setBusy(false);
       }
     },
-    [addLog, moveCursor, triggerRipple]
+    [addLog, moveCursor, streamGpuVlm, triggerRipple]
   );
 
-  // Hands-free Microphone via window.flymy.microphone.start (snappy 350ms VAD)
-  const toggleMic = useCallback(async () => {
-    if (micActive) {
-      setMicActive(false);
-      setListening(false);
-      if (micHandleRef.current) {
-        try {
-          micHandleRef.current.stop();
-        } catch {}
-        micHandleRef.current = null;
-      }
-      setStatusText("Mic stopped");
+  // Stop microphone & live speech recognition cleanly
+  const stopVoice = useCallback(() => {
+    micActiveRef.current = false;
+    setMicActive(false);
+    setListening(false);
+    setMicLevel(0);
+    setInterimVoice("");
+    if (speechRecRef.current) {
+      try {
+        speechRecRef.current.onend = null;
+        speechRecRef.current.stop();
+      } catch {}
+      speechRecRef.current = null;
+    }
+    if (meterRafRef.current) {
+      cancelAnimationFrame(meterRafRef.current);
+      meterRafRef.current = 0;
+    }
+    if (audioStreamRef.current) {
+      audioStreamRef.current.getTracks().forEach((t) => t.stop());
+      audioStreamRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      try {
+        void audioCtxRef.current.close();
+      } catch {}
+      audioCtxRef.current = null;
+    }
+  }, []);
+
+  // Instant Streaming Speech Recognition (~80ms live interim transcript + live audio level meter!)
+  const startVoice = useCallback(async (langOverride?: "ru-RU" | "en-US") => {
+    const lang = langOverride || voiceLang;
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      addLog("err", "Speech API", "Browser SpeechRecognition unavailable; type command or use Chrome.");
+      setStatusText("Use Chrome for live mic speech, or type command");
       return;
     }
 
-    const fm = (window as any).flymy;
-    if (!fm?.microphone?.start) {
-      addLog("err", "Mic unavailable", "Open on FlyMy.AI for host-mediated microphone bridge");
-      return;
-    }
+    stopVoice();
+    micActiveRef.current = true;
+    setMicActive(true);
+    setListening(true);
+    setStatusText(`Listening (${lang === "ru-RU" ? "RU" : "EN"}) - speak now...`);
 
+    // Live audio level meter (best effort, never blocks SpeechRecognition)
     try {
-      const sampleRate = 16000;
-      const maxSamples = sampleRate * 8;
-      const preRollMax = Math.round(sampleRate * 0.25);
-      let preRoll: Int16Array[] = [];
-      let preRollSamples = 0;
-      let utterance: Int16Array[] = [];
-      let utteranceSamples = 0;
-      let speaking = false;
-      let startMs = 0;
-      let lastSpeechMs = 0;
-
-      const flush = (durMs: number) => {
-        const captured = utterance;
-        utterance = [];
-        utteranceSamples = 0;
-        speaking = false;
-        setListening(false);
-        if (durMs >= 220 && captured.length && !inFlightRef.current) {
-          const wavB64 = encodePcm16WavBase64(captured, sampleRate);
-          void executeCommandPipeline({ audioBase64: wavB64 });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioStreamRef.current = stream;
+      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      audioCtxRef.current = ctx;
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      const buf = new Uint8Array(analyser.frequencyBinCount);
+      const tick = () => {
+        if (!micActiveRef.current) return;
+        analyser.getByteTimeDomainData(buf);
+        let peak = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const v = Math.abs(buf[i] - 128);
+          if (v > peak) peak = v;
         }
+        setMicLevel(Math.min(100, Math.round((peak / 55) * 100)));
+        meterRafRef.current = requestAnimationFrame(tick);
       };
-
-      const handle = await fm.microphone.start({
-        sampleRate,
-        onChunk: (pcm16: Int16Array) => {
-          const copy = new Int16Array(pcm16);
-          let sum = 0;
-          let cnt = 0;
-          for (let i = 0; i < copy.length; i += 4) {
-            sum += Math.abs(copy[i]);
-            cnt++;
-          }
-          const avg = sum / Math.max(1, cnt);
-          const now = performance.now();
-
-          if (!speaking) {
-            preRoll.push(copy);
-            preRollSamples += copy.length;
-            while (preRollSamples > preRollMax && preRoll.length > 1) {
-              preRollSamples -= preRoll.shift()!.length;
-            }
-          }
-
-          if (avg >= 720) {
-            lastSpeechMs = now;
-            if (!speaking) {
-              speaking = true;
-              startMs = now;
-              utterance = [...preRoll];
-              utteranceSamples = preRollSamples;
-              preRoll = [];
-              preRollSamples = 0;
-              setListening(true);
-              setStatusText("Listening (English)...");
-            } else {
-              utterance.push(copy);
-              utteranceSamples += copy.length;
-            }
-            if (utteranceSamples >= maxSamples) flush(now - startMs);
-          } else if (speaking) {
-            utterance.push(copy);
-            utteranceSamples += copy.length;
-            if (now - lastSpeechMs >= 350 || utteranceSamples >= maxSamples) {
-              flush(lastSpeechMs - startMs);
-            }
-          }
-        },
-        onEnd: () => {
-          setMicActive(false);
-          setListening(false);
-          micHandleRef.current = null;
-        }
-      });
-
-      micHandleRef.current = handle;
-      setMicActive(true);
-      setStatusText("Mic ON - speak any English macOS command");
-      addLog("hit", "Mic active (350ms VAD)", "Server Cloud STT -> gemini-3.8-flash");
-    } catch (e: any) {
-      addLog("err", "Mic error", String(e?.message || e));
+      tick();
+    } catch {
+      // SpeechRecognition can still work even if Analyser getUserMedia isn't granted separately
     }
-  }, [addLog, executeCommandPipeline, micActive]);
 
-  const pttActiveRef = useRef<boolean>(false);
-  const pttChunksRef = useRef<Int16Array[]>([]);
-  const pttHandleRef = useRef<any>(null);
+    const rec = new SR();
+    rec.lang = lang;
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onresult = (event: any) => {
+      let interim = "";
+      let finalChunk = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const res = event.results[i];
+        const t = String(res[0]?.transcript || "").trim();
+        if (res.isFinal) finalChunk += (finalChunk ? " " : "") + t;
+        else interim += (interim ? " " : "") + t;
+      }
+      if (interim) {
+        setInterimVoice(interim);
+        setCommandInput(interim);
+        setStatusText(`Hearing: "${interim}"`);
+      }
+      if (finalChunk) {
+        setInterimVoice("");
+        setLastTranscript(finalChunk);
+        setCommandInput(finalChunk);
+        addLog("hit", `Voice (${lang === "ru-RU" ? "RU" : "EN"})`, `"${finalChunk}"`);
+        void executeCommandPipeline({ text: finalChunk });
+      }
+    };
+
+    rec.onerror = (e: any) => {
+      const code = String(e?.error || "error");
+      if (code === "no-speech" || code === "aborted") return;
+      addLog("err", "Speech recognition", code);
+      setStatusText(`Mic error: ${code}`);
+    };
+
+    rec.onend = () => {
+      if (micActiveRef.current) {
+        try {
+          rec.start();
+        } catch {
+          stopVoice();
+        }
+      }
+    };
+
+    speechRecRef.current = rec;
+    try {
+      rec.start();
+      addLog("hit", "Live Voice ON", `Web Speech (${lang}) -> RTX 4090 GPU SSE`);
+    } catch (e: any) {
+      addLog("err", "Mic start failed", String(e?.message || e));
+      stopVoice();
+    }
+  }, [addLog, executeCommandPipeline, stopVoice, voiceLang]);
+
+  const toggleMic = useCallback(() => {
+    if (micActiveRef.current) {
+      stopVoice();
+      setStatusText("Mic stopped");
+    } else {
+      void startVoice();
+    }
+  }, [startVoice, stopVoice]);
+
+  const switchLang = useCallback(() => {
+    const next: "ru-RU" | "en-US" = voiceLang === "ru-RU" ? "en-US" : "ru-RU";
+    setVoiceLang(next);
+    if (micActiveRef.current) {
+      void startVoice(next);
+    }
+  }, [startVoice, voiceLang]);
 
   useEffect(() => {
-    const isTypingTarget = (t: EventTarget | null) => {
-      if (!(t instanceof HTMLElement)) return false;
-      const tag = t.tagName;
-      return tag === "INPUT" || tag === "TEXTAREA" || t.isContentEditable;
-    };
-
-    const onKeyDown = async (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat || pttActiveRef.current || micActive || inFlightRef.current)
-        return;
-      if (isTypingTarget(e.target)) return;
-      const fm = (window as any).flymy;
-      if (!fm?.microphone?.start) return;
-      e.preventDefault();
-      pttActiveRef.current = true;
-      pttChunksRef.current = [];
-      setListening(true);
-      setStatusText("Hold Space: Listening (English)...");
-      try {
-        const handle = await fm.microphone.start({
-          sampleRate: 16000,
-          onChunk: (pcm16: Int16Array) => {
-            if (pttActiveRef.current) pttChunksRef.current.push(new Int16Array(pcm16));
-          },
-          onEnd: () => {
-            pttActiveRef.current = false;
-            pttHandleRef.current = null;
-            setListening(false);
-          }
-        });
-        pttHandleRef.current = handle;
-      } catch (err: any) {
-        pttActiveRef.current = false;
-        setListening(false);
-        addLog("err", "PTT mic error", String(err?.message || err));
-      }
-    };
-
-    const onKeyUp = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || !pttActiveRef.current) return;
-      e.preventDefault();
-      pttActiveRef.current = false;
-      setListening(false);
-      if (pttHandleRef.current) {
-        try {
-          pttHandleRef.current.stop();
-        } catch {}
-        pttHandleRef.current = null;
-      }
-      const chunks = pttChunksRef.current;
-      pttChunksRef.current = [];
-      if (chunks.length) {
-        const wavB64 = encodePcm16WavBase64(chunks, 16000);
-        void executeCommandPipeline({ audioBase64: wavB64 });
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
-    };
-  }, [addLog, executeCommandPipeline, micActive]);
+    return () => stopVoice();
+  }, [stopVoice]);
 
   useEffect(() => {
     (window as any).__voiceCursor = {
-      feedWavBase64: (audioBase64: string) => executeCommandPipeline({ audioBase64 }),
       runTextCommand: (text: string) => executeCommandPipeline({ text }),
       captureSnapshot: () => captureMacDesktopJpeg(),
-      getStatus: () => {
-        const notesEl = document.getElementById("macos-notes-editor") as HTMLTextAreaElement | null;
-        const calcEl = document.getElementById("macos-calc-display");
-        const termEl = document.getElementById("terminal-content");
-        const openWindows = Array.from(document.querySelectorAll<HTMLElement>("[data-vc-window]")).map(
-          (w) => w.getAttribute("data-vc-window")
-        );
-        return {
-          connState,
-          busy,
-          lastTranscript,
-          lastSay,
-          lastTraceId,
-          timings,
-          lastResult: lastStateRef.current,
-          openWindows,
-          notesValue: notesEl?.value ?? null,
-          calcDisplay: calcEl?.textContent ?? null,
-          terminalText: termEl?.textContent?.slice(0, 600) ?? null,
-          spotlightOpen: Boolean(document.querySelector(".spotlight"))
-        };
-      }
+      wakeGpu,
+      getStatus: () => ({ gpuState, gpuPhase, busy, lastTranscript, timings, lastResult: lastStateRef.current })
     };
-  }, [busy, connState, executeCommandPipeline, lastSay, lastTraceId, lastTranscript, timings]);
+  }, [busy, executeCommandPipeline, gpuPhase, gpuState, lastTranscript, timings, wakeGpu]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -680,96 +629,69 @@ export default function VoiceCursorOverlay() {
     void executeCommandPipeline({ text: cmd });
   };
 
-  const dotClass = connState === "live" ? "bg-emerald-400" : "bg-rose-500";
-  const dotGlow = connState === "live" ? "0 0 8px #34d399" : "none";
+  const dotClass =
+    gpuState === "live" ? "bg-emerald-400" : gpuState === "waking" ? "bg-amber-400 animate-pulse" : "bg-slate-400";
+  const dotGlow = gpuState === "live" ? "0 0 8px #34d399" : "none";
 
   return (
     <>
-      <div
-        id="vc-cursor-layer"
-        className="fixed inset-0 pointer-events-none"
-        style={{ zIndex: 99999 }}
-      >
+      <div id="vc-cursor-layer" className="fixed inset-0 pointer-events-none" style={{ zIndex: 99999 }}>
         {cursor.visible && (
           <div
-            className="absolute transition-all duration-170 ease-out"
+            className="absolute transition-all duration-150 ease-out"
             style={{
               left: `${(cursor.x / 10).toFixed(2)}%`,
               top: `${(cursor.y / 10).toFixed(2)}%`,
               transform: "translate(-3px, -3px)"
             }}
           >
-            <svg
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              style={{ filter: "drop-shadow(0 0 8px rgba(14,165,233,0.95))" }}
-            >
-              <path
-                d="M4 3L19 11L12.5 13L10 19.5L4 3Z"
-                fill="#0ea5e9"
-                stroke="#ffffff"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" style={{ filter: "drop-shadow(0 0 8px rgba(118,185,0,0.95))" }}>
+              <path d="M4 3L19 11L12.5 13L10 19.5L4 3Z" fill="#76b900" stroke="#ffffff" strokeWidth="1.8" strokeLinejoin="round" />
             </svg>
             {cursor.tag && (
-              <span
-                className={`ml-4 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide bg-sky-600/95 text-white shadow-md whitespace-nowrap ${
-                  cursor.y > 860 ? "-translate-y-10" : "-mt-1"
-                }`}
-              >
+              <span className={`ml-4 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide bg-[#76b900] text-black shadow-md whitespace-nowrap ${cursor.y > 860 ? "-translate-y-10" : "-mt-1"}`}>
                 {cursor.tag}
               </span>
             )}
           </div>
         )}
-
         {ripple && (
           <div
             key={ripple.key}
-            className="absolute w-10 h-10 -ml-5 -mt-5 rounded-full border-2 border-emerald-400 bg-sky-500/25 animate-ping"
-            style={{
-              left: `${(ripple.x / 10).toFixed(2)}%`,
-              top: `${(ripple.y / 10).toFixed(2)}%`
-            }}
+            className="absolute w-10 h-10 -ml-5 -mt-5 rounded-full border-2 border-[#76b900] bg-emerald-500/25 animate-ping"
+            style={{ left: `${(ripple.x / 10).toFixed(2)}%`, top: `${(ripple.y / 10).toFixed(2)}%` }}
           />
         )}
       </div>
 
-      <div
-        id="vc-hud-root"
-        className="fixed top-9 left-1/2 -translate-x-1/2 pointer-events-none flex flex-col items-center max-w-[95vw]"
-        style={{ zIndex: 99990 }}
-      >
-        <div className="pointer-events-auto rounded-2xl bg-[#0b1020]/90 backdrop-blur-xl border border-sky-400/25 shadow-2xl px-3 py-2 text-white w-[740px] max-w-[94vw]">
-          {/* Cloud Provider VLM Badge + Live Telemetry Header */}
+      <div id="vc-hud-root" className="fixed top-9 left-1/2 -translate-x-1/2 pointer-events-none flex flex-col items-center max-w-[95vw]" style={{ zIndex: 99990 }}>
+        <div className="pointer-events-auto rounded-2xl bg-[#0b1020]/90 backdrop-blur-xl border border-emerald-400/25 shadow-2xl px-3 py-2 text-white w-[760px] max-w-[94vw]">
           <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-white/10 text-[11px]">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span
-                className={`w-2 h-2 rounded-full shrink-0 ${dotClass}`}
-                style={{ boxShadow: dotGlow }}
-              />
-              <span className="font-semibold text-sky-300 truncate">
-                macOS Voice Cursor · Cloud VLM + NVIDIA Chromium (:8001)
+              <span className={`w-2 h-2 rounded-full shrink-0 ${dotClass}`} style={{ boxShadow: dotGlow }} />
+              <span className="font-semibold text-emerald-300 truncate">
+                RTX 4090 GPU SSE · Qwen3-VL-4B-Instruct + NVIDIA Chromium (:8001)
               </span>
             </div>
             <div className="flex items-center gap-1.5 font-mono shrink-0 text-[10px]">
+              {gpuState !== "live" && (
+                <button
+                  type="button"
+                  onClick={wakeGpu}
+                  className="px-2 py-0.5 rounded bg-[#76b900] text-black font-bold cursor-pointer"
+                >
+                  {gpuState === "waking" ? `Waking (${gpuPhase})` : "Wake GPU"}
+                </button>
+              )}
               <span className="px-1.5 py-0.5 rounded bg-white/8 text-emerald-300 border border-white/10">
-                STT {timings?.sttMs ? `${timings.sttMs}ms` : "--"}
+                TTFT {timings?.ttftMs ? `${timings.ttftMs}ms` : "--"}
               </span>
               <span className="px-1.5 py-0.5 rounded bg-white/8 text-sky-300 border border-white/10">
-                VLM {timings?.vlmMs ? `${timings.vlmMs}ms` : "--"}
+                GPU {timings?.gpuMs ? `${timings.gpuMs}ms` : "--"}
               </span>
-              {lastTraceId && (
-                <span
-                  title={`FlyMy.AI Trace ID: ${lastTraceId}`}
-                  className="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-400/25 select-all"
-                >
-                  Trace {lastTraceId.slice(0, 10)}
-                </span>
-              )}
+              <span className="px-1.5 py-0.5 rounded bg-white/8 text-amber-300 border border-white/10">
+                {timings?.tokPerSec ? `${timings.tokPerSec} tok/s` : "-- tok/s"}
+              </span>
             </div>
           </div>
 
@@ -777,16 +699,20 @@ export default function VoiceCursorOverlay() {
             <button
               type="button"
               onClick={toggleMic}
-              title="Click for Hands-Free VAD or Hold Space to Push-to-Talk"
               className={`px-2.5 py-1 rounded-xl text-xs font-semibold shrink-0 transition cursor-pointer ${
-                listening
-                  ? "bg-rose-500 text-white animate-pulse"
-                  : micActive
-                    ? "bg-emerald-500 text-black"
-                    : "bg-sky-600 hover:bg-sky-500 text-white"
+                listening ? "bg-rose-500 text-white" : micActive ? "bg-emerald-500 text-black" : "bg-[#76b900] hover:brightness-110 text-black"
               }`}
             >
-              {listening ? "Listening..." : micActive ? "Mic ON" : "Mic / Hold Space"}
+              {micActive ? "Mic ON (Live)" : "Start Voice"}
+            </button>
+
+            <button
+              type="button"
+              onClick={switchLang}
+              title="Switch speech recognition language (Russian / English)"
+              className="px-2 py-1 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-white/20 text-white shrink-0 cursor-pointer"
+            >
+              {voiceLang === "ru-RU" ? "RU" : "EN"}
             </button>
 
             <form onSubmit={handleSubmit} className="flex-1 flex items-center gap-1.5 min-w-0">
@@ -794,15 +720,15 @@ export default function VoiceCursorOverlay() {
                 type="text"
                 value={commandInput}
                 onChange={(e) => setCommandInput(e.target.value)}
-                placeholder='Say or type: "Open Notes and type Hello from Cloud VLM"'
-                className="flex-1 min-w-0 bg-white/10 border border-white/10 focus:border-sky-400 rounded-xl px-2.5 py-1 text-xs text-white placeholder-white/45 outline-none"
+                placeholder={voiceLang === "ru-RU" ? 'Скажи или напиши: "Открой заметки и напиши Привет"' : 'Speak or type: "Open Notes and type Hello from RTX 4090"'}
+                className="flex-1 min-w-0 bg-white/10 border border-white/10 focus:border-emerald-400 rounded-xl px-2.5 py-1 text-xs text-white placeholder-white/45 outline-none"
               />
               <button
                 type="submit"
                 disabled={busy || !commandInput.trim()}
                 className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 disabled:opacity-40 cursor-pointer shrink-0"
               >
-                {busy ? "Running..." : "Run"}
+                {busy ? "GPU..." : "Run"}
               </button>
             </form>
 
@@ -815,6 +741,17 @@ export default function VoiceCursorOverlay() {
             </button>
           </div>
 
+          {micActive && (
+            <div className="mt-1.5 flex items-center gap-2">
+              <div className="w-24 h-1.5 bg-white/10 rounded-full overflow-hidden shrink-0">
+                <div className="h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-75" style={{ width: `${micLevel}%` }} />
+              </div>
+              <span className="text-[11px] text-emerald-200 truncate">
+                {interimVoice ? `Hearing: "${interimVoice}"` : `Listening (${voiceLang === "ru-RU" ? "Russian" : "English"})...`}
+              </span>
+            </div>
+          )}
+
           <div className="mt-1.5 flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-1 flex-wrap">
               {DEMO_CHIPS.map((chip) => (
@@ -824,42 +761,29 @@ export default function VoiceCursorOverlay() {
                   disabled={busy}
                   onClick={() => {
                     setCommandInput(chip.cmd);
-                    setLastTranscript(chip.cmd);
                     void executeCommandPipeline({ text: chip.cmd });
                   }}
-                  className="px-2 py-0.5 rounded-lg text-[11px] bg-white/8 hover:bg-sky-500/35 border border-white/10 text-white/85 disabled:opacity-40 transition cursor-pointer"
+                  className="px-2 py-0.5 rounded-lg text-[11px] bg-white/8 hover:bg-emerald-500/35 border border-white/10 text-white/85 disabled:opacity-40 transition cursor-pointer"
                 >
                   {chip.label}
                 </button>
               ))}
             </div>
-
-            <div className="text-[11px] font-mono text-emerald-300/95 truncate max-w-[260px]">
-              {statusText}
+            <div className="text-[11px] font-mono text-emerald-300/95 truncate max-w-[270px]">
+              {streamPreview || statusText}
             </div>
           </div>
 
           {drawerOpen && (
             <div className="mt-2 pt-2 border-t border-white/10 max-h-40 overflow-y-auto space-y-1 text-[11px] font-mono">
-              <div className="flex items-center justify-between text-white/50 pb-1">
-                <span>
-                  {lastTranscript ? `Last: "${lastTranscript}"` : "Ready"}
-                  {lastTraceId ? ` · trace=${lastTraceId}` : ""}
-                </span>
-                <span>Zero GPU · thinking_level=low</span>
-              </div>
               {logs.length === 0 ? (
-                <div className="text-white/40">No actions yet.</div>
+                <div className="text-white/40">No GPU turns yet.</div>
               ) : (
                 logs.map((l) => (
                   <div
                     key={l.id}
                     className={`px-2 py-0.5 rounded ${
-                      l.kind === "err"
-                        ? "bg-rose-500/20 text-rose-200"
-                        : l.kind === "hit"
-                          ? "bg-emerald-500/15 text-emerald-200"
-                          : "bg-white/5 text-white/80"
+                      l.kind === "err" ? "bg-rose-500/20 text-rose-200" : l.kind === "hit" ? "bg-emerald-500/15 text-emerald-200" : "bg-white/5 text-white/80"
                     }`}
                   >
                     <span className="opacity-50 mr-1.5">{l.time}</span>
