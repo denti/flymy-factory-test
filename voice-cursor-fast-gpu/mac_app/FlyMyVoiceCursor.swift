@@ -589,7 +589,12 @@ CRITICAL multi-step rules:
 1. NEVER emit DONE after only opening an app or URL if the user also asked to type a prompt, click something, search, or run an agent!
 2. If you need to visit a website (like FlyMy.AI) AND then type a task inside it:
    - Step 1: emit ONLY `U https://app.flymy.ai` (NO DONE!) so the next step gets the loaded FlyMy.AI page + its Elements!
-   - Step 2: once FlyMy.AI is visible on screen, click the prompt/chat input (using Elements @x,y), type the user's request (`T ...`), and press `H enter` -> then `DONE`!
+   - Step 2: once FlyMy.AI is visible on screen, ALWAYS click the textarea/input first (`C x y` from Elements), THEN type the user's request (`T ...`), THEN press `H enter` (or click the Run/Send button) -> then `DONE`!
+   Example Step 2 (if Elements has textarea:Ask...@512,560):
+   C 512 560
+   T Найди новости через Kinable и Tavily
+   H enter
+   DONE
 3. Check "Already done" so you never repeat opening the same app/URL twice.
 """
 
