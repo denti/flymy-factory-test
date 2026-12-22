@@ -8,6 +8,8 @@
     <string>FlyMy Voice Cursor</string>
     <key>CFBundleExecutable</key>
     <string>FlyMyVoiceCursor</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
     <string>ai.flymy.voice-cursor</string>
     <key>CFBundleInfoDictionaryVersion</key>

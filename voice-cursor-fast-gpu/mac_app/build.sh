@@ -5,6 +5,7 @@ APP="$DIR/FlyMy Voice Cursor.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$DIR/Info.plist" "$APP/Contents/Info.plist"
+[ -f "$DIR/AppIcon.icns" ] && cp "$DIR/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 SDK="/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk"
 [ -d "$SDK" ] || SDK="/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
 swiftc -O -sdk "$SDK" -target arm64-apple-macosx14.0 \
