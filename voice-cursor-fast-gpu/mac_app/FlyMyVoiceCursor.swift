@@ -44,6 +44,7 @@ enum MacAction {
     case scroll(Double, Double, Int32)
     case typeText(String)
     case hotkey([String])
+    case waitMs(Int)
     case done
 }
 
@@ -71,8 +72,12 @@ func parseDslLine(_ raw: String) -> MacAction? {
     s = s.trimmingCharacters(in: .whitespacesAndNewlines)
     if s.isEmpty { return nil }
     let up = s.uppercased()
-    if up == "DONE" || up == "WAIT" { return .done }
+    if up == "DONE" { return .done }
 
+    if up.hasPrefix("W ") || up.hasPrefix("WAIT ") {
+        let rest = s.split(separator: " ").dropFirst().first.flatMap { Int($0) } ?? 500
+        return .waitMs(max(100, min(3000, rest)))
+    }
     if up.hasPrefix("O ") {
         let appRaw = String(s.dropFirst(2)).trimmingCharacters(in: .whitespaces)
         let resolved = APP_ALIASES[appRaw.lowercased()] ?? appRaw
@@ -144,7 +149,7 @@ final class MacExecutor {
             if let ev = CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: pt, mouseButton: .left) {
                 ev.post(tap: .cghidEventTap)
             }
-            usleep(7_000)
+            usleep(6_000)
         }
     }
 
@@ -171,6 +176,7 @@ final class MacExecutor {
             u.flags = flags
             u.post(tap: .cghidEventTap)
         }
+        usleep(80_000)
     }
 
     static func typeUnicode(_ text: String) {
@@ -184,8 +190,9 @@ final class MacExecutor {
                 u.keyboardSetUnicodeString(stringLength: utf16.count, unicodeString: &utf16)
                 u.post(tap: .cghidEventTap)
             }
-            usleep(4_500)
+            usleep(4_000)
         }
+        usleep(60_000)
     }
 
     static func execute(_ action: MacAction, flashRing: @escaping @Sendable (CGPoint) -> Void) -> String {
@@ -197,13 +204,16 @@ final class MacExecutor {
         switch action {
         case .done:
             return "DONE"
+        case .waitMs(let ms):
+            usleep(UInt32(ms) * 1000)
+            return "wait(\(ms)ms)"
         case .openApp(let app):
             let p = Process()
             p.executableURL = URL(fileURLWithPath: "/usr/bin/open")
             p.arguments = ["-a", app]
             try? p.run()
             p.waitUntilExit()
-            usleep(350_000)
+            usleep(450_000)
             return "open -a \(app)"
         case .click(let xn, let yn, _), .doubleClick(let xn, let yn, _), .rightClick(let xn, let yn, _):
             let pt = CGPoint(x: bounds.origin.x + xn * bounds.width, y: bounds.origin.y + yn * bounds.height)
@@ -231,6 +241,7 @@ final class MacExecutor {
                 }
                 usleep(25_000)
             }
+            usleep(90_000)
             return "\(isRight ? "rightClick" : (clicks == 2 ? "doubleClick" : "click"))(\(Int(pt.x)),\(Int(pt.y)))"
         case .move(let xn, let yn):
             let pt = CGPoint(x: bounds.origin.x + xn * bounds.width, y: bounds.origin.y + yn * bounds.height)
@@ -242,10 +253,11 @@ final class MacExecutor {
             if let ev = CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: dy, wheel2: 0, wheel3: 0) {
                 ev.post(tap: .cghidEventTap)
             }
+            usleep(80_000)
             return "scroll(\(dy))"
         case .typeText(let text):
             typeUnicode(text)
-            return "type(\"\(text.prefix(28))\")"
+            return "type(\"\(text.prefix(32))\")"
         case .hotkey(let keys):
             postHotkey(keys)
             return "hotkey(\(keys.joined(separator: "+")))"
@@ -259,7 +271,6 @@ func captureDesktopJpeg(maxDim: Int, excludingWindowID: CGWindowID?) async throw
     let t0 = CFAbsoluteTimeGetCurrent()
     var cgImg: CGImage?
 
-    // Primary: native in-memory ScreenCaptureKit (excludes our floating HUD window!)
     if let content = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true),
        let display = content.displays.first {
         let excluded = content.windows.filter { excludingWindowID != nil && $0.windowID == excludingWindowID! }
@@ -286,7 +297,6 @@ func captureDesktopJpeg(maxDim: Int, excludingWindowID: CGWindowID?) async throw
         }
     }
 
-    // Fallback: native screencapture + ImageIO resize (zero sips overhead)
     let tmp = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("fmy_cap_\(UUID().uuidString).jpg")
     defer { try? FileManager.default.removeItem(at: tmp) }
     let p = Process()
@@ -295,7 +305,7 @@ func captureDesktopJpeg(maxDim: Int, excludingWindowID: CGWindowID?) async throw
     try p.run()
     p.waitUntilExit()
     guard let src = CGImageSourceCreateWithURL(tmp as CFURL, nil) else {
-        throw NSError(domain: "FlyMyVoiceCursor", code: 1, userInfo: [NSLocalizedDescriptionKey: "Screen Recording permission required in System Settings"])
+        throw NSError(domain: "FlyMyVoiceCursor", code: 1, userInfo: [NSLocalizedDescriptionKey: "Grant Screen Recording permission in System Settings"])
     }
     let thumbOpts: [CFString: Any] = [
         kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -318,35 +328,44 @@ func captureDesktopJpeg(maxDim: Int, excludingWindowID: CGWindowID?) async throw
     return ("data:image/jpeg;base64,\(raw.base64EncodedString())", raw.count, ms)
 }
 
-// MARK: - FlyMy.AI Direct GPU SSE Client
+// MARK: - FlyMy.AI Direct GPU SSE Client (Multi-Step Chain Aware)
 
 let MAC_SYSTEM_PROMPT = """
-You are an ultra-fast, accurate REAL macOS desktop controller running on Qwen3-VL-4B (understands Russian and English).
-You see the user's real Mac screen (HD screenshot). Coordinates are normalized 0..1000 (x=0 left..1000 right, y=0 top..1000 bottom).
-Output ONLY 1-4 raw DSL action lines (no markdown, no explanations):
+You are an ultra-fast, accurate REAL macOS multi-step desktop agent running on Qwen3-VL-4B (understands Russian and English).
+You see the user's real Mac screen (HD screenshot) plus any steps already completed. Coordinates are normalized 0..1000 (x=0 left..1000 right, y=0 top..1000 bottom).
+
+Output ONLY raw DSL action lines (no markdown, no explanations):
 O <App>           - launch/focus macOS app (Notes, Calculator, Terminal, Safari, Google Chrome, Finder, Telegram, Slack, System Settings, Cursor)
 C <x> <y>         - left-click visual target at 0..1000
 D <x> <y>         - double-click at 0..1000
 R <x> <y>         - right-click at 0..1000
 T <text>          - type exact Russian or English text
-H <keys>          - press hotkey (e.g. H cmd+w, H cmd+t, H cmd+n, H cmd+l, H cmd+space, H enter, H escape)
+H <keys>          - press hotkey (e.g. H cmd+n, H cmd+t, H cmd+w, H cmd+l, H cmd+space, H enter, H escape)
 S <x> <y> <dy>    - scroll at (x,y) by dy lines (negative=down, positive=up)
-DONE              - task complete
+W <ms>            - brief pause in ms (e.g. W 400)
+DONE              - emit DONE on the last line ONLY when the ENTIRE user request is finished!
+
+Multi-step chain rules:
+1. If all actions can run immediately in one sequence (like open Notes + Cmd+N + type text, or open Chrome + Cmd+T + type URL + Enter), emit ALL of them followed by DONE.
+2. If later steps depend on seeing a NEW screen/page first (like "open Chrome, search X, then click the first result" or "open Telegram, find Alex, send hello"), emit ONLY the actions up to the screen change and DO NOT emit DONE - you will automatically receive a fresh screenshot for the next step!
+3. Check "Already done" so you never repeat completed steps. Once the entire goal is achieved on screen, emit DONE.
 
 Examples:
-- "Открой заметки и напиши Привет" ->
+- "Открой заметки и напиши Привет с мака" ->
 O Notes
 H cmd+n
-T Привет
-- "Закрой текущее окно" ->
-H cmd+w
-- "Открой новую вкладку в хроме и напиши flymy.ai" ->
+T Привет с мака
+DONE
+
+- "Открой хром, зайди на flymy.ai и нажми Pricing" (Step 1, Chrome not on flymy.ai yet) ->
 O Google Chrome
 H cmd+t
 T https://flymy.ai
 H enter
-- "Кликни на иконку поиска" ->
-C 880 18
+
+- (Step 2, screenshot now shows flymy.ai with Pricing at 612,48) ->
+C 612 48
+DONE
 """
 
 actor FlyMyGpuClient {
@@ -420,27 +439,33 @@ actor FlyMyGpuClient {
         return (url, hdrs)
     }
 
-    func streamCommand(
+    func streamStep(
         imageDataUrl: String,
-        command: String,
+        goal: String,
+        stepNum: Int,
+        history: [String],
         screenSize: CGSize,
         frontApp: String,
         onLine: @escaping @Sendable (MacAction) -> Void
-    ) async throws -> (raw: String, ttftMs: Int, totalMs: Int) {
+    ) async throws -> (raw: String, ttftMs: Int, totalMs: Int, sawDone: Bool, actionCount: Int) {
+        let histBlock = history.isEmpty ? "none" : history.joined(separator: " -> ")
+        let userText = """
+        Goal: \(goal)
+        Step: \(stepNum) | Screen: \(Int(screenSize.width))x\(Int(screenSize.height)) | Active app: \(frontApp)
+        Already done: \(histBlock)
+        Output raw DSL lines for the immediate next actions (end with DONE if the entire goal is complete).
+        """
         let bodyObj: [String: Any] = [
             "model": GPU_MODEL,
             "stream": true,
             "temperature": 0.0,
-            "max_tokens": 96,
+            "max_tokens": 110,
             "messages": [
                 ["role": "system", "content": MAC_SYSTEM_PROMPT],
                 [
                     "role": "user",
                     "content": [
-                        [
-                            "type": "text",
-                            "text": "Cmd: \(command)\nScreen: \(Int(screenSize.width))x\(Int(screenSize.height)) | Active app: \(frontApp)\nOutput 1-4 raw DSL lines."
-                        ],
+                        ["type": "text", "text": userText],
                         ["type": "image_url", "image_url": ["url": imageDataUrl]]
                     ]
                 ]
@@ -473,6 +498,19 @@ actor FlyMyGpuClient {
                 var fullText = ""
                 var emittedCount = 0
                 var ttftMs = 0
+                var sawDone = false
+                var actionCount = 0
+
+                func emit(_ line: String) {
+                    guard let act = parseDslLine(line) else { return }
+                    if case .done = act {
+                        sawDone = true
+                    } else {
+                        actionCount += 1
+                        onLine(act)
+                    }
+                }
+
                 for try await line in bytes.lines {
                     let s = line.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard s.hasPrefix("data:") else { continue }
@@ -491,9 +529,7 @@ actor FlyMyGpuClient {
                         while emittedCount < lines.count - 1 {
                             let ready = lines[emittedCount].trimmingCharacters(in: .whitespaces)
                             emittedCount += 1
-                            if let act = parseDslLine(ready) {
-                                onLine(act)
-                            }
+                            emit(ready)
                         }
                     }
                 }
@@ -501,12 +537,10 @@ actor FlyMyGpuClient {
                 while emittedCount < lines.count {
                     let tail = lines[emittedCount].trimmingCharacters(in: .whitespaces)
                     emittedCount += 1
-                    if let act = parseDslLine(tail) {
-                        onLine(act)
-                    }
+                    emit(tail)
                 }
                 let totalMs = Int(((CFAbsoluteTimeGetCurrent() - t0) * 1000).rounded())
-                return (fullText.trimmingCharacters(in: .whitespacesAndNewlines), ttftMs == 0 ? totalMs : ttftMs, totalMs)
+                return (fullText.trimmingCharacters(in: .whitespacesAndNewlines), ttftMs == 0 ? totalMs : ttftMs, totalMs, sawDone, actionCount)
             } catch {
                 lastErr = error
                 relayUrl = nil
@@ -516,7 +550,7 @@ actor FlyMyGpuClient {
     }
 }
 
-// MARK: - Native On-Device Speech Recognizer (Push-To-Talk)
+// MARK: - Native Speech Recognizer (RU + EN Hybrid, Zero Hang)
 
 @MainActor
 final class NativeSpeechController {
@@ -533,12 +567,12 @@ final class NativeSpeechController {
     func requestPermissions(completion: @escaping @Sendable (Bool, String) -> Void) {
         SFSpeechRecognizer.requestAuthorization { auth in
             if auth != .authorized {
-                completion(false, "Speech Recognition permission denied (enable in System Settings)")
+                completion(false, "Allow Speech Recognition in System Settings -> Privacy")
                 return
             }
             AVCaptureDevice.requestAccess(for: .audio) { granted in
                 if !granted {
-                    completion(false, "Microphone permission denied (enable in System Settings)")
+                    completion(false, "Allow Microphone in System Settings -> Privacy")
                 } else {
                     completion(true, "OK")
                 }
@@ -556,9 +590,8 @@ final class NativeSpeechController {
         }
         let req = SFSpeechAudioBufferRecognitionRequest()
         req.shouldReportPartialResults = true
-        if recognizer.supportsOnDeviceRecognition {
-            req.requiresOnDeviceRecognition = true
-        }
+        // Use hybrid recognition so RU + EN always work even if offline Siri model isn't downloaded
+        req.requiresOnDeviceRecognition = false
         request = req
 
         let inputNode = audioEngine.inputNode
@@ -604,14 +637,18 @@ final class NativeSpeechController {
         }
         isListening = false
         if !immediate.isEmpty {
-            task?.cancel()
-            task = nil
-            request = nil
-            completion(immediate)
+            // Brief 120ms flush for trailing word, then fire immediately
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+                guard let self else { return }
+                let best = self.latestTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
+                self.task?.cancel()
+                self.task = nil
+                self.request = nil
+                completion(best.isEmpty ? immediate : best)
+            }
             return
         }
-        // Brief 280ms grace window if user released before the very first partial frame arrived
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
             guard let self else { return }
             let late = self.latestTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
             self.task?.cancel()
@@ -642,8 +679,7 @@ final class ClickRingOverlay {
 
     func flash(at cgPoint: CGPoint) {
         guard let screen = NSScreen.main else { return }
-        let size: CGFloat = 54
-        // Convert CG top-left coordinates to Cocoa bottom-left coordinates
+        let size: CGFloat = 56
         let cocoaY = screen.frame.height - cgPoint.y
         let rect = NSRect(x: cgPoint.x - size / 2, y: cocoaY - size / 2, width: size, height: size)
 
@@ -659,7 +695,7 @@ final class ClickRingOverlay {
         view.layer?.cornerRadius = size / 2
         view.layer?.borderWidth = 3.5
         view.layer?.borderColor = NSColor(calibratedRed: 0.13, green: 0.85, blue: 0.45, alpha: 0.95).cgColor
-        view.layer?.backgroundColor = NSColor(calibratedRed: 0.13, green: 0.85, blue: 0.45, alpha: 0.22).cgColor
+        view.layer?.backgroundColor = NSColor(calibratedRed: 0.13, green: 0.85, blue: 0.45, alpha: 0.24).cgColor
         w.contentView = view
         w.orderFrontRegardless()
         win = w
@@ -678,12 +714,43 @@ final class HoldButton: NSButton {
 
     override func mouseDown(with event: NSEvent) {
         onPressDown?()
-        // Track until mouseUp so release ALWAYS fires even if cursor leaves button
         while true {
             guard let next = window?.nextEvent(matching: [.leftMouseUp, .leftMouseDragged]) else { break }
             if next.type == .leftMouseUp { break }
         }
         onPressUp?()
+    }
+}
+
+// MARK: - Conflict-Free Global Push-To-Talk Hotkey Options
+
+enum PttHotkey: Int {
+    case rightOption = 0   // Right ⌥ (keyCode 61) - 100% free on MacBooks!
+    case rightCommand = 1  // Right ⌘ (keyCode 54)
+    case fnKey = 2         // Fn / 🌐 (keyCode 63)
+
+    var label: String {
+        switch self {
+        case .rightOption: return "Right ⌥"
+        case .rightCommand: return "Right ⌘"
+        case .fnKey: return "Fn 🌐"
+        }
+    }
+
+    var keyCode: UInt16 {
+        switch self {
+        case .rightOption: return 61
+        case .rightCommand: return 54
+        case .fnKey: return 63
+        }
+    }
+
+    func isFlagDown(_ flags: NSEvent.ModifierFlags) -> Bool {
+        switch self {
+        case .rightOption: return flags.contains(.option)
+        case .rightCommand: return flags.contains(.command)
+        case .fnKey: return flags.contains(.function)
+        }
     }
 }
 
@@ -694,9 +761,12 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
     private var panel: NSPanel!
     private var statusDot: NSView!
     private var pttBtn: HoldButton!
+    private var stopBtn: NSButton!
     private var inputField: NSTextField!
     private var langBtn: NSButton!
+    private var hotkeyPopup: NSPopUpButton!
     private var resPopup: NSPopUpButton!
+    private var permBtn: NSButton!
     private var statusLabel: NSTextField!
 
     private var gpuClient: FlyMyGpuClient!
@@ -704,12 +774,14 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
     private let ringOverlay = ClickRingOverlay()
 
     private var busy = false
+    private var cancelRequested = false
+    private var hotkey: PttHotkey = .rightOption
     private var hotkeyHeld = false
+    private var hotkeyPressedAt: CFAbsoluteTime = 0
+    private var hotkeyCancelledByCombo = false
     private var maxDim = 1440
-    private var globalMonitor: Any?
-    private var localMonitor: Any?
-    private var flagsMonitor: Any?
-    private var localFlagsMonitor: Any?
+
+    private var monitors: [Any] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
@@ -726,17 +798,20 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
 
         buildFloatingPanel()
         setupSpeechCallbacks()
-        setupGlobalOptionSpacePTT()
+        setupGlobalHoldHotkey()
+        refreshPermissionsUi()
 
-        // Check Accessibility permission gently on launch
-        _ = MacExecutor.isAccessibilityTrusted(prompt: false)
+        // Re-check Accessibility every 3s until granted
+        Timer.scheduledTimer(withTimeInterval: 3.0, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in self?.refreshPermissionsUi() }
+        }
 
         // Pre-warm GPU relay in background
         Task {
             do {
                 let sid = try await gpuClient.warmUp()
                 setDotColor(.systemGreen)
-                setStatus("GPU LIVE (\(sid.prefix(8))) · Hold ⌥Space or green button to speak")
+                setStatus("GPU LIVE (\(sid.prefix(8))) · Hold \(hotkey.label) anywhere to dictate (multi-step chains ready!)")
             } catch {
                 setDotColor(.systemOrange)
                 setStatus("GPU offline: \(error.localizedDescription)")
@@ -746,11 +821,11 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
 
     private func buildFloatingPanel() {
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        let width: CGFloat = 760
-        let height: CGFloat = 78
+        let width: CGFloat = 860
+        let height: CGFloat = 82
         let rect = NSRect(
             x: screen.midX - width / 2,
-            y: screen.maxY - height - 14,
+            y: screen.maxY - height - 12,
             width: width,
             height: height
         )
@@ -778,18 +853,17 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         root.wantsLayer = true
         root.layer?.cornerRadius = 18
         root.layer?.borderWidth = 1.2
-        root.layer?.borderColor = NSColor(calibratedRed: 0.16, green: 0.85, blue: 0.48, alpha: 0.45).cgColor
+        root.layer?.borderColor = NSColor(calibratedRed: 0.16, green: 0.85, blue: 0.48, alpha: 0.48).cgColor
         panel.contentView = root
 
-        // Top Row
-        statusDot = NSView(frame: NSRect(x: 14, y: 46, width: 10, height: 10))
+        statusDot = NSView(frame: NSRect(x: 14, y: 50, width: 10, height: 10))
         statusDot.wantsLayer = true
         statusDot.layer?.cornerRadius = 5
         statusDot.layer?.backgroundColor = NSColor.systemYellow.cgColor
         root.addSubview(statusDot)
 
-        pttBtn = HoldButton(frame: NSRect(x: 32, y: 36, width: 162, height: 30))
-        pttBtn.title = "Hold to Speak (⌥Space)"
+        pttBtn = HoldButton(frame: NSRect(x: 32, y: 40, width: 158, height: 30))
+        pttBtn.title = "Hold \(hotkey.label) to Speak"
         pttBtn.bezelStyle = .rounded
         pttBtn.isBordered = false
         pttBtn.wantsLayer = true
@@ -801,8 +875,20 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         pttBtn.onPressUp = { [weak self] in self?.endVoiceAndFire() }
         root.addSubview(pttBtn)
 
-        inputField = NSTextField(frame: NSRect(x: 202, y: 38, width: 356, height: 26))
-        inputField.placeholderString = "Скажи (⌥Space) или напиши команду и жми Enter..."
+        stopBtn = NSButton(title: "■ Stop", target: self, action: #selector(cancelChain))
+        stopBtn.frame = NSRect(x: 32, y: 40, width: 158, height: 30)
+        stopBtn.bezelStyle = .rounded
+        stopBtn.isBordered = false
+        stopBtn.wantsLayer = true
+        stopBtn.layer?.cornerRadius = 9
+        stopBtn.layer?.backgroundColor = NSColor.systemRed.cgColor
+        stopBtn.contentTintColor = .white
+        stopBtn.font = .boldSystemFont(ofSize: 12)
+        stopBtn.isHidden = true
+        root.addSubview(stopBtn)
+
+        inputField = NSTextField(frame: NSRect(x: 198, y: 42, width: 344, height: 26))
+        inputField.placeholderString = "Зажми Right ⌥ и диктуй цепочку, или введи + Enter..."
         inputField.isBezeled = false
         inputField.drawsBackground = true
         inputField.backgroundColor = NSColor(white: 0.05, alpha: 0.65)
@@ -815,34 +901,63 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         root.addSubview(inputField)
 
         langBtn = NSButton(title: "RU", target: self, action: #selector(toggleLang))
-        langBtn.frame = NSRect(x: 566, y: 37, width: 42, height: 28)
+        langBtn.frame = NSRect(x: 548, y: 41, width: 38, height: 28)
         langBtn.bezelStyle = .rounded
         langBtn.font = .boldSystemFont(ofSize: 11.5)
         root.addSubview(langBtn)
 
-        resPopup = NSPopUpButton(frame: NSRect(x: 612, y: 37, width: 102, height: 28), pullsDown: false)
-        resPopup.addItems(withTitles: ["1024px", "1440px HD", "1710px Native"])
+        hotkeyPopup = NSPopUpButton(frame: NSRect(x: 590, y: 41, width: 92, height: 28), pullsDown: false)
+        hotkeyPopup.addItems(withTitles: ["Right ⌥", "Right ⌘", "Fn 🌐"])
+        hotkeyPopup.selectItem(at: 0)
+        hotkeyPopup.font = .systemFont(ofSize: 11)
+        hotkeyPopup.target = self
+        hotkeyPopup.action = #selector(changeHotkey)
+        root.addSubview(hotkeyPopup)
+
+        resPopup = NSPopUpButton(frame: NSRect(x: 686, y: 41, width: 100, height: 28), pullsDown: false)
+        resPopup.addItems(withTitles: ["1024px", "1440px HD", "1710px"])
         resPopup.selectItem(at: 1)
         resPopup.font = .systemFont(ofSize: 11)
         resPopup.target = self
         resPopup.action = #selector(changeResolution)
         root.addSubview(resPopup)
 
+        permBtn = NSButton(title: "🔓", target: self, action: #selector(openPermissions))
+        permBtn.toolTip = "Grant Accessibility & Screen Recording permissions"
+        permBtn.frame = NSRect(x: 790, y: 41, width: 30, height: 28)
+        permBtn.bezelStyle = .rounded
+        permBtn.isHidden = true
+        root.addSubview(permBtn)
+
         let quitBtn = NSButton(title: "✕", target: self, action: #selector(quitApp))
-        quitBtn.frame = NSRect(x: 720, y: 37, width: 28, height: 28)
+        quitBtn.frame = NSRect(x: 822, y: 41, width: 28, height: 28)
         quitBtn.bezelStyle = .rounded
         quitBtn.font = .boldSystemFont(ofSize: 12)
         root.addSubview(quitBtn)
 
-        // Bottom status strip
         statusLabel = NSTextField(labelWithString: "Connecting to FlyMy.AI RTX 6000 Ada GPU...")
-        statusLabel.frame = NSRect(x: 16, y: 10, width: width - 32, height: 18)
+        statusLabel.frame = NSRect(x: 16, y: 12, width: width - 32, height: 18)
         statusLabel.font = .monospacedSystemFont(ofSize: 11, weight: .medium)
-        statusLabel.textColor = NSColor(white: 0.85, alpha: 0.92)
+        statusLabel.textColor = NSColor(white: 0.88, alpha: 0.94)
         statusLabel.lineBreakMode = .byTruncatingTail
         root.addSubview(statusLabel)
 
         panel.orderFrontRegardless()
+    }
+
+    private func refreshPermissionsUi() {
+        let trusted = MacExecutor.isAccessibilityTrusted(prompt: false)
+        permBtn.isHidden = trusted
+        if !trusted && !busy && !speech.isListening {
+            setStatus("⚠️ Click 🔓 to allow Accessibility for FlyMy Voice Cursor (needed for global Right ⌥ + clicks)")
+        }
+    }
+
+    @objc private func openPermissions() {
+        _ = MacExecutor.isAccessibilityTrusted(prompt: true)
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     private func setupSpeechCallbacks() {
@@ -857,48 +972,60 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         }
     }
 
-    private func setupGlobalOptionSpacePTT() {
-        // Global Option+Space press & release works from ANY macOS app!
-        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] ev in
-            Task { @MainActor [weak self] in self?.handleHotkeyEvent(ev) }
-        }
-        localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] ev in
-            if ev.keyCode == 49 && ev.modifierFlags.contains(.option) {
-                Task { @MainActor [weak self] in self?.handleHotkeyEvent(ev) }
-                return nil
-            }
-            return ev
-        }
-        flagsMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] ev in
-            Task { @MainActor [weak self] in
-                guard let self, self.hotkeyHeld else { return }
-                if !ev.modifierFlags.contains(.option) {
-                    self.hotkeyHeld = false
+    private func setupGlobalHoldHotkey() {
+        // Conflict-free single-key Push-To-Talk (default: Right ⌥ keyCode 61).
+        // Pressing any other key while holding cancels PTT so normal shortcuts (⌥+Backspace, etc.) still work!
+        let handleFlags: (NSEvent) -> Void = { [weak self] ev in
+            guard let self else { return }
+            if ev.keyCode != self.hotkey.keyCode { return }
+            let down = self.hotkey.isFlagDown(ev.modifierFlags)
+            if down && !self.hotkeyHeld {
+                self.hotkeyHeld = true
+                self.hotkeyCancelledByCombo = false
+                self.hotkeyPressedAt = CFAbsoluteTimeGetCurrent()
+                self.beginVoice()
+            } else if !down && self.hotkeyHeld {
+                self.hotkeyHeld = false
+                let heldFor = CFAbsoluteTimeGetCurrent() - self.hotkeyPressedAt
+                if self.hotkeyCancelledByCombo || heldFor < 0.14 {
+                    self.abortVoiceUiOnly()
+                } else {
                     self.endVoiceAndFire()
                 }
             }
         }
-        localFlagsMonitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] ev in
-            Task { @MainActor [weak self] in
-                guard let self, self.hotkeyHeld else { return }
-                if !ev.modifierFlags.contains(.option) {
-                    self.hotkeyHeld = false
-                    self.endVoiceAndFire()
-                }
-            }
-            return ev
-        }
-    }
 
-    private func handleHotkeyEvent(_ ev: NSEvent) {
-        if ev.keyCode != 49 { return } // Spacebar
-        if ev.type == .keyDown && ev.modifierFlags.contains(.option) && !ev.isARepeat && !hotkeyHeld {
-            hotkeyHeld = true
-            beginVoice()
-        } else if ev.type == .keyUp && hotkeyHeld {
-            hotkeyHeld = false
-            endVoiceAndFire()
+        let handleKey: (NSEvent) -> Void = { [weak self] ev in
+            guard let self else { return }
+            // Esc cancels an active multi-step chain immediately
+            if ev.keyCode == 53 && self.busy {
+                self.cancelChain()
+                return
+            }
+            // Any normal key pressed while holding Right ⌥ means user is doing a shortcut combo, not PTT
+            if self.hotkeyHeld {
+                self.hotkeyCancelledByCombo = true
+                self.abortVoiceUiOnly()
+            }
         }
+
+        if let m1 = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: { ev in
+            Task { @MainActor in handleFlags(ev) }
+        }) { monitors.append(m1) }
+
+        if let m2 = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged, handler: { ev in
+            Task { @MainActor in handleFlags(ev) }
+            return ev
+        }) { monitors.append(m2) }
+
+        if let m3 = NSEvent.addGlobalMonitorForEvents(matching: .keyDown, handler: { ev in
+            Task { @MainActor in handleKey(ev) }
+        }) { monitors.append(m3) }
+
+        if let m4 = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { ev in
+            Task { @MainActor in handleKey(ev) }
+            return ev
+        }) { monitors.append(m4) }
     }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
@@ -906,7 +1033,7 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
             let cmd = inputField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             if !cmd.isEmpty {
                 panel.resignKey()
-                fireCommand(cmd)
+                fireMultiStepGoal(cmd)
             }
             return true
         }
@@ -924,6 +1051,13 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         setStatus("Voice language: \(speech.localeId)")
     }
 
+    @objc private func changeHotkey() {
+        hotkey = PttHotkey(rawValue: hotkeyPopup.indexOfSelectedItem) ?? .rightOption
+        pttBtn.title = "Hold \(hotkey.label) to Speak"
+        inputField.placeholderString = "Зажми \(hotkey.label) и диктуй цепочку, или введи + Enter..."
+        setStatus("Global Push-To-Talk key set to \(hotkey.label)")
+    }
+
     @objc private func changeResolution() {
         switch resPopup.indexOfSelectedItem {
         case 0: maxDim = 1024
@@ -931,6 +1065,11 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         default: maxDim = 1440
         }
         setStatus("Capture resolution set to \(maxDim)px")
+    }
+
+    @objc private func cancelChain() {
+        cancelRequested = true
+        setStatus("Stopping chain...")
     }
 
     @objc private func quitApp() {
@@ -944,6 +1083,20 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
 
     private func setStatus(_ text: String) {
         statusLabel.stringValue = text
+    }
+
+    private func resetPttButton() {
+        pttBtn.layer?.backgroundColor = NSColor(calibratedRed: 0.13, green: 0.77, blue: 0.37, alpha: 1.0).cgColor
+        pttBtn.contentTintColor = .black
+        pttBtn.title = "Hold \(hotkey.label) to Speak"
+    }
+
+    private func abortVoiceUiOnly() {
+        if speech.isListening {
+            speech.stopAudioOnly()
+            resetPttButton()
+            setDotColor(.systemGreen)
+        }
     }
 
     private func beginVoice() {
@@ -960,7 +1113,7 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
                 self.pttBtn.layer?.backgroundColor = NSColor.systemRed.cgColor
                 self.pttBtn.contentTintColor = .white
                 self.pttBtn.title = "Listening... Release!"
-                self.setStatus("🎤 Listening (\(self.speech.localeId)) - release to fire!")
+                self.setStatus("🎤 Listening (\(self.speech.localeId)) - release \(self.hotkey.label) to fire!")
                 self.speech.start()
             }
         }
@@ -968,66 +1121,115 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
 
     private func endVoiceAndFire() {
         guard speech.isListening else { return }
-        pttBtn.layer?.backgroundColor = NSColor(calibratedRed: 0.13, green: 0.77, blue: 0.37, alpha: 1.0).cgColor
-        pttBtn.contentTintColor = .black
-        pttBtn.title = "Hold to Speak (⌥Space)"
+        resetPttButton()
         speech.finishAndGetTranscript { [weak self] transcript in
             guard let self else { return }
             if transcript.isEmpty {
                 self.setDotColor(.systemGreen)
-                self.setStatus("No speech heard - hold ⌥Space a bit longer and speak")
+                self.setStatus("No speech heard - hold \(self.hotkey.label) while speaking")
                 return
             }
             self.inputField.stringValue = transcript
-            self.fireCommand(transcript)
+            self.fireMultiStepGoal(transcript)
         }
     }
 
-    private func fireCommand(_ command: String) {
+    private func fireMultiStepGoal(_ goal: String) {
         if busy { return }
         busy = true
+        cancelRequested = false
+        pttBtn.isHidden = true
+        stopBtn.isHidden = false
         setDotColor(.systemCyan)
-        setStatus("📸 Capturing \(maxDim)px screen + streaming RTX 6000 Ada...")
+
         let targetDim = maxDim
         let ownWindowId = CGWindowID(panel.windowNumber)
+        let maxSteps = 6
 
         Task {
             defer {
-                Task { @MainActor in self.busy = false }
-            }
-            do {
-                let cap = try await captureDesktopJpeg(maxDim: targetDim, excludingWindowID: ownWindowId)
-                let bounds = MacExecutor.screenBounds()
-                let frontApp = MacExecutor.frontmostAppName()
-
-                let execQueue = DispatchQueue(label: "ai.flymy.mac-exec")
-                let ring = self.ringOverlay
-                var executedSteps: [String] = []
-                let stepsLock = NSLock()
-
-                let res = try await gpuClient.streamCommand(
-                    imageDataUrl: cap.dataUrl,
-                    command: command,
-                    screenSize: bounds.size,
-                    frontApp: frontApp,
-                    onLine: { action in
-                        execQueue.async {
-                            let detail = MacExecutor.execute(action) { pt in
-                                Task { @MainActor in ring.flash(at: pt) }
-                            }
-                            stepsLock.lock()
-                            executedSteps.append(detail)
-                            stepsLock.unlock()
-                        }
-                    }
-                )
-                // Wait for queued CoreGraphics actions to finish
-                await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
-                    execQueue.async { cont.resume() }
+                Task { @MainActor in
+                    self.busy = false
+                    self.cancelRequested = false
+                    self.stopBtn.isHidden = true
+                    self.pttBtn.isHidden = false
                 }
-                let dslFlat = res.raw.replacingOccurrences(of: "\n", with: " · ")
+            }
+
+            var history: [String] = []
+            var totalGpuMs = 0
+            var lastTtft = 0
+            var lastCapMs = 0
+            var lastKb = 0
+            var lastDsl = ""
+
+            do {
+                for step in 1...maxSteps {
+                    if self.cancelRequested {
+                        setDotColor(.systemOrange)
+                        setStatus("Stopped after \(step - 1) step(s)")
+                        return
+                    }
+                    let curMouse = MacExecutor.currentMouse()
+                    if curMouse.x <= 5 && curMouse.y <= 5 {
+                        setDotColor(.systemOrange)
+                        setStatus("Kill-switch (0,0) triggered - aborted")
+                        return
+                    }
+
+                    setStatus("📸 Step \(step)/\(maxSteps) · Capturing \(targetDim)px + RTX 6000 Ada SSE...")
+                    let cap = try await captureDesktopJpeg(maxDim: targetDim, excludingWindowID: ownWindowId)
+                    lastCapMs = cap.captureMs
+                    lastKb = cap.bytes / 1024
+                    let bounds = MacExecutor.screenBounds()
+                    let frontApp = MacExecutor.frontmostAppName()
+
+                    let execQueue = DispatchQueue(label: "ai.flymy.mac-exec.\(step)")
+                    let ring = self.ringOverlay
+                    var stepDetails: [String] = []
+                    let lock = NSLock()
+
+                    let res = try await gpuClient.streamStep(
+                        imageDataUrl: cap.dataUrl,
+                        goal: goal,
+                        stepNum: step,
+                        history: history,
+                        screenSize: bounds.size,
+                        frontApp: frontApp,
+                        onLine: { action in
+                            execQueue.async {
+                                let detail = MacExecutor.execute(action) { pt in
+                                    Task { @MainActor in ring.flash(at: pt) }
+                                }
+                                lock.lock()
+                                stepDetails.append(detail)
+                                lock.unlock()
+                            }
+                        }
+                    )
+
+                    await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+                        execQueue.async { cont.resume() }
+                    }
+
+                    totalGpuMs += res.totalMs
+                    lastTtft = res.ttftMs
+                    lastDsl = res.raw.replacingOccurrences(of: "\n", with: " · ")
+                    history.append(contentsOf: stepDetails)
+
+                    if res.sawDone || res.actionCount == 0 {
+                        setDotColor(.systemGreen)
+                        setStatus("✓ Done (\(step) step\(step == 1 ? "" : "s")) · TTFT \(lastTtft)ms · GPU \(totalGpuMs)ms · Cap \(lastCapMs)ms (\(lastKb)KB) | \(lastDsl)")
+                        return
+                    }
+
+                    setStatus("⏭ Step \(step) done (\(stepDetails.joined(separator: " -> "))) · waiting for UI to settle...")
+                    // Brief settle window so newly opened app or web page renders before next HD capture
+                    try? await Task.sleep(nanoseconds: 650_000_000)
+                }
+
                 setDotColor(.systemGreen)
-                setStatus("✓ TTFT \(res.ttftMs)ms · GPU \(res.totalMs)ms · Cap \(cap.captureMs)ms (\(cap.bytes/1024)KB@\(targetDim)px) | \(dslFlat)")
+                setStatus("✓ Completed \(maxSteps) steps · GPU \(totalGpuMs)ms | \(lastDsl)")
             } catch {
                 setDotColor(.systemRed)
                 setStatus("Error: \(error.localizedDescription)")
