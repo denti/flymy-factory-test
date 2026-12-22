@@ -30,10 +30,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
 import uuid
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
@@ -259,22 +262,287 @@ def capture_screen_data_url(max_dim: int = 1280, quality: int = 72) -> tuple[str
         return f"data:image/jpeg;base64,{b64}", len(raw)
 
 
-def record_voice_data_url(seconds: int = 5) -> str:
+def list_avfoundation_audio_devices() -> list[tuple[str, str]]:
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
-        raise RuntimeError("ffmpeg not found in PATH for --voice recording")
+        return []
+    r = subprocess.run(
+        [ffmpeg, "-f", "avfoundation", "-list_devices", "true", "-i", ""],
+        capture_output=True, text=True, timeout=6,
+    )
+    out: list[tuple[str, str]] = []
+    in_audio = False
+    for ln in (r.stderr or "").splitlines():
+        if "AVFoundation audio devices:" in ln:
+            in_audio = True
+            continue
+        if in_audio:
+            m = re.search(r"\[(\d+)\]\s+(.+)$", ln)
+            if m:
+                out.append((m.group(1), m.group(2).strip()))
+    return out
+
+
+def pick_default_mic_index() -> tuple[str, str]:
+    devs = list_avfoundation_audio_devices()
+    for idx, name in devs:
+        if "macbook" in name.lower() or "built-in" in name.lower():
+            return idx, name
+    return (devs[0] if devs else ("0", "default"))
+
+
+def record_voice_data_url(seconds: int = 5, mic_device: str | None = None) -> str:
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise RuntimeError("ffmpeg not found in PATH for CLI voice recording")
+    if mic_device is None:
+        dev_idx, dev_name = pick_default_mic_index()
+    else:
+        dev_idx, dev_name = str(mic_device), f"device :{mic_device}"
     with tempfile.TemporaryDirectory() as td:
         wav = Path(td) / "voice.wav"
-        print(f"[voice] Recording {seconds}s from default macOS microphone - SPEAK NOW...", flush=True)
-        r = subprocess.run(
-            [ffmpeg, "-y", "-f", "avfoundation", "-i", ":0", "-t", str(seconds), "-ar", "16000", "-ac", "1", str(wav)],
-            capture_output=True,
-            text=True,
-        )
+        print(f"[voice] Recording {seconds}s from [{dev_idx}] {dev_name} - SPEAK NOW...", flush=True)
+        try:
+            r = subprocess.run(
+                [ffmpeg, "-nostdin", "-y", "-f", "avfoundation", "-i", f":{dev_idx}", "-t", str(seconds), "-ar", "16000", "-ac", "1", str(wav)],
+                capture_output=True, text=True, timeout=seconds + 8,
+            )
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(
+                f"macOS blocked CLI microphone access for [{dev_idx}] {dev_name}. "
+                "Use default --voice (opens your browser mic HUD with zero macOS Terminal mic bugs) "
+                "or grant Microphone permission to your Terminal in System Settings -> Privacy & Security -> Microphone."
+            )
         if r.returncode != 0 or not wav.is_file():
             raise RuntimeError(f"ffmpeg mic recording failed: {r.stderr[-400:]}")
         b64 = base64.b64encode(wav.read_bytes()).decode("ascii")
         return f"data:audio/wav;base64,{b64}"
+
+
+VOICE_HUD_HTML = r"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FlyMy.AI Local Mac Voice Cursor HUD</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; background: #0b0f17; color: #f1f5f9; padding: 18px; }
+    .pill { max-width: 760px; margin: 0 auto; background: rgba(20,27,40,0.95); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+    .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; }
+    .dot.rec { background: #ef4444; box-shadow: 0 0 12px #ef4444; }
+    h1 { margin: 0; font-size: 15px; flex: 1; }
+    button { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    #micBtn { background: #22c55e; color: #052e16; }
+    #micBtn.rec { background: #ef4444; color: #fff; }
+    #sendBtn { background: #38bdf8; color: #082f49; }
+    .row { display: flex; gap: 8px; margin-top: 12px; }
+    input { flex: 1; background: #060910; color: #f8fafc; border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    .meter-wrap { height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .meter { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #38bdf8); transition: width 0.06s; }
+    pre { background: #060910; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 12px; height: 260px; overflow-y: auto; font-size: 12px; line-height: 1.45; margin: 12px 0 0; white-space: pre-wrap; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="pill">
+    <div class="top">
+      <span class="dot" id="dot"></span>
+      <h1>FlyMy.AI Real Mac Voice Cursor (Browser Mic -> Frozen SSE -> macOS)</h1>
+      <button id="micBtn">Hold / Click to Speak</button>
+    </div>
+    <div class="meter-wrap"><div class="meter" id="meter"></div></div>
+    <div class="row">
+      <input id="txt" placeholder="Or type a command in Russian / English (e.g. Открой калькулятор и посчитай 42 * 7)..." />
+      <button id="sendBtn">Run on Mac</button>
+    </div>
+    <pre id="log">Ready. Click "Hold / Click to Speak" (uses your browser's real MacBook / AirPods mic with live volume meter), speak your command, and click again to stop &amp; execute on your real Mac.</pre>
+  </div>
+  <script>
+    const logEl = document.getElementById('log');
+    const micBtn = document.getElementById('micBtn');
+    const dot = document.getElementById('dot');
+    const meter = document.getElementById('meter');
+    const txt = document.getElementById('txt');
+    let recording = false, audioCtx = null, stream = null, processor = null, chunks = [];
+
+    function log(s) { logEl.textContent += '\n' + s; logEl.scrollTop = logEl.scrollHeight; }
+
+    function encodeWavBase64(pcmChunks, srcRate) {
+      const targetRate = 16000;
+      const total = pcmChunks.reduce((a, b) => a + b.length, 0);
+      const merged = new Float32Array(total);
+      let off = 0;
+      for (const c of pcmChunks) { merged.set(c, off); off += c.length; }
+      const ratio = srcRate / targetRate;
+      const newLen = Math.max(1, Math.round(merged.length / ratio));
+      const down = new Int16Array(newLen);
+      for (let i = 0; i < newLen; i++) {
+        const s = Math.max(-1, Math.min(1, merged[Math.min(merged.length - 1, Math.round(i * ratio))]));
+        down[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
+      const buf = new ArrayBuffer(44 + down.length * 2);
+      const v = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); v.setUint32(4, 36 + down.length * 2, true); ws(8, 'WAVE');
+      ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, targetRate, true); v.setUint32(28, targetRate * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, down.length * 2, true);
+      for (let i = 0; i < down.length; i++) v.setInt16(44 + i * 2, down[i], true);
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return 'data:audio/wav;base64,' + btoa(bin);
+    }
+
+    async function toggleMic() {
+      if (!recording) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const src = audioCtx.createMediaStreamSource(stream);
+          processor = audioCtx.createScriptProcessor(4096, 1, 1);
+          chunks = [];
+          processor.onaudioprocess = (e) => {
+            const d = e.inputBuffer.getChannelData(0);
+            chunks.push(new Float32Array(d));
+            let sum = 0;
+            for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
+            const rms = Math.sqrt(sum / d.length);
+            meter.style.width = Math.min(100, Math.round(rms * 420)) + '%';
+          };
+          src.connect(processor);
+          processor.connect(audioCtx.destination);
+          recording = true;
+          micBtn.textContent = 'Stop & Send Voice';
+          micBtn.classList.add('rec');
+          dot.classList.add('rec');
+          log('[mic] Listening via browser microphone...');
+        } catch (err) {
+          log('[mic error] ' + err);
+        }
+      } else {
+        recording = false;
+        micBtn.textContent = 'Hold / Click to Speak';
+        micBtn.classList.remove('rec');
+        dot.classList.remove('rec');
+        meter.style.width = '0%';
+        const rate = audioCtx ? audioCtx.sampleRate : 48000;
+        if (processor) processor.disconnect();
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        if (audioCtx) audioCtx.close();
+        const audio_data_url = encodeWavBase64(chunks, rate);
+        log('[mic] Sending ' + Math.round(audio_data_url.length / 1024) + ' KB audio to FlyMy.AI STT + Frozen SSE...');
+        const r = await fetch('/voice', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ audio_data_url }) });
+        const d = await r.json();
+        log('[result] ' + JSON.stringify(d, null, 2));
+      }
+    }
+
+    async function sendText() {
+      const command = txt.value.trim();
+      if (!command) return;
+      log('[cmd] ' + command);
+      const r = await fetch('/command', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ command }) });
+      const d = await r.json();
+      log('[result] ' + JSON.stringify(d, null, 2));
+    }
+
+    micBtn.onclick = toggleMic;
+    document.getElementById('sendBtn').onclick = sendText;
+    txt.onkeydown = (e) => { if (e.key === 'Enter') sendText(); };
+  </script>
+</body>
+</html>
+"""
+
+
+def run_browser_voice_server(
+    client: Any,
+    *,
+    backend: str,
+    dry_run: bool,
+    confirm: bool,
+    max_steps: int,
+    plan_every_step: bool,
+    port: int = 8765,
+) -> None:
+    def _exec_command(command: str) -> dict[str, Any]:
+        history: list[str] = []
+        plan: dict[str, Any] = {}
+        actions_run: list[dict[str, Any]] = []
+        for step in range(1, max_steps + 1):
+            info = run_helper("screen-info")
+            check_kill_switch(info)
+            if step == 1 or plan_every_step:
+                plan, sse_events, plan_trace = client.call_frozen_agent_sse({
+                    "command": command,
+                    "screen_context": f"{info['width']}x{info['height']} frontmost={info.get('frontmost_app') or 'Unknown'}",
+                    "history_json": json.dumps(history, ensure_ascii=False),
+                })
+            img_url, _ = capture_screen_data_url()
+            step_prompt = (
+                f"Overall user goal: {command}\n"
+                f"Current step instruction from frozen planner: {plan.get('current_step_instruction') or command}\n"
+                f"Suggested shortcut (optional): {plan.get('suggested_hotkey') or []}\n"
+                f"Previous steps completed: {history}\n"
+                f"Screen dimensions: {info['width']}x{info['height']} (frontmost app: {info.get('frontmost_app')}).\n"
+                "Return ONLY the single JSON action object for this screenshot."
+            )
+            if backend == "gpu":
+                act = client.call_gpu_vllm_sse(img_url, step_prompt)
+            else:
+                vis_body, _ = client.call_json("vision", {"image_data_url": img_url, "prompt": step_prompt})
+                act = extract_json(vis_body)
+            done = execute_mac_action(act, info["width"], info["height"], dry_run=dry_run, confirm=confirm)
+            actions_run.append(act)
+            history.append(f"Step {step}: {act.get('action')} {act.get('target_label') or act.get('keys') or act.get('text')}")
+            if done or dry_run:
+                break
+            time.sleep(0.45)
+        return {"ok": True, "command": command, "plan": plan, "actions": actions_run}
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt: str, *args: Any) -> None:
+            return
+        def _send(self, code: int, body: bytes, ct: str) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", ct)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        def do_GET(self) -> None:
+            self._send(200, VOICE_HUD_HTML.encode("utf-8"), "text/html; charset=utf-8")
+        def do_POST(self) -> None:
+            n = int(self.headers.get("Content-Length", "0"))
+            data = json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
+            try:
+                if self.path == "/voice":
+                    stt_body, stt_trace = client.call_json("stt", {"audio_data_url": data["audio_data_url"], "prompt": "Transcribe voice command."})
+                    cmd = str((stt_body.get("output") or {}).get("text") or stt_body.get("output") or "").strip()
+                    print(f"[browser voice STT] ({stt_trace}) -> {cmd!r}", flush=True)
+                    if not cmd or "[SILENCE]" in cmd:
+                        self._send(200, json.dumps({"ok": False, "transcript": cmd, "error": "silence"}).encode(), "application/json")
+                        return
+                    res = _exec_command(cmd)
+                    res["transcript"] = cmd
+                    self._send(200, json.dumps(res, ensure_ascii=False).encode(), "application/json")
+                    return
+                if self.path == "/command":
+                    res = _exec_command(str(data.get("command") or "").strip())
+                    self._send(200, json.dumps(res, ensure_ascii=False).encode(), "application/json")
+                    return
+                self._send(404, b'{"error":"not_found"}', "application/json")
+            except Exception as exc:
+                self._send(500, json.dumps({"ok": False, "error": str(exc)}).encode(), "application/json")
+
+    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    url = f"http://127.0.0.1:{port}"
+    print(f"\n[voice HUD] Browser microphone HUD running at {url}", flush=True)
+    print("            Opening in your browser (uses Chrome/Safari Mic permission, works with AirPods & MacBook mic)...", flush=True)
+    print("            Press Ctrl+C to stop.\n", flush=True)
+    threading.Timer(0.4, lambda: webbrowser.open(url)).start()
+    srv.serve_forever()
 
 
 class FlyMySiteClient:
@@ -495,8 +763,11 @@ def main() -> None:
     ap.add_argument("--site-id", default=DEFAULT_SITE_ID, help="FlyMy.AI site ID for mac-cursor-frozen-sse")
     ap.add_argument("--api-key", default=None, help="FlyMy.AI API key (defaults to FLYMYAI_API_KEY or ~/.flymyai_key)")
     ap.add_argument("--backend", choices=("cloud", "gpu"), default="cloud", help="Vision grounding backend: cloud (<1s) or gpu (Qwen3-VL-4B SSE)")
-    ap.add_argument("--voice", action="store_true", help="Record 5s voice command via macOS mic -> FlyMy.AI STT")
+    ap.add_argument("--voice", action="store_true", help="Open local browser Voice HUD (http://127.0.0.1:8765) using Chrome/Safari microphone -> FlyMy.AI STT -> Frozen SSE -> real macOS")
+    ap.add_argument("--cli-voice", action="store_true", help="Record directly from CLI via ffmpeg AVFoundation instead of browser Voice HUD")
+    ap.add_argument("--mic-device", default=None, help="AVFoundation audio device index for --cli-voice (default: auto-pick MacBook Air Microphone)")
     ap.add_argument("--voice-seconds", type=int, default=5)
+    ap.add_argument("--port", type=int, default=8765, help="Port for local browser Voice HUD")
     ap.add_argument("--dry-run", action="store_true", help="Capture screen & stream plan/coords without clicking")
     ap.add_argument("--confirm", action="store_true", help="Ask Enter before executing each real click/keystroke")
     ap.add_argument("--max-steps", type=int, default=6, help="Maximum autonomous steps")
@@ -520,9 +791,21 @@ def main() -> None:
             flush=True,
         )
 
-    command = " ".join(args.command).strip()
     if args.voice:
-        audio_url = record_voice_data_url(args.voice_seconds)
+        run_browser_voice_server(
+            client,
+            backend=args.backend,
+            dry_run=args.dry_run,
+            confirm=args.confirm,
+            max_steps=args.max_steps,
+            plan_every_step=args.plan_every_step,
+            port=args.port,
+        )
+        return
+
+    command = " ".join(args.command).strip()
+    if args.cli_voice:
+        audio_url = record_voice_data_url(args.voice_seconds, mic_device=args.mic_device)
         stt_body, stt_trace = client.call_json("stt", {"audio_data_url": audio_url, "prompt": "Transcribe voice command."})
         command = str((stt_body.get("output") or {}).get("text") or stt_body.get("output") or "").strip()
         print(f"[voice STT] ({stt_trace}) -> {command!r}", flush=True)
