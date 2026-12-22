@@ -1,0 +1,94 @@
+apiVersion: flymy.ai/v1alpha1
+kind: App
+metadata:
+  name: denis8/voice-cursor-fast-gpu
+  title: macOS Voice Cursor Fast GPU (RTX 4090 SSE + Live Speech)
+  description: "Dedicated accelerated macOS Voice Cursor on FlyMy.AI: exact Qwen/Qwen3-VL-4B-Instruct on RTX 4090/L4 with direct SSE relay (flymy.connect), ~80ms live browser speech bridge (window.flymy.speech), full macOS UI context & accurate compact DSL."
+  version: "1.0.0"
+runtime:
+  compatibility_date: "2026-10-01"
+access:
+  visibility: private
+  permissions:
+    - camera
+    - microphone
+    - autoplay
+billing:
+  payer: owner
+  budgets:
+    project:
+      per_day_usd: "15.00"
+      per_month_usd: "150.00"
+resources:
+  stt:
+    kind: ModelAccess
+    model: gemini-3.8-flash
+    capabilities:
+      - vision
+modules:
+  vllm:
+    use: flymy/rented-server@^1.11.0
+    with:
+      type: model_server
+      stack: flymy/stack-vllm@1
+      placement:
+        backend: broker
+      gpu:
+        count: 1
+        classes:
+          - rtx-4090
+          - l4
+          - rtx-a6000
+          - rtx-2000-ada
+      args:
+        - "--model"
+        - "Qwen/Qwen3-VL-4B-Instruct"
+        - "--max-model-len"
+        - "4096"
+        - "--gpu-memory-utilization"
+        - "0.90"
+        - "--enable-prefix-caching"
+      port: 8000
+      access: private
+      power:
+        policy: manual
+      ttl: 30m
+      idle_stop: 20m
+      max_usd_per_hour: "1.90"
+      budget:
+        per_day_usd: "12.00"
+  web:
+    use: flymy/site-bridge@^1.3.0
+    with:
+      path: ./site
+      settings:
+        app_name: "macOS Voice Cursor Fast GPU"
+        model: "Qwen/Qwen3-VL-4B-Instruct"
+        mode: "sse-relay-fast-accurate"
+      calls:
+        turbo_stream:
+          target: "${modules.vllm.outputs.server}"
+          path: /v1/chat/completions
+          stream: sse
+          relay:
+            version: 1
+            http:
+              - path: /v1/chat/completions
+                methods: [POST]
+            websocket: []
+          rate_limit:
+            per_minute: 120
+        stt:
+          target: ${resources.stt}
+          max_request_kb: 512
+          rate_limit:
+            per_minute: 60
+          input:
+            inputs:
+              - audio_data_url
+              - prompt
+            max_output_tokens: 256
+            system: |
+              Ultra-fast speech-to-text transcriber for Russian and English macOS commands.
+              Return ONLY the exact spoken words as plain text with no quotes or markdown.
+              If the clip is only silence or noise with no speech, output exactly: [SILENCE]

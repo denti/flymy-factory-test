@@ -144,8 +144,8 @@ export function extractInteractiveElements(): {
 
 export function captureMacDesktopJpeg(): DesktopSnapshot {
   const t0 = performance.now();
-  const outW = 448;
-  const outH = 280;
+  const outW = 512;
+  const outH = 320;
   const vw = Math.max(1, window.innerWidth);
   const vh = Math.max(1, window.innerHeight);
   const sx = outW / vw;
@@ -366,11 +366,11 @@ export function captureMacDesktopJpeg(): DesktopSnapshot {
     });
   }
 
-  // Keep JPEG ultra-compact (<= 14 KB base64) for sub-400ms GPU vision prefill
+  // Keep JPEG crisp (512x320, <= 20 KB base64) so Qwen3-VL reads every macOS icon & button accurately
   let jpegDataUrl = "";
-  for (const q of [0.58, 0.45, 0.34, 0.24]) {
+  for (const q of [0.64, 0.50, 0.38, 0.26]) {
     jpegDataUrl = canvas.toDataURL("image/jpeg", q);
-    if (jpegDataUrl.length <= 14_000) break;
+    if (jpegDataUrl.length <= 20_000) break;
   }
 
   const { elements, openApps } = extractInteractiveElements();

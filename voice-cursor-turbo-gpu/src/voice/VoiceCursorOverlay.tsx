@@ -29,27 +29,21 @@ const DEMO_CHIPS = [
   { label: "Close Window", cmd: "Close the current window" }
 ];
 
-const SYSTEM_PROMPT = `Ultra-fast macOS Voice Cursor GPU controller (Qwen3-VL-4B-Instruct). Understand Russian & English.
-Output ONLY 1-3 compact DSL lines (NO JSON, NO markdown, NO explanation):
-O <App>       (Notes, Calculator, Terminal, Safari, FaceTime, TurboBench, Launchpad)
-T <text>      (type text into Notes or Terminal)
-CALC <expr>   (calculate expression on Calculator, e.g. CALC 7*8)
-C <x> <y>     (click normalized 0..1000 from Elements list)
-K <key>       (Enter, Escape)
-X             (done)
-Examples:
-"Open Notes and type Hello" ->
-O Notes
-T Hello
-"Посчитай 7 умножить на 8" ->
-O Calculator
-CALC 7*8
-"Open Terminal and run ls" ->
-O Terminal
-T ls
-K Enter
-"Open Turbo Bench" ->
-O TurboBench`;
+const SYSTEM_PROMPT = `You are an accurate, ultra-fast macOS Voice Cursor controller running on Qwen3-VL-4B-Instruct GPU. Understand Russian & English.
+Given the macOS desktop screenshot, open windows, live app state, and clickable Elements (label@x,y in 0..1000), output ONLY 1-3 exact action lines (NO markdown, NO explanation):
+O <App>         (open/focus app: Notes, Calculator, Terminal, Safari, FaceTime, TurboBench, Launchpad)
+C <x> <y>       (left click exact element coordinates from Elements list, e.g. close red dot or button)
+D <x> <y>       (double click)
+T <text>        (type text into active Notes/Terminal/input)
+CALC <expr>     (compute on Calculator, e.g. CALC 7*8)
+K <key>         (Enter, Escape, Backspace)
+X               (already complete / done)
+Rules:
+- Always match the user's exact request. For "Close window" / "Закрой окно", click the exact Close button coordinates from Elements (C x y).
+- For multi-step commands like "Open Notes and type X", emit O Notes then T X on two lines.
+- For Calculator math like "7 times 8", emit O Calculator then CALC 7*8.
+- For Terminal commands like "run ls", emit O Terminal, T ls, K Enter.
+- If the app is already open and the goal is done, output X.`;
 
 function encodePcm16WavBase64(chunks: Int16Array[], sampleRate: number): string {
   let totalSamples = 0;
@@ -481,19 +475,26 @@ export default function VoiceCursorOverlay() {
       const history: string[] = [];
 
       try {
-        const MAX_STEPS = 2;
+        const MAX_STEPS = 3;
         for (let step = 1; step <= MAX_STEPS; step++) {
           const snap = captureMacDesktopJpeg();
+          const calcDisp = document.getElementById("macos-calc-display")?.textContent?.trim() || "";
+          const notesVal =
+            (document.getElementById("macos-notes-editor") as HTMLTextAreaElement | null)?.value || "";
           const elemText = snap.elements
-            .slice(0, 24)
+            .slice(0, 32)
             .map((e) => `${e.label}@${e.x},${e.y}`)
             .join(" | ");
+          const stateNotes: string[] = [];
+          if (snap.openApps.includes("Calculator")) stateNotes.push(`Calculator="${calcDisp}"`);
+          if (snap.openApps.includes("Notes")) stateNotes.push(`Notes=${JSON.stringify(notesVal.slice(0, 80))}`);
 
           const prompt = [
             `Cmd: ${resolvedCommand}`,
             `Open: ${snap.openApps.join(",") || "none"}`,
+            stateNotes.length ? `State: ${stateNotes.join(" | ")}` : "",
             history.length ? `Done: ${history.join(";")}` : "",
-            `UI: ${elemText}`
+            `Elements: ${elemText}`
           ]
             .filter(Boolean)
             .join("\n");
