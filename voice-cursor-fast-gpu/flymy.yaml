@@ -30,7 +30,7 @@ modules:
       gpu:
         count: 1
         classes:
-          - l40s
+          - rtx-4090
           - l4
       args:
         - "--model"
