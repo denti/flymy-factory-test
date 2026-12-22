@@ -19,6 +19,12 @@ billing:
     project:
       per_day_usd: "12.00"
       per_month_usd: "120.00"
+resources:
+  stt:
+    kind: ModelAccess
+    model: gemini-3.8-flash
+    capabilities:
+      - vision
 modules:
   vllm:
     use: flymy/rented-server@^1.11.0
@@ -74,3 +80,17 @@ modules:
             websocket: []
           rate_limit:
             per_minute: 120
+        stt:
+          target: ${resources.stt}
+          max_request_kb: 512
+          rate_limit:
+            per_minute: 60
+          input:
+            inputs:
+              - audio_data_url
+              - prompt
+            max_output_tokens: 256
+            system: |
+              Ultra-fast speech-to-text transcriber for Russian and English macOS commands.
+              Return ONLY the exact spoken words as plain text with no quotes or markdown.
+              If the clip is only silence or noise with no speech, output exactly: [SILENCE]

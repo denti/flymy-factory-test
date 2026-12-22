@@ -51,6 +51,43 @@ K Enter
 "Open Turbo Bench" ->
 O TurboBench`;
 
+function encodePcm16WavBase64(chunks: Int16Array[], sampleRate: number): string {
+  let totalSamples = 0;
+  for (const c of chunks) totalSamples += c.length;
+  const dataLen = totalSamples * 2;
+  const buf = new ArrayBuffer(44 + dataLen);
+  const view = new DataView(buf);
+  const w = (off: number, s: string) => {
+    for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+  };
+  w(0, "RIFF");
+  view.setUint32(4, 36 + dataLen, true);
+  w(8, "WAVE");
+  w(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  w(36, "data");
+  view.setUint32(40, dataLen, true);
+  const dst = new Int16Array(buf, 44, totalSamples);
+  let offset = 0;
+  for (const c of chunks) {
+    dst.set(c, offset);
+    offset += c.length;
+  }
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  const STEP = 0x8000;
+  for (let i = 0; i < bytes.length; i += STEP) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + STEP));
+  }
+  return "data:audio/wav;base64," + btoa(bin);
+}
+
 function parseDslLine(raw: string): OsAction | null {
   const s = String(raw || "").trim().replace(/^[-*`>\s]+/, "").trim();
   if (!s) return null;
@@ -202,6 +239,10 @@ export default function VoiceCursorOverlay() {
   const [ripple, setRipple] = useState<{ x: number; y: number; key: number } | null>(null);
 
   const relayCacheRef = useRef<{ url: string; exp: number } | null>(null);
+  const micHandleRef = useRef<any>(null);
+  const pttHandleRef = useRef<any>(null);
+  const pttActiveRef = useRef<boolean>(false);
+  const pttChunksRef = useRef<Int16Array[]>([]);
   const speechRecRef = useRef<any>(null);
   const audioStreamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -495,13 +536,26 @@ export default function VoiceCursorOverlay() {
     [addLog, moveCursor, streamGpuVlm, triggerRipple]
   );
 
-  // Stop microphone & live speech recognition cleanly
+  // Stop microphone (FlyMy host-mediated bridge or fallback SpeechRecognition) cleanly
   const stopVoice = useCallback(() => {
     micActiveRef.current = false;
     setMicActive(false);
     setListening(false);
     setMicLevel(0);
     setInterimVoice("");
+    if (micHandleRef.current) {
+      try {
+        micHandleRef.current.stop();
+      } catch {}
+      micHandleRef.current = null;
+    }
+    if (pttHandleRef.current) {
+      try {
+        pttHandleRef.current.stop();
+      } catch {}
+      pttHandleRef.current = null;
+    }
+    pttActiveRef.current = false;
     if (speechRecRef.current) {
       try {
         speechRecRef.current.onend = null;
@@ -525,104 +579,278 @@ export default function VoiceCursorOverlay() {
     }
   }, []);
 
-  // Instant Streaming Speech Recognition (~80ms live interim transcript + live audio level meter!)
-  const startVoice = useCallback(async (langOverride?: "ru-RU" | "en-US") => {
-    const lang = langOverride || voiceLang;
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) {
-      addLog("err", "Speech API", "Browser SpeechRecognition unavailable; type command or use Chrome.");
-      setStatusText("Use Chrome for live mic speech, or type command");
-      return;
-    }
-
-    stopVoice();
-    micActiveRef.current = true;
-    setMicActive(true);
-    setListening(true);
-    setStatusText(`Listening (${lang === "ru-RU" ? "RU" : "EN"}) - speak now...`);
-
-    // Live audio level meter (best effort, never blocks SpeechRecognition)
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      audioStreamRef.current = stream;
-      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      audioCtxRef.current = ctx;
-      const src = ctx.createMediaStreamSource(stream);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 256;
-      src.connect(analyser);
-      const buf = new Uint8Array(analyser.frequencyBinCount);
-      const tick = () => {
-        if (!micActiveRef.current) return;
-        analyser.getByteTimeDomainData(buf);
-        let peak = 0;
-        for (let i = 0; i < buf.length; i++) {
-          const v = Math.abs(buf[i] - 128);
-          if (v > peak) peak = v;
+  const transcribeAndRun = useCallback(
+    async (chunks: Int16Array[], sampleRate: number, lang: "ru-RU" | "en-US") => {
+      const fm = (window as any).flymy;
+      if (!fm?.call || !chunks.length || inFlightRef.current) return;
+      inFlightRef.current = true;
+      setBusy(true);
+      setStatusText("Transcribing voice...");
+      const tStt = performance.now();
+      let spoken = "";
+      try {
+        const wavUrl = encodePcm16WavBase64(chunks, sampleRate);
+        const langHint = lang === "ru-RU" ? "Russian or English" : "English or Russian";
+        const res = await fm.call("stt", {
+          audio_data_url: wavUrl,
+          prompt: `Transcribe this short ${langHint} macOS voice command verbatim. Output [SILENCE] if no speech.`
+        });
+        const raw = String(res?.text ?? res?.output ?? res?.answer ?? res?.result ?? "").trim();
+        const sttMs = Math.round(performance.now() - tStt);
+        if (!raw || /\[SILENCE\]/i.test(raw)) {
+          setStatusText("Mic ON - listening (no speech detected)");
+          addLog("info", `STT (${sttMs}ms)`, "[SILENCE]");
+          return;
         }
-        setMicLevel(Math.min(100, Math.round((peak / 55) * 100)));
-        meterRafRef.current = requestAnimationFrame(tick);
-      };
-      tick();
-    } catch {
-      // SpeechRecognition can still work even if Analyser getUserMedia isn't granted separately
-    }
-
-    const rec = new SR();
-    rec.lang = lang;
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.maxAlternatives = 1;
-
-    rec.onresult = (event: any) => {
-      let interim = "";
-      let finalChunk = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const res = event.results[i];
-        const t = String(res[0]?.transcript || "").trim();
-        if (res.isFinal) finalChunk += (finalChunk ? " " : "") + t;
-        else interim += (interim ? " " : "") + t;
-      }
-      if (interim) {
-        setInterimVoice(interim);
-        setCommandInput(interim);
-        setStatusText(`Hearing: "${interim}"`);
-      }
-      if (finalChunk) {
+        spoken = raw.replace(/^["']|["']$/g, "").trim();
+        setLastTranscript(spoken);
+        setCommandInput(spoken);
         setInterimVoice("");
-        setLastTranscript(finalChunk);
-        setCommandInput(finalChunk);
-        addLog("hit", `Voice (${lang === "ru-RU" ? "RU" : "EN"})`, `"${finalChunk}"`);
-        void executeCommandPipeline({ text: finalChunk });
+        addLog("hit", `Voice STT (${sttMs}ms)`, `"${spoken}"`);
+      } catch (e: any) {
+        const msg = String(e?.message || e);
+        setStatusText(`STT error: ${msg.slice(0, 64)}`);
+        addLog("err", "STT failed", msg);
+        return;
+      } finally {
+        inFlightRef.current = false;
+        setBusy(false);
       }
-    };
+      if (spoken) {
+        await executeCommandPipeline({ text: spoken });
+      }
+    },
+    [addLog, executeCommandPipeline]
+  );
 
-    rec.onerror = (e: any) => {
-      const code = String(e?.error || "error");
-      if (code === "no-speech" || code === "aborted") return;
-      addLog("err", "Speech recognition", code);
-      setStatusText(`Mic error: ${code}`);
-    };
+  // Host-mediated FlyMy.AI Microphone Bridge (triggers real browser mic permission prompt!)
+  const startVoice = useCallback(
+    async (langOverride?: "ru-RU" | "en-US") => {
+      const lang = langOverride || voiceLang;
+      stopVoice();
+      const fm = (window as any).flymy;
 
-    rec.onend = () => {
-      if (micActiveRef.current) {
+      if (fm?.microphone?.start) {
+        micActiveRef.current = true;
+        setStatusText("Requesting browser microphone permission...");
         try {
-          rec.start();
-        } catch {
-          stopVoice();
+          const sampleRate = 16000;
+          const maxSamples = sampleRate * 7;
+          const preRollMax = Math.round(sampleRate * 0.25);
+          let preRoll: Int16Array[] = [];
+          let preRollSamples = 0;
+          let utterance: Int16Array[] = [];
+          let utteranceSamples = 0;
+          let speaking = false;
+          let startMs = 0;
+          let lastSpeechMs = 0;
+
+          const flush = (durMs: number) => {
+            const captured = utterance;
+            utterance = [];
+            utteranceSamples = 0;
+            speaking = false;
+            setListening(false);
+            if (durMs >= 240 && captured.length && !inFlightRef.current) {
+              void transcribeAndRun(captured, sampleRate, lang);
+            }
+          };
+
+          const handle = await fm.microphone.start({
+            sampleRate,
+            onChunk: (pcm16: Int16Array) => {
+              if (!micActiveRef.current) return;
+              const copy = new Int16Array(pcm16);
+              let sum = 0;
+              let cnt = 0;
+              for (let i = 0; i < copy.length; i += 4) {
+                sum += Math.abs(copy[i]);
+                cnt++;
+              }
+              const avg = sum / Math.max(1, cnt);
+              setMicLevel(Math.min(100, Math.round((avg / 2800) * 100)));
+              const now = performance.now();
+
+              if (!speaking) {
+                preRoll.push(copy);
+                preRollSamples += copy.length;
+                while (preRollSamples > preRollMax && preRoll.length > 1) {
+                  preRollSamples -= preRoll.shift()!.length;
+                }
+              }
+
+              if (avg >= 650) {
+                lastSpeechMs = now;
+                if (!speaking) {
+                  speaking = true;
+                  startMs = now;
+                  utterance = [...preRoll];
+                  utteranceSamples = preRollSamples;
+                  preRoll = [];
+                  preRollSamples = 0;
+                  setListening(true);
+                  setInterimVoice(`Hearing speech (${lang === "ru-RU" ? "RU" : "EN"})...`);
+                  setStatusText(`Listening (${lang === "ru-RU" ? "RU" : "EN"})...`);
+                } else {
+                  utterance.push(copy);
+                  utteranceSamples += copy.length;
+                }
+                if (utteranceSamples >= maxSamples) flush(now - startMs);
+              } else if (speaking) {
+                utterance.push(copy);
+                utteranceSamples += copy.length;
+                if (now - lastSpeechMs >= 320 || utteranceSamples >= maxSamples) {
+                  flush(lastSpeechMs - startMs);
+                }
+              }
+            },
+            onEnd: () => {
+              micActiveRef.current = false;
+              setMicActive(false);
+              setListening(false);
+              setMicLevel(0);
+              micHandleRef.current = null;
+            }
+          });
+
+          micHandleRef.current = handle;
+          setMicActive(true);
+          setStatusText(`Mic ON (${lang === "ru-RU" ? "RU" : "EN"}) · Speak or hold Space`);
+          addLog("hit", "Mic Bridge ON", `FlyMy microphone (${lang}, 320ms VAD) -> Turbo GPU DSL`);
+          return;
+        } catch (err: any) {
+          micActiveRef.current = false;
+          setMicActive(false);
+          const msg = String(err?.message || err);
+          setStatusText(`Mic permission error: ${msg.slice(0, 64)}`);
+          addLog("err", "FlyMy Mic error", msg);
+          return;
         }
       }
+
+      // Local non-sandboxed fallback (direct browser Web Speech API)
+      const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      if (!SR) {
+        addLog("err", "Mic unavailable", "Open on FlyMy.AI for host-mediated microphone bridge");
+        setStatusText("Mic bridge unavailable here - open on app.flymy.ai");
+        return;
+      }
+      micActiveRef.current = true;
+      setMicActive(true);
+      setListening(true);
+      setStatusText(`Listening (${lang === "ru-RU" ? "RU" : "EN"}) - speak now...`);
+      const rec = new SR();
+      rec.lang = lang;
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.onresult = (event: any) => {
+        let interim = "";
+        let finalChunk = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const r = event.results[i];
+          const t = String(r[0]?.transcript || "").trim();
+          if (r.isFinal) finalChunk += (finalChunk ? " " : "") + t;
+          else interim += (interim ? " " : "") + t;
+        }
+        if (interim) {
+          setInterimVoice(interim);
+          setCommandInput(interim);
+        }
+        if (finalChunk) {
+          setInterimVoice("");
+          setLastTranscript(finalChunk);
+          setCommandInput(finalChunk);
+          void executeCommandPipeline({ text: finalChunk });
+        }
+      };
+      rec.onerror = (e: any) => {
+        const code = String(e?.error || "error");
+        if (code !== "no-speech" && code !== "aborted") setStatusText(`Mic error: ${code}`);
+      };
+      rec.onend = () => {
+        if (micActiveRef.current) {
+          try {
+            rec.start();
+          } catch {
+            stopVoice();
+          }
+        }
+      };
+      speechRecRef.current = rec;
+      try {
+        rec.start();
+      } catch (e: any) {
+        setStatusText(`Mic error: ${String(e?.message || e)}`);
+        stopVoice();
+      }
+    },
+    [addLog, executeCommandPipeline, stopVoice, transcribeAndRun, voiceLang]
+  );
+
+  // Hold Space Push-to-Talk via FlyMy.AI host-mediated microphone bridge
+  useEffect(() => {
+    const isTyping = (t: EventTarget | null) =>
+      t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+
+    const onKeyDown = async (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat || pttActiveRef.current || micActiveRef.current || inFlightRef.current) return;
+      if (isTyping(e.target)) return;
+      const fm = (window as any).flymy;
+      if (!fm?.microphone?.start) return;
+      e.preventDefault();
+      pttActiveRef.current = true;
+      pttChunksRef.current = [];
+      setListening(true);
+      setStatusText(`Hold Space: Listening (${voiceLang === "ru-RU" ? "RU" : "EN"})...`);
+      try {
+        const handle = await fm.microphone.start({
+          sampleRate: 16000,
+          onChunk: (pcm16: Int16Array) => {
+            if (!pttActiveRef.current) return;
+            const copy = new Int16Array(pcm16);
+            pttChunksRef.current.push(copy);
+            let sum = 0;
+            for (let i = 0; i < copy.length; i += 4) sum += Math.abs(copy[i]);
+            setMicLevel(Math.min(100, Math.round((sum / Math.max(1, copy.length / 4) / 2800) * 100)));
+          },
+          onEnd: () => {
+            pttActiveRef.current = false;
+            pttHandleRef.current = null;
+            setListening(false);
+            setMicLevel(0);
+          }
+        });
+        pttHandleRef.current = handle;
+      } catch (err: any) {
+        pttActiveRef.current = false;
+        setListening(false);
+        setStatusText(`Mic error: ${String(err?.message || err).slice(0, 64)}`);
+      }
     };
 
-    speechRecRef.current = rec;
-    try {
-      rec.start();
-      addLog("hit", "Live Voice ON", `Web Speech (${lang}) -> RTX 4090 GPU SSE`);
-    } catch (e: any) {
-      addLog("err", "Mic start failed", String(e?.message || e));
-      stopVoice();
-    }
-  }, [addLog, executeCommandPipeline, stopVoice, voiceLang]);
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || !pttActiveRef.current) return;
+      pttActiveRef.current = false;
+      setListening(false);
+      setMicLevel(0);
+      if (pttHandleRef.current) {
+        try {
+          pttHandleRef.current.stop();
+        } catch {}
+        pttHandleRef.current = null;
+      }
+      const chunks = pttChunksRef.current;
+      pttChunksRef.current = [];
+      if (chunks.length) void transcribeAndRun(chunks, 16000, voiceLang);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, [transcribeAndRun, voiceLang]);
 
   const toggleMic = useCallback(() => {
     if (micActiveRef.current) {
