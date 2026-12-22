@@ -30,7 +30,10 @@ modules:
       gpu:
         count: 1
         classes:
+          - rtx-6000-ada
           - l40s
+          - rtx-4090
+          - l4
       args:
         - "--model"
         - "Qwen/Qwen3-VL-4B-Instruct"
