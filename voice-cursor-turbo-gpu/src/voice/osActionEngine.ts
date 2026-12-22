@@ -1,5 +1,5 @@
 export interface OsAction {
-  kind: "CLICK" | "DOUBLE_CLICK" | "TYPE" | "KEY" | "OPEN_APP" | "CALC" | "DONE";
+  kind: "CLICK" | "DOUBLE_CLICK" | "TYPE" | "KEY" | "OPEN_APP" | "CLOSE_APP" | "CALC" | "DONE";
   x?: number | null;
   y?: number | null;
   label?: string;
@@ -109,29 +109,44 @@ export async function executeOsAction(
   const vw = Math.max(1, window.innerWidth);
   const vh = Math.max(1, window.innerHeight);
 
+  const APP_ALIAS_MAP: Record<string, string> = {
+    notes: "notes",
+    note: "notes",
+    "заметки": "notes",
+    "заметку": "notes",
+    "блокнот": "notes",
+    calculator: "calculator",
+    calc: "calculator",
+    "калькулятор": "calculator",
+    "кальк": "calculator",
+    terminal: "terminal",
+    term: "terminal",
+    zsh: "terminal",
+    "терминал": "terminal",
+    "консоль": "terminal",
+    safari: "safari",
+    browser: "safari",
+    "сафари": "safari",
+    "браузер": "safari",
+    turbobench: "turbobench",
+    bench: "turbobench",
+    speedgrid: "turbobench",
+    "turbo bench": "turbobench",
+    "2048": "turbobench",
+    "бенчмарк": "turbobench",
+    "турбобенч": "turbobench",
+    facetime: "facetime",
+    camera: "facetime",
+    "фейстайм": "facetime",
+    "камера": "facetime",
+    launchpad: "launchpad",
+    "лаунчпад": "launchpad",
+    vscode: "terminal"
+  };
+
   if (action.kind === "OPEN_APP") {
     const rawApp = String(action.app || "").trim().toLowerCase();
-    const aliasMap: Record<string, string> = {
-      notes: "notes",
-      note: "notes",
-      calculator: "calculator",
-      calc: "calculator",
-      terminal: "terminal",
-      term: "terminal",
-      zsh: "terminal",
-      safari: "safari",
-      browser: "safari",
-      turbobench: "turbobench",
-      bench: "turbobench",
-      speedgrid: "turbobench",
-      "turbo bench": "turbobench",
-      "2048": "turbobench",
-      facetime: "facetime",
-      camera: "facetime",
-      launchpad: "launchpad",
-      vscode: "terminal"
-    };
-    const appId = aliasMap[rawApp] || rawApp;
+    const appId = APP_ALIAS_MAP[rawApp] || rawApp;
     const dockEl =
       document.getElementById(`dock-${appId}`) ||
       document.querySelector<HTMLElement>(`.dock [data-vc-label*="${appId}" i]`);
@@ -146,7 +161,46 @@ export async function executeOsAction(
     cb.onMoveCursor(nx, ny, `OPEN ${appId}`);
     cb.onClickRipple(nx, ny);
     dispatchPointerClick(dockEl, px, py, false);
+    // Wait up to 160ms for React to mount the newly opened window so streamed T/CALC/K never races
+    for (let i = 0; i < 8; i++) {
+      const mounted = document.querySelector<HTMLElement>(`[data-vc-window="${appId}"]`);
+      if (mounted && mounted.offsetWidth > 20) break;
+      await sleep(20);
+    }
     return { ok: true, detail: `OPEN_APP ${appId} (Dock @ ${nx},${ny})` };
+  }
+
+  if (action.kind === "CLOSE_APP") {
+    const rawApp = String(action.app || "").trim().toLowerCase();
+    const appId = APP_ALIAS_MAP[rawApp] || rawApp;
+    const openWins = Array.from(document.querySelectorAll<HTMLElement>("[data-vc-window]"))
+      .filter((w) => {
+        const st = getComputedStyle(w);
+        return st.visibility !== "hidden" && st.opacity !== "0" && w.offsetWidth > 20;
+      })
+      .sort((a, b) => (Number(b.style.zIndex) || 0) - (Number(a.style.zIndex) || 0));
+    const targetWin =
+      (appId && appId !== "window" && appId !== "current" && appId !== "окно"
+        ? openWins.find((w) => (w.getAttribute("data-vc-window") || "").toLowerCase() === appId)
+        : null) || openWins[0];
+    if (!targetWin) {
+      return { ok: false, detail: `No open window to close (${rawApp || "active"})` };
+    }
+    const closeBtn =
+      targetWin.querySelector<HTMLElement>('[data-vc-label*="Close" i], button[aria-label*="Close" i]') ||
+      targetWin.querySelector<HTMLElement>(".traffic-lights button, button");
+    if (!closeBtn) {
+      return { ok: false, detail: `Close button not found for ${targetWin.getAttribute("data-vc-window")}` };
+    }
+    const r = closeBtn.getBoundingClientRect();
+    const px = r.left + r.width / 2;
+    const py = r.top + r.height / 2;
+    const nx = Math.max(0, Math.min(1000, Math.round((px / vw) * 1000)));
+    const ny = Math.max(0, Math.min(1000, Math.round((py / vh) * 1000)));
+    cb.onMoveCursor(nx, ny, `CLOSE ${targetWin.getAttribute("data-vc-window") || "window"}`);
+    cb.onClickRipple(nx, ny);
+    dispatchPointerClick(closeBtn, px, py, false);
+    return { ok: true, detail: `CLOSE_APP ${targetWin.getAttribute("data-vc-window")} @ (${nx},${ny})` };
   }
 
   if (action.kind === "CALC") {

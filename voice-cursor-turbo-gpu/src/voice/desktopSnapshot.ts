@@ -144,8 +144,8 @@ export function extractInteractiveElements(): {
 
 export function captureMacDesktopJpeg(): DesktopSnapshot {
   const t0 = performance.now();
-  const outW = 384;
-  const outH = 240;
+  const outW = 768;
+  const outH = 480;
   const vw = Math.max(1, window.innerWidth);
   const vh = Math.max(1, window.innerHeight);
   const sx = outW / vw;
@@ -180,14 +180,14 @@ export function captureMacDesktopJpeg(): DesktopSnapshot {
   ctx.fill();
 
   // 2. Top macOS Menu Bar
-  const topH = Math.max(14, Math.round(32 * sy));
+  const topH = Math.max(20, Math.round(32 * sy));
   ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
   ctx.fillRect(0, 0, outW, topH);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "600 9px -apple-system, sans-serif";
-  ctx.fillText("macOS  Finder", 10, topH - 4);
+  ctx.font = "600 12px -apple-system, sans-serif";
+  ctx.fillText("macOS  Finder", 14, topH - 6);
   ctx.textAlign = "right";
-  ctx.fillText("Spotlight  Control  Clock", outW - 10, topH - 4);
+  ctx.fillText("Spotlight  Control  Clock", outW - 14, topH - 6);
   ctx.textAlign = "left";
 
   // 3. Open macOS Windows (z-ordered)
@@ -223,7 +223,7 @@ export function captureMacDesktopJpeg(): DesktopSnapshot {
     ctx.clip();
 
     // Titlebar
-    const barH = Math.max(12, 24 * sy);
+    const barH = Math.max(18, 24 * sy);
     ctx.fillStyle = isDark ? "#2c2c2e" : "#e5e7eb";
     ctx.fillRect(x, y, ww, barH);
 
@@ -232,14 +232,14 @@ export function captureMacDesktopJpeg(): DesktopSnapshot {
     dots.forEach((col, i) => {
       ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.arc(x + 9 + i * 10, y + barH / 2, 3, 0, Math.PI * 2);
+      ctx.arc(x + 12 + i * 14, y + barH / 2, 4.5, 0, Math.PI * 2);
       ctx.fill();
     });
 
     ctx.fillStyle = isDark ? "#f8fafc" : "#111827";
-    ctx.font = "700 8px -apple-system, sans-serif";
+    ctx.font = "700 12px -apple-system, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(title, x + ww / 2, y + barH - 3.5);
+    ctx.fillText(title, x + ww / 2, y + barH - 5);
     ctx.textAlign = "left";
 
     // App-specific pixel content
@@ -247,12 +247,12 @@ export function captureMacDesktopJpeg(): DesktopSnapshot {
       const disp = w.querySelector("#macos-calc-display")?.textContent || "0";
       const expr = w.querySelector("#macos-calc-expr")?.textContent || "";
       ctx.fillStyle = "#94a3b8";
-      ctx.font = "500 7px monospace";
+      ctx.font = "500 11px monospace";
       ctx.textAlign = "right";
-      ctx.fillText(expr.slice(0, 22), x + ww - 8, y + barH + 12);
+      ctx.fillText(expr.slice(0, 22), x + ww - 12, y + barH + 16);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 18px -apple-system, sans-serif";
-      ctx.fillText(disp.slice(0, 14), x + ww - 8, y + barH + 34);
+      ctx.font = "700 26px -apple-system, sans-serif";
+      ctx.fillText(disp.slice(0, 14), x + ww - 12, y + barH + 46);
       ctx.textAlign = "left";
 
       // Draw every calculator key at exact scaled rect
@@ -268,9 +268,9 @@ export function captureMacDesktopJpeg(): DesktopSnapshot {
         ctx.fillStyle = isOp ? "#ff9f0a" : isFn ? "#3a3a3c" : "#505054";
         ctx.fillRect(bx + 0.5, by + 0.5, Math.max(1, bw - 1), Math.max(1, bh - 1));
         ctx.fillStyle = "#ffffff";
-        ctx.font = "700 9px -apple-system, sans-serif";
+        ctx.font = "700 13px -apple-system, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(txt, bx + bw / 2, by + bh / 2 + 3);
+        ctx.fillText(txt, bx + bw / 2, by + bh / 2 + 4.5);
         ctx.textAlign = "left";
       });
     } else if (winId === "notes") {
@@ -278,36 +278,36 @@ export function captureMacDesktopJpeg(): DesktopSnapshot {
       if (editor) {
         const er = editor.getBoundingClientRect();
         ctx.fillStyle = isDark ? "#252528" : "#f6f3ea";
-        ctx.fillRect(x, y + barH, Math.max(40, er.left * sx - x), wh - barH);
+        ctx.fillRect(x, y + barH, Math.max(56, er.left * sx - x), wh - barH);
         ctx.fillStyle = isDark ? "#f8fafc" : "#111827";
-        ctx.font = "500 9px -apple-system, sans-serif";
+        ctx.font = "500 13px -apple-system, sans-serif";
         const val = editor.value || "(empty note editor)";
-        const lines = val.split("\n").slice(0, 10);
+        const lines = val.split("\n").slice(0, 12);
         lines.forEach((ln, idx) => {
-          ctx.fillText(ln.slice(0, 56), er.left * sx + 8, er.top * sy + 16 + idx * 12);
+          ctx.fillText(ln.slice(0, 64), er.left * sx + 12, er.top * sy + 22 + idx * 17);
         });
       }
     } else if (winId === "terminal") {
       const rows = Array.from(w.querySelectorAll<HTMLElement>("#terminal-content > div"));
       ctx.fillStyle = "#86efac";
-      ctx.font = "600 8px monospace";
-      let ly = y + barH + 14;
-      ctx.fillText("FlyMy.AI zsh (Cloud VLM · gemini-3.8-flash)", x + 8, ly);
-      ly += 12;
+      ctx.font = "600 11px monospace";
+      let ly = y + barH + 18;
+      ctx.fillText("FlyMy.AI zsh (Turbo GPU · Qwen3-VL-4B)", x + 12, ly);
+      ly += 16;
       ctx.fillStyle = "#e2e8f0";
-      rows.slice(-10).forEach((row) => {
+      rows.slice(-12).forEach((row) => {
         const inp = row.querySelector<HTMLInputElement>("input");
         const txt = (row.textContent || "") + (inp ? inp.value : "");
-        ctx.fillText(txt.trim().slice(0, 68), x + 8, ly);
-        ly += 11;
+        ctx.fillText(txt.trim().slice(0, 74), x + 12, ly);
+        ly += 15;
       });
     } else if (winId === "safari") {
       const urlInput = w.querySelector<HTMLInputElement>('[data-vc-label="Safari address bar"]');
       ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(x + 12, y + barH + 6, ww - 24, 14);
+      ctx.fillRect(x + 16, y + barH + 8, ww - 32, 20);
       ctx.fillStyle = "#1e293b";
-      ctx.font = "500 8px sans-serif";
-      ctx.fillText(urlInput?.value || "Safari Start Page - FlyMy.AI", x + 18, y + barH + 16);
+      ctx.font = "500 12px sans-serif";
+      ctx.fillText(urlInput?.value || "Safari Start Page - FlyMy.AI", x + 24, y + barH + 22);
     }
 
     ctx.restore();
@@ -359,18 +359,18 @@ export function captureMacDesktopJpeg(): DesktopSnapshot {
       ctx.fillStyle = colors[id] || "#475569";
       ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 6.5px -apple-system, sans-serif";
+      ctx.font = "700 10px -apple-system, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(id.slice(0, 6).toUpperCase(), bx + bw / 2, by + bh / 2 + 2.5);
+      ctx.fillText(id.slice(0, 8).toUpperCase(), bx + bw / 2, by + bh / 2 + 3.5);
       ctx.textAlign = "left";
     });
   }
 
-  // Keep JPEG crisp (512x320, <= 20 KB base64) so Qwen3-VL reads every macOS icon & button accurately
+  // Keep JPEG sharp (768x480, <= 48 KB base64) so Qwen3-VL reads every macOS icon, text & button accurately
   let jpegDataUrl = "";
-  for (const q of [0.64, 0.50, 0.38, 0.26]) {
+  for (const q of [0.78, 0.68, 0.56, 0.42]) {
     jpegDataUrl = canvas.toDataURL("image/jpeg", q);
-    if (jpegDataUrl.length <= 20_000) break;
+    if (jpegDataUrl.length <= 48_000) break;
   }
 
   const { elements, openApps } = extractInteractiveElements();

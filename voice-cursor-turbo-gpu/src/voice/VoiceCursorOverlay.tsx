@@ -29,21 +29,39 @@ const DEMO_CHIPS = [
   { label: "Close Window", cmd: "Close the current window" }
 ];
 
-const SYSTEM_PROMPT = `Ultra-fast macOS Voice Cursor controller (Qwen3-VL-4B, RU+EN). Output ONLY 1-3 action lines (no markdown/text):
-O <App> (Notes|Calculator|Terminal|Safari|FaceTime|TurboBench|Launchpad)
-C <x> <y> (click element 0..1000)
-D <x> <y> (double click)
-T <text> (type into active input)
-CALC <expr> (e.g. CALC 7*8)
-K <key> (Enter|Escape|Backspace)
-X (done)
-Rules: Close window->C x y of Close button. Open+type->O Notes\\nT text. Math->O Calculator\\nCALC expr. Terminal->O Terminal\\nT cmd\\nK Enter.`;
+const SYSTEM_PROMPT = `You are a fast, accurate macOS desktop agent (Qwen3-VL-4B, understands Russian and English).
+Inspect the 768x480 screenshot, open apps, and Elements list (label@x,y in 0..1000).
+Output ONLY 1-4 raw DSL action lines (no markdown, no explanations):
+O <App>       - open app (Notes | Calculator | Terminal | Safari | FaceTime | TurboBench | Launchpad)
+X <App>       - close app window (or X window to close active window)
+C <x> <y>     - click element at 0..1000 coordinates from Elements or screenshot
+D <x> <y>     - double click at 0..1000
+T <text>      - type text into the active input/editor (keep exact Russian or English text requested)
+CALC <expr>   - compute expression in Calculator (e.g. CALC 7*8 or CALC 125+45)
+K <key>       - press key (Enter | Escape | Backspace)
+DONE          - task already complete
+
+Examples:
+- "Открой заметки и напиши Привет" ->
+O Notes
+T Привет
+- "Посчитай 7 на 8" / "Calculate 7 * 8" ->
+O Calculator
+CALC 7*8
+- "Открой терминал и запусти ls" ->
+O Terminal
+T ls
+K Enter
+- "Закрой окно" / "Close Notes" ->
+X Notes`;
 
 function parseDslLine(raw: string): OsAction | null {
   const s = String(raw || "").trim().replace(/^[-*`>\s]+/, "").trim();
   if (!s) return null;
-  if (/^X$/i.test(s) || /^DONE$/i.test(s)) return { kind: "DONE" };
-  let m = s.match(/^O\s+(.+)$/i);
+  if (/^DONE$/i.test(s) || /^X$/i.test(s)) return { kind: "DONE" };
+  let m = s.match(/^(?:X|CLOSE)\s+(.+)$/i);
+  if (m) return { kind: "CLOSE_APP", app: m[1].trim(), label: m[1].trim() };
+  m = s.match(/^O\s+(.+)$/i);
   if (m) return { kind: "OPEN_APP", app: m[1].trim(), label: m[1].trim() };
   m = s.match(/^CALC\s+(.+)$/i);
   if (m) return { kind: "CALC", expr: m[1].trim() };
@@ -167,7 +185,7 @@ function parseVlmJsonResponse(rawText: string): {
 export default function VoiceCursorOverlay() {
   const [gpuState, setGpuState] = useState<"live" | "waking" | "off">("off");
   const [gpuPhase, setGpuPhase] = useState<string>("");
-  const [statusText, setStatusText] = useState<string>("Checking RTX 4090 GPU...");
+  const [statusText, setStatusText] = useState<string>("Checking Turbo GPU...");
   const [streamPreview, setStreamPreview] = useState<string>("");
   const [commandInput, setCommandInput] = useState<string>("");
   const [interimVoice, setInterimVoice] = useState<string>("");
@@ -327,7 +345,7 @@ export default function VoiceCursorOverlay() {
         model: GPU_MODEL,
         stream: true,
         temperature: 0.0,
-        max_tokens: 40,
+        max_tokens: 96,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           {
@@ -476,7 +494,7 @@ export default function VoiceCursorOverlay() {
           const notesVal =
             (document.getElementById("macos-notes-editor") as HTMLTextAreaElement | null)?.value || "";
           const elemText = snap.elements
-            .slice(0, 18)
+            .slice(0, 42)
             .map((e) => `${e.label}@${e.x},${e.y}`)
             .join(" | ");
           const stateNotes: string[] = [];
