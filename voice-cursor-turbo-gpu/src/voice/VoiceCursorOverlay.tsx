@@ -30,7 +30,7 @@ const DEMO_CHIPS = [
 ];
 
 const SYSTEM_PROMPT = `You are a fast, accurate macOS desktop agent (Qwen3-VL-4B, understands Russian and English).
-Inspect the 768x480 screenshot, open apps, and Elements list (label@x,y in 0..1000).
+Inspect the 1280x800 HD screenshot, open apps, and Elements list (label@x,y in 0..1000).
 Output ONLY 1-4 raw DSL action lines (no markdown, no explanations):
 O <App>       - open app (Notes | Calculator | Terminal | Safari | FaceTime | TurboBench | Launchpad)
 X <App>       - close app window (or X window to close active window)

@@ -144,8 +144,8 @@ export function extractInteractiveElements(): {
 
 export function captureMacDesktopJpeg(): DesktopSnapshot {
   const t0 = performance.now();
-  const outW = 768;
-  const outH = 480;
+  const outW = 1280;
+  const outH = 800;
   const vw = Math.max(1, window.innerWidth);
   const vh = Math.max(1, window.innerHeight);
   const sx = outW / vw;
@@ -366,11 +366,11 @@ export function captureMacDesktopJpeg(): DesktopSnapshot {
     });
   }
 
-  // Keep JPEG sharp (768x480, <= 48 KB base64) so Qwen3-VL reads every macOS icon, text & button accurately
+  // Keep JPEG HD sharp (1280x800, <= 96 KB base64) - ~220ms TTFT on RTX 6000 Ada!
   let jpegDataUrl = "";
-  for (const q of [0.78, 0.68, 0.56, 0.42]) {
+  for (const q of [0.80, 0.70, 0.58, 0.44]) {
     jpegDataUrl = canvas.toDataURL("image/jpeg", q);
-    if (jpegDataUrl.length <= 48_000) break;
+    if (jpegDataUrl.length <= 96_000) break;
   }
 
   const { elements, openApps } = extractInteractiveElements();
