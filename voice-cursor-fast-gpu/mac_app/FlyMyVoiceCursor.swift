@@ -6,14 +6,108 @@ import ScreenCaptureKit
 import Speech
 import UniformTypeIdentifiers
 
-// MARK: - Config & Key Loader
+// MARK: - Config & Persistent Settings
 
 let BACKEND_URL = ProcessInfo.processInfo.environment["FLYMY_BACKEND_URL"] ?? "https://backend.flymy.ai"
 let DEFAULT_SERVER_NAME = ProcessInfo.processInfo.environment["FLYMY_MAC_CURSOR_SERVER_NAME"] ?? "denis8/voice-cursor-fast-gpu-vllm"
 let DEFAULT_SERVER_ID = ProcessInfo.processInfo.environment["FLYMY_MAC_CURSOR_SERVER_ID"] ?? "f777e51c-56f9-4a14-b59f-4d1ae0188564"
 let GPU_MODEL = "Qwen/Qwen3-VL-4B-Instruct"
 
+struct HotkeyConfig: Equatable {
+    /// true = standalone modifier hold (e.g. Right ⌥ keyCode 61, Right ⌘ 54, Fn 63, Right ⇧ 60)
+    /// false = key combo hold (e.g. keyCode + required modifier flags)
+    var isModifierOnly: Bool
+    var keyCode: UInt16
+    var modifiersRaw: UInt
+    var label: String
+
+    var modifierFlags: NSEvent.ModifierFlags {
+        NSEvent.ModifierFlags(rawValue: modifiersRaw).intersection([.command, .option, .control, .shift, .function])
+    }
+
+    static let rightOption = HotkeyConfig(isModifierOnly: true, keyCode: 61, modifiersRaw: NSEvent.ModifierFlags.option.rawValue, label: "Right ⌥")
+    static let rightCommand = HotkeyConfig(isModifierOnly: true, keyCode: 54, modifiersRaw: NSEvent.ModifierFlags.command.rawValue, label: "Right ⌘")
+    static let fnKey = HotkeyConfig(isModifierOnly: true, keyCode: 63, modifiersRaw: NSEvent.ModifierFlags.function.rawValue, label: "Fn 🌐")
+    static let rightShift = HotkeyConfig(isModifierOnly: true, keyCode: 60, modifiersRaw: NSEvent.ModifierFlags.shift.rawValue, label: "Right ⇧")
+
+    static let presets: [HotkeyConfig] = [.rightOption, .rightCommand, .fnKey, .rightShift]
+}
+
+final class AppSettings {
+    static let shared = AppSettings()
+    private let ud = UserDefaults.standard
+
+    var hotkey: HotkeyConfig {
+        get {
+            guard ud.object(forKey: "hk_keyCode") != nil else { return .rightOption }
+            return HotkeyConfig(
+                isModifierOnly: ud.bool(forKey: "hk_isModOnly"),
+                keyCode: UInt16(ud.integer(forKey: "hk_keyCode")),
+                modifiersRaw: UInt(ud.integer(forKey: "hk_mods")),
+                label: ud.string(forKey: "hk_label") ?? "Right ⌥"
+            )
+        }
+        set {
+            ud.set(newValue.isModifierOnly, forKey: "hk_isModOnly")
+            ud.set(Int(newValue.keyCode), forKey: "hk_keyCode")
+            ud.set(Int(newValue.modifiersRaw), forKey: "hk_mods")
+            ud.set(newValue.label, forKey: "hk_label")
+        }
+    }
+
+    var localeId: String {
+        get { ud.string(forKey: "localeId") ?? "ru-RU" }
+        set { ud.set(newValue, forKey: "localeId") }
+    }
+
+    var maxDim: Int {
+        get {
+            let v = ud.integer(forKey: "maxDim")
+            return v > 0 ? v : 1440
+        }
+        set { ud.set(newValue, forKey: "maxDim") }
+    }
+
+    var maxSteps: Int {
+        get {
+            let v = ud.integer(forKey: "maxSteps")
+            return v > 0 ? max(1, min(10, v)) : 6
+        }
+        set { ud.set(max(1, min(10, newValue)), forKey: "maxSteps") }
+    }
+
+    var settleMs: Int {
+        get {
+            let v = ud.integer(forKey: "settleMs")
+            return v > 0 ? max(200, min(2000, v)) : 650
+        }
+        set { ud.set(max(200, min(2000, newValue)), forKey: "settleMs") }
+    }
+
+    var alwaysShowHud: Bool {
+        get { ud.object(forKey: "alwaysShowHud") == nil ? true : ud.bool(forKey: "alwaysShowHud") }
+        set { ud.set(newValue, forKey: "alwaysShowHud") }
+    }
+
+    var autoDiscoverGpu: Bool {
+        get { ud.object(forKey: "autoDiscoverGpu") == nil ? true : ud.bool(forKey: "autoDiscoverGpu") }
+        set { ud.set(newValue, forKey: "autoDiscoverGpu") }
+    }
+
+    var customServerId: String {
+        get { ud.string(forKey: "customServerId") ?? "" }
+        set { ud.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "customServerId") }
+    }
+
+    var customApiKey: String {
+        get { ud.string(forKey: "customApiKey") ?? "" }
+        set { ud.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "customApiKey") }
+    }
+}
+
 func loadApiKey() -> String? {
+    let saved = AppSettings.shared.customApiKey
+    if !saved.isEmpty { return saved }
     if let env = ProcessInfo.processInfo.environment["FLYMYAI_API_KEY"], !env.isEmpty {
         return env.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -31,6 +125,22 @@ func loadApiKey() -> String? {
         }
     }
     return nil
+}
+
+func keyNameForCode(_ code: UInt16) -> String {
+    let map: [UInt16: String] = [
+        0: "A", 1: "S", 2: "D", 3: "F", 4: "H", 5: "G", 6: "Z", 7: "X", 8: "C", 9: "V",
+        11: "B", 12: "Q", 13: "W", 14: "E", 15: "R", 16: "Y", 17: "T", 18: "1", 19: "2",
+        20: "3", 21: "4", 22: "6", 23: "5", 24: "=", 25: "9", 26: "7", 27: "-", 28: "8",
+        29: "0", 30: "]", 31: "O", 32: "U", 33: "[", 34: "I", 35: "P", 36: "Return",
+        37: "L", 38: "J", 39: "'", 40: "K", 41: ";", 42: "\\", 43: ",", 44: "/", 45: "N",
+        46: "M", 47: ".", 48: "Tab", 49: "Space", 50: "`", 51: "Delete", 53: "Esc",
+        54: "Right ⌘", 55: "Left ⌘", 56: "Left ⇧", 58: "Left ⌥", 59: "Left ⌃",
+        60: "Right ⇧", 61: "Right ⌥", 62: "Right ⌃", 63: "Fn 🌐",
+        96: "F5", 97: "F6", 98: "F7", 99: "F3", 100: "F8", 101: "F9", 103: "F11",
+        109: "F10", 111: "F12", 118: "F4", 120: "F2", 122: "F1"
+    ]
+    return map[code] ?? "Key(\(code))"
 }
 
 // MARK: - DSL Model & Parser
@@ -123,18 +233,13 @@ final class MacExecutor {
         "escape": 53, "esc": 53, "left": 123, "right": 124, "down": 125, "up": 126
     ]
 
-    static func screenBounds() -> CGRect {
-        CGDisplayBounds(CGMainDisplayID())
-    }
-
-    static func currentMouse() -> CGPoint {
-        CGEvent(source: nil)?.location ?? .zero
-    }
+    static func screenBounds() -> CGRect { CGDisplayBounds(CGMainDisplayID()) }
+    static func currentMouse() -> CGPoint { CGEvent(source: nil)?.location ?? .zero }
+    static func isScreenCaptureTrusted() -> Bool { CGPreflightScreenCaptureAccess() }
 
     static func isAccessibilityTrusted(prompt: Bool = false) -> Bool {
         let key = "AXTrustedCheckOptionPrompt" as CFString
-        let opts = [key: prompt] as CFDictionary
-        return AXIsProcessTrustedWithOptions(opts)
+        return AXIsProcessTrustedWithOptions([key: prompt] as CFDictionary)
     }
 
     static func frontmostAppName() -> String {
@@ -168,13 +273,11 @@ final class MacExecutor {
         }
         guard let code = mainCode else { return }
         if let d = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: true) {
-            d.flags = flags
-            d.post(tap: .cghidEventTap)
+            d.flags = flags; d.post(tap: .cghidEventTap)
         }
         usleep(18_000)
         if let u = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: false) {
-            u.flags = flags
-            u.post(tap: .cghidEventTap)
+            u.flags = flags; u.post(tap: .cghidEventTap)
         }
         usleep(80_000)
     }
@@ -198,12 +301,9 @@ final class MacExecutor {
     static func execute(_ action: MacAction, flashRing: @escaping @Sendable (CGPoint) -> Void) -> String {
         let bounds = screenBounds()
         let cur = currentMouse()
-        if cur.x <= 5 && cur.y <= 5 {
-            return "ABORTED (kill-switch 0,0)"
-        }
+        if cur.x <= 5 && cur.y <= 5 { return "ABORTED (kill-switch 0,0)" }
         switch action {
-        case .done:
-            return "DONE"
+        case .done: return "DONE"
         case .waitMs(let ms):
             usleep(UInt32(ms) * 1000)
             return "wait(\(ms)ms)"
@@ -287,12 +387,10 @@ func captureDesktopJpeg(maxDim: Int, excludingWindowID: CGWindowID?) async throw
     if let img = cgImg {
         let data = NSMutableData()
         if let dest = CGImageDestinationCreateWithData(data as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil) {
-            let opts: [CFString: Any] = [kCGImageDestinationLossyCompressionQuality: 0.68]
-            CGImageDestinationAddImage(dest, img, opts as CFDictionary)
+            CGImageDestinationAddImage(dest, img, [kCGImageDestinationLossyCompressionQuality: 0.68] as CFDictionary)
             if CGImageDestinationFinalize(dest) {
                 let raw = data as Data
-                let ms = Int(((CFAbsoluteTimeGetCurrent() - t0) * 1000).rounded())
-                return ("data:image/jpeg;base64,\(raw.base64EncodedString())", raw.count, ms)
+                return ("data:image/jpeg;base64,\(raw.base64EncodedString())", raw.count, Int(((CFAbsoluteTimeGetCurrent() - t0) * 1000).rounded()))
             }
         }
     }
@@ -305,30 +403,26 @@ func captureDesktopJpeg(maxDim: Int, excludingWindowID: CGWindowID?) async throw
     try p.run()
     p.waitUntilExit()
     guard let src = CGImageSourceCreateWithURL(tmp as CFURL, nil) else {
-        throw NSError(domain: "FlyMyVoiceCursor", code: 1, userInfo: [NSLocalizedDescriptionKey: "Grant Screen Recording permission in System Settings"])
+        throw NSError(domain: "FlyMyVoiceCursor", code: 1, userInfo: [NSLocalizedDescriptionKey: "Grant Screen Recording in System Settings"])
     }
     let thumbOpts: [CFString: Any] = [
         kCGImageSourceCreateThumbnailFromImageAlways: true,
         kCGImageSourceThumbnailMaxPixelSize: maxDim,
         kCGImageSourceCreateThumbnailWithTransform: true
     ]
-    guard let scaled = CGImageSourceCreateThumbnailAtIndex(src, 0, thumbOpts as CFDictionary) else {
+    guard let scaled = CGImageSourceCreateThumbnailAtIndex(src, 0, thumbOpts as CFDictionary),
+          let out = NSMutableData() as NSMutableData?,
+          let dest = CGImageDestinationCreateWithData(out as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil) else {
         let raw = try Data(contentsOf: tmp)
-        let ms = Int(((CFAbsoluteTimeGetCurrent() - t0) * 1000).rounded())
-        return ("data:image/jpeg;base64,\(raw.base64EncodedString())", raw.count, ms)
-    }
-    let out = NSMutableData()
-    guard let dest = CGImageDestinationCreateWithData(out as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil) else {
-        throw NSError(domain: "FlyMyVoiceCursor", code: 2, userInfo: [NSLocalizedDescriptionKey: "JPEG encode failed"])
+        return ("data:image/jpeg;base64,\(raw.base64EncodedString())", raw.count, Int(((CFAbsoluteTimeGetCurrent() - t0) * 1000).rounded()))
     }
     CGImageDestinationAddImage(dest, scaled, [kCGImageDestinationLossyCompressionQuality: 0.68] as CFDictionary)
     CGImageDestinationFinalize(dest)
     let raw = out as Data
-    let ms = Int(((CFAbsoluteTimeGetCurrent() - t0) * 1000).rounded())
-    return ("data:image/jpeg;base64,\(raw.base64EncodedString())", raw.count, ms)
+    return ("data:image/jpeg;base64,\(raw.base64EncodedString())", raw.count, Int(((CFAbsoluteTimeGetCurrent() - t0) * 1000).rounded()))
 }
 
-// MARK: - FlyMy.AI Direct GPU SSE Client (Multi-Step Chain Aware)
+// MARK: - FlyMy.AI Direct GPU SSE Client
 
 let MAC_SYSTEM_PROMPT = """
 You are an ultra-fast, accurate REAL macOS multi-step desktop agent running on Qwen3-VL-4B (understands Russian and English).
@@ -349,27 +443,10 @@ Multi-step chain rules:
 1. If all actions can run immediately in one sequence (like open Notes + Cmd+N + type text, or open Chrome + Cmd+T + type URL + Enter), emit ALL of them followed by DONE.
 2. If later steps depend on seeing a NEW screen/page first (like "open Chrome, search X, then click the first result" or "open Telegram, find Alex, send hello"), emit ONLY the actions up to the screen change and DO NOT emit DONE - you will automatically receive a fresh screenshot for the next step!
 3. Check "Already done" so you never repeat completed steps. Once the entire goal is achieved on screen, emit DONE.
-
-Examples:
-- "Открой заметки и напиши Привет с мака" ->
-O Notes
-H cmd+n
-T Привет с мака
-DONE
-
-- "Открой хром, зайди на flymy.ai и нажми Pricing" (Step 1, Chrome not on flymy.ai yet) ->
-O Google Chrome
-H cmd+t
-T https://flymy.ai
-H enter
-
-- (Step 2, screenshot now shows flymy.ai with Pricing at 612,48) ->
-C 612 48
-DONE
 """
 
 actor FlyMyGpuClient {
-    let apiKey: String
+    private(set) var apiKey: String
     private(set) var serverId: String = DEFAULT_SERVER_ID
     private var relayUrl: String?
     private var relayHeaders: [String: String] = [:]
@@ -384,9 +461,18 @@ actor FlyMyGpuClient {
         self.session = URLSession(configuration: cfg)
     }
 
-    func warmUp() async throws -> String {
-        if let found = try? await discoverRunningGpu() {
-            serverId = found
+    func reconfigure(apiKey: String, autoDiscover: Bool, customServerId: String) async throws -> String {
+        self.apiKey = apiKey
+        self.relayUrl = nil
+        self.relayExp = .distantPast
+        if !autoDiscover && !customServerId.isEmpty {
+            self.serverId = customServerId
+        } else if let found = try? await discoverRunningGpu() {
+            self.serverId = found
+        } else if !customServerId.isEmpty {
+            self.serverId = customServerId
+        } else {
+            self.serverId = DEFAULT_SERVER_ID
         }
         _ = try await ensureRelay(force: true)
         return serverId
@@ -399,20 +485,14 @@ actor FlyMyGpuClient {
         guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let rows = obj["results"] as? [[String: Any]] else { return nil }
         if let exact = rows.first(where: { ($0["status"] as? String) == "running" && ($0["name"] as? String) == DEFAULT_SERVER_NAME }),
-           let id = exact["id"] as? String {
-            return id
-        }
+           let id = exact["id"] as? String { return id }
         if let anyGpu = rows.first(where: { ($0["status"] as? String) == "running" && ($0["kind"] as? String) == "gpu" }),
-           let id = anyGpu["id"] as? String {
-            return id
-        }
+           let id = anyGpu["id"] as? String { return id }
         return nil
     }
 
     private func ensureRelay(force: Bool = false) async throws -> (String, [String: String]) {
-        if !force, let url = relayUrl, Date() < relayExp {
-            return (url, relayHeaders)
-        }
+        if !force, let url = relayUrl, Date() < relayExp { return (url, relayHeaders) }
         var req = URLRequest(url: URL(string: "\(BACKEND_URL)/api/v1/agents/compute/servers/\(serverId)/connect/")!)
         req.httpMethod = "POST"
         req.httpBody = Data("{}".utf8)
@@ -424,12 +504,10 @@ actor FlyMyGpuClient {
               let url = (obj["url"] as? String)?.trimmingCharacters(in: CharacterSet(charactersIn: "/")),
               !url.isEmpty else {
             let txt = String(data: data, encoding: .utf8) ?? ""
-            throw NSError(domain: "FlyMyGPU", code: 1, userInfo: [NSLocalizedDescriptionKey: "GPU offline or unreachable: \(txt.prefix(120))"])
+            throw NSError(domain: "FlyMyGPU", code: 1, userInfo: [NSLocalizedDescriptionKey: "GPU offline: \(txt.prefix(100))"])
         }
         var hdrs: [String: String] = ["Content-Type": "application/json", "Accept": "text/event-stream"]
-        if let extra = obj["headers"] as? [String: String] {
-            for (k, v) in extra { hdrs[k] = v }
-        }
+        if let extra = obj["headers"] as? [String: String] { for (k, v) in extra { hdrs[k] = v } }
         if let tok = obj["token"] as? String, !tok.isEmpty, hdrs["Authorization"] == nil {
             hdrs["Authorization"] = "Bearer \(tok)"
         }
@@ -437,6 +515,23 @@ actor FlyMyGpuClient {
         relayHeaders = hdrs
         relayExp = Date().addingTimeInterval(180)
         return (url, hdrs)
+    }
+
+    func pingLatencyMs() async throws -> Int {
+        let (url, hdrs) = try await ensureRelay(force: false)
+        var req = URLRequest(url: URL(string: "\(url)/v1/chat/completions")!)
+        req.httpMethod = "POST"
+        for (k, v) in hdrs { req.setValue(v, forHTTPHeaderField: k) }
+        req.httpBody = try JSONSerialization.data(withJSONObject: [
+            "model": GPU_MODEL, "stream": false, "max_tokens": 3, "temperature": 0.0,
+            "messages": [["role": "user", "content": "ok"]]
+        ])
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let (_, resp) = try await session.data(for: req)
+        guard let http = resp as? HTTPURLResponse, http.statusCode == 200 else {
+            throw NSError(domain: "FlyMyGPU", code: 2, userInfo: [NSLocalizedDescriptionKey: "Ping failed"])
+        }
+        return Int(((CFAbsoluteTimeGetCurrent() - t0) * 1000).rounded())
     }
 
     func streamStep(
@@ -455,23 +550,16 @@ actor FlyMyGpuClient {
         Already done: \(histBlock)
         Output raw DSL lines for the immediate next actions (end with DONE if the entire goal is complete).
         """
-        let bodyObj: [String: Any] = [
-            "model": GPU_MODEL,
-            "stream": true,
-            "temperature": 0.0,
-            "max_tokens": 110,
+        let bodyData = try JSONSerialization.data(withJSONObject: [
+            "model": GPU_MODEL, "stream": true, "temperature": 0.0, "max_tokens": 110,
             "messages": [
                 ["role": "system", "content": MAC_SYSTEM_PROMPT],
-                [
-                    "role": "user",
-                    "content": [
-                        ["type": "text", "text": userText],
-                        ["type": "image_url", "image_url": ["url": imageDataUrl]]
-                    ]
-                ]
+                ["role": "user", "content": [
+                    ["type": "text", "text": userText],
+                    ["type": "image_url", "image_url": ["url": imageDataUrl]]
+                ]]
             ]
-        ]
-        let bodyData = try JSONSerialization.data(withJSONObject: bodyObj)
+        ])
 
         var lastErr: Error?
         for attempt in 0..<2 {
@@ -488,10 +576,7 @@ actor FlyMyGpuClient {
                     throw NSError(domain: "FlyMyGPU", code: 2, userInfo: [NSLocalizedDescriptionKey: "Invalid HTTP response"])
                 }
                 if http.statusCode != 200 {
-                    if attempt == 0 && [401, 403, 502, 503].contains(http.statusCode) {
-                        relayUrl = nil
-                        continue
-                    }
+                    if attempt == 0 && [401, 403, 502, 503].contains(http.statusCode) { relayUrl = nil; continue }
                     throw NSError(domain: "FlyMyGPU", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "GPU HTTP \(http.statusCode)"])
                 }
 
@@ -503,12 +588,8 @@ actor FlyMyGpuClient {
 
                 func emit(_ line: String) {
                     guard let act = parseDslLine(line) else { return }
-                    if case .done = act {
-                        sawDone = true
-                    } else {
-                        actionCount += 1
-                        onLine(act)
-                    }
+                    if case .done = act { sawDone = true }
+                    else { actionCount += 1; onLine(act) }
                 }
 
                 for try await line in bytes.lines {
@@ -521,23 +602,19 @@ actor FlyMyGpuClient {
                        let choices = ev["choices"] as? [[String: Any]],
                        let delta = (choices.first?["delta"] as? [String: Any])?["content"] as? String,
                        !delta.isEmpty {
-                        if ttftMs == 0 {
-                            ttftMs = Int(((CFAbsoluteTimeGetCurrent() - t0) * 1000).rounded())
-                        }
+                        if ttftMs == 0 { ttftMs = Int(((CFAbsoluteTimeGetCurrent() - t0) * 1000).rounded()) }
                         fullText += delta
                         let lines = fullText.components(separatedBy: "\n")
                         while emittedCount < lines.count - 1 {
-                            let ready = lines[emittedCount].trimmingCharacters(in: .whitespaces)
+                            emit(lines[emittedCount].trimmingCharacters(in: .whitespaces))
                             emittedCount += 1
-                            emit(ready)
                         }
                     }
                 }
                 let lines = fullText.components(separatedBy: "\n")
                 while emittedCount < lines.count {
-                    let tail = lines[emittedCount].trimmingCharacters(in: .whitespaces)
+                    emit(lines[emittedCount].trimmingCharacters(in: .whitespaces))
                     emittedCount += 1
-                    emit(tail)
                 }
                 let totalMs = Int(((CFAbsoluteTimeGetCurrent() - t0) * 1000).rounded())
                 return (fullText.trimmingCharacters(in: .whitespacesAndNewlines), ttftMs == 0 ? totalMs : ttftMs, totalMs, sawDone, actionCount)
@@ -550,7 +627,7 @@ actor FlyMyGpuClient {
     }
 }
 
-// MARK: - Native Speech Recognizer (RU + EN Hybrid, Zero Hang)
+// MARK: - Native Speech Recognizer
 
 @MainActor
 final class NativeSpeechController {
@@ -571,11 +648,8 @@ final class NativeSpeechController {
                 return
             }
             AVCaptureDevice.requestAccess(for: .audio) { granted in
-                if !granted {
-                    completion(false, "Allow Microphone in System Settings -> Privacy")
-                } else {
-                    completion(true, "OK")
-                }
+                if !granted { completion(false, "Allow Microphone in System Settings -> Privacy") }
+                else { completion(true, "OK") }
             }
         }
     }
@@ -590,7 +664,6 @@ final class NativeSpeechController {
         }
         let req = SFSpeechAudioBufferRecognitionRequest()
         req.shouldReportPartialResults = true
-        // Use hybrid recognition so RU + EN always work even if offline Siri model isn't downloaded
         req.requiresOnDeviceRecognition = false
         request = req
 
@@ -601,22 +674,16 @@ final class NativeSpeechController {
             req?.append(buffer)
         }
         audioEngine.prepare()
-        do {
-            try audioEngine.start()
-        } catch {
-            onError?("Mic start failed: \(error.localizedDescription)")
-            return
-        }
+        do { try audioEngine.start() }
+        catch { onError?("Mic start failed: \(error.localizedDescription)"); return }
+
         isListening = true
         task = recognizer.recognitionTask(with: req) { [weak self] result, error in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 if let res = result {
                     let txt = res.bestTranscription.formattedString.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !txt.isEmpty {
-                        self.latestTranscript = txt
-                        self.onPartial?(txt)
-                    }
+                    if !txt.isEmpty { self.latestTranscript = txt; self.onPartial?(txt) }
                 }
                 if let err = error, self.isListening {
                     let msg = err.localizedDescription
@@ -631,19 +698,13 @@ final class NativeSpeechController {
     func finishAndGetTranscript(completion: @escaping @MainActor (String) -> Void) {
         let immediate = latestTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
         request?.endAudio()
-        if audioEngine.isRunning {
-            audioEngine.stop()
-            audioEngine.inputNode.removeTap(onBus: 0)
-        }
+        if audioEngine.isRunning { audioEngine.stop(); audioEngine.inputNode.removeTap(onBus: 0) }
         isListening = false
         if !immediate.isEmpty {
-            // Brief 120ms flush for trailing word, then fire immediately
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
                 guard let self else { return }
                 let best = self.latestTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
-                self.task?.cancel()
-                self.task = nil
-                self.request = nil
+                self.task?.cancel(); self.task = nil; self.request = nil
                 completion(best.isEmpty ? immediate : best)
             }
             return
@@ -651,67 +712,43 @@ final class NativeSpeechController {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
             guard let self else { return }
             let late = self.latestTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
-            self.task?.cancel()
-            self.task = nil
-            self.request = nil
+            self.task?.cancel(); self.task = nil; self.request = nil
             completion(late)
         }
     }
 
     func stopAudioOnly() {
         isListening = false
-        if audioEngine.isRunning {
-            audioEngine.stop()
-            audioEngine.inputNode.removeTap(onBus: 0)
-        }
-        request?.endAudio()
-        request = nil
-        task?.cancel()
-        task = nil
+        if audioEngine.isRunning { audioEngine.stop(); audioEngine.inputNode.removeTap(onBus: 0) }
+        request?.endAudio(); request = nil
+        task?.cancel(); task = nil
     }
 }
 
-// MARK: - Visual Target Ring Overlay
+// MARK: - Visual Target Ring Overlay & Hold Button
 
 @MainActor
 final class ClickRingOverlay {
     private var win: NSWindow?
-
     func flash(at cgPoint: CGPoint) {
         guard let screen = NSScreen.main else { return }
         let size: CGFloat = 56
         let cocoaY = screen.frame.height - cgPoint.y
-        let rect = NSRect(x: cgPoint.x - size / 2, y: cocoaY - size / 2, width: size, height: size)
-
-        let w = NSWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
-        w.isOpaque = false
-        w.backgroundColor = .clear
-        w.level = .screenSaver
-        w.ignoresMouseEvents = true
+        let w = NSWindow(contentRect: NSRect(x: cgPoint.x - size/2, y: cocoaY - size/2, width: size, height: size), styleMask: .borderless, backing: .buffered, defer: false)
+        w.isOpaque = false; w.backgroundColor = .clear; w.level = .screenSaver; w.ignoresMouseEvents = true
         w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-
-        let view = NSView(frame: NSRect(x: 0, y: 0, width: size, height: size))
-        view.wantsLayer = true
-        view.layer?.cornerRadius = size / 2
-        view.layer?.borderWidth = 3.5
-        view.layer?.borderColor = NSColor(calibratedRed: 0.13, green: 0.85, blue: 0.45, alpha: 0.95).cgColor
-        view.layer?.backgroundColor = NSColor(calibratedRed: 0.13, green: 0.85, blue: 0.45, alpha: 0.24).cgColor
-        w.contentView = view
-        w.orderFrontRegardless()
-        win = w
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak w] in
-            w?.orderOut(nil)
-        }
+        let v = NSView(frame: NSRect(x: 0, y: 0, width: size, height: size))
+        v.wantsLayer = true; v.layer?.cornerRadius = size/2; v.layer?.borderWidth = 3.5
+        v.layer?.borderColor = NSColor(calibratedRed: 0.13, green: 0.85, blue: 0.45, alpha: 0.95).cgColor
+        v.layer?.backgroundColor = NSColor(calibratedRed: 0.13, green: 0.85, blue: 0.45, alpha: 0.24).cgColor
+        w.contentView = v; w.orderFrontRegardless(); win = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak w] in w?.orderOut(nil) }
     }
 }
-
-// MARK: - Press-and-Hold PTT Button
 
 final class HoldButton: NSButton {
     var onPressDown: (() -> Void)?
     var onPressUp: (() -> Void)?
-
     override func mouseDown(with event: NSEvent) {
         onPressDown?()
         while true {
@@ -722,52 +759,302 @@ final class HoldButton: NSButton {
     }
 }
 
-// MARK: - Conflict-Free Global Push-To-Talk Hotkey Options
+// MARK: - Native Settings Window (Custom Hotkey Recorder + Full Config)
 
-enum PttHotkey: Int {
-    case rightOption = 0   // Right ⌥ (keyCode 61) - 100% free on MacBooks!
-    case rightCommand = 1  // Right ⌘ (keyCode 54)
-    case fnKey = 2         // Fn / 🌐 (keyCode 63)
+@MainActor
+final class SettingsWindowController: NSWindowController {
+    private let onSettingsChanged: () -> Void
+    private let onTestGpu: (@escaping @MainActor (String) -> Void) -> Void
 
-    var label: String {
-        switch self {
-        case .rightOption: return "Right ⌥"
-        case .rightCommand: return "Right ⌘"
-        case .fnKey: return "Fn 🌐"
+    private var hkPresetPopup: NSPopUpButton!
+    private var recordHkBtn: NSButton!
+    private var currentHkLabel: NSTextField!
+    private var langPopup: NSPopUpButton!
+    private var resPopup: NSPopUpButton!
+    private var maxStepsField: NSTextField!
+    private var settleMsField: NSTextField!
+    private var alwaysShowCheck: NSButton!
+    private var autoDiscoverCheck: NSButton!
+    private var serverIdField: NSTextField!
+    private var apiKeyField: NSSecureTextField!
+    private var testStatusLabel: NSTextField!
+    private var permStatusLabel: NSTextField!
+
+    private var isRecordingHotkey = false
+    private var recordMonitor: Any?
+
+    init(onSettingsChanged: @escaping () -> Void, onTestGpu: @escaping (@escaping @MainActor (String) -> Void) -> Void) {
+        self.onSettingsChanged = onSettingsChanged
+        self.onTestGpu = onTestGpu
+        let w = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 520, height: 520),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        w.title = "FlyMy Voice Cursor Settings"
+        w.center()
+        w.isReleasedWhenClosed = false
+        super.init(window: w)
+        buildUI()
+        syncFromSettings()
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    private func addLabel(_ text: String, x: CGFloat, y: CGFloat, w: CGFloat = 175, bold: Bool = false) {
+        let lbl = NSTextField(labelWithString: text)
+        lbl.frame = NSRect(x: x, y: y, width: w, height: 20)
+        lbl.font = bold ? .boldSystemFont(ofSize: 12.5) : .systemFont(ofSize: 12.5)
+        window?.contentView?.addSubview(lbl)
+    }
+
+    private func buildUI() {
+        guard let v = window?.contentView else { return }
+        var y: CGFloat = 476
+
+        addLabel("Push-To-Talk Hotkey", x: 20, y: y, w: 220, bold: true)
+        y -= 32
+        addLabel("Preset key:", x: 20, y: y)
+        hkPresetPopup = NSPopUpButton(frame: NSRect(x: 195, y: y - 3, width: 145, height: 26), pullsDown: false)
+        hkPresetPopup.addItems(withTitles: HotkeyConfig.presets.map(\.label) + ["Custom"])
+        hkPresetPopup.target = self
+        hkPresetPopup.action = #selector(presetChanged)
+        v.addSubview(hkPresetPopup)
+
+        recordHkBtn = NSButton(title: "Record Custom Key...", target: self, action: #selector(toggleRecordHotkey))
+        recordHkBtn.frame = NSRect(x: 348, y: y - 3, width: 152, height: 26)
+        recordHkBtn.bezelStyle = .rounded
+        v.addSubview(recordHkBtn)
+
+        y -= 26
+        currentHkLabel = NSTextField(labelWithString: "")
+        currentHkLabel.frame = NSRect(x: 195, y: y, width: 305, height: 18)
+        currentHkLabel.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
+        currentHkLabel.textColor = .secondaryLabelColor
+        v.addSubview(currentHkLabel)
+
+        y -= 34
+        addLabel("Voice & Vision", x: 20, y: y, w: 220, bold: true)
+        y -= 30
+        addLabel("Speech language:", x: 20, y: y)
+        langPopup = NSPopUpButton(frame: NSRect(x: 195, y: y - 3, width: 220, height: 26), pullsDown: false)
+        langPopup.addItems(withTitles: ["Russian (ru-RU)", "English (en-US)"])
+        langPopup.target = self; langPopup.action = #selector(saveAndNotify)
+        v.addSubview(langPopup)
+
+        y -= 32
+        addLabel("Screenshot resolution:", x: 20, y: y)
+        resPopup = NSPopUpButton(frame: NSRect(x: 195, y: y - 3, width: 220, height: 26), pullsDown: false)
+        resPopup.addItems(withTitles: ["1024px (Fast)", "1440px (HD - Recommended)", "1710px (Native Display)"])
+        resPopup.target = self; resPopup.action = #selector(saveAndNotify)
+        v.addSubview(resPopup)
+
+        y -= 32
+        addLabel("Max chain steps (1-10):", x: 20, y: y)
+        maxStepsField = NSTextField(frame: NSRect(x: 195, y: y - 2, width: 64, height: 24))
+        maxStepsField.target = self; maxStepsField.action = #selector(saveAndNotify)
+        v.addSubview(maxStepsField)
+
+        addLabel("Settle delay (ms):", x: 274, y: y, w: 120)
+        settleMsField = NSTextField(frame: NSRect(x: 396, y: y - 2, width: 74, height: 24))
+        settleMsField.target = self; settleMsField.action = #selector(saveAndNotify)
+        v.addSubview(settleMsField)
+
+        y -= 32
+        alwaysShowCheck = NSButton(checkboxWithTitle: "Always show floating HUD pill (uncheck = menu bar only until hotkey held)", target: self, action: #selector(saveAndNotify))
+        alwaysShowCheck.frame = NSRect(x: 20, y: y, width: 480, height: 22)
+        v.addSubview(alwaysShowCheck)
+
+        y -= 38
+        addLabel("FlyMy.AI GPU Connection", x: 20, y: y, w: 240, bold: true)
+        y -= 28
+        autoDiscoverCheck = NSButton(checkboxWithTitle: "Auto-discover running GPU server (voice-cursor-fast-gpu)", target: self, action: #selector(saveAndNotify))
+        autoDiscoverCheck.frame = NSRect(x: 20, y: y, width: 460, height: 22)
+        v.addSubview(autoDiscoverCheck)
+
+        y -= 32
+        addLabel("Custom GPU Server ID:", x: 20, y: y)
+        serverIdField = NSTextField(frame: NSRect(x: 195, y: y - 2, width: 305, height: 24))
+        serverIdField.placeholderString = DEFAULT_SERVER_ID
+        serverIdField.target = self; serverIdField.action = #selector(saveAndNotify)
+        v.addSubview(serverIdField)
+
+        y -= 32
+        addLabel("API Key override:", x: 20, y: y)
+        apiKeyField = NSSecureTextField(frame: NSRect(x: 195, y: y - 2, width: 305, height: 24))
+        apiKeyField.placeholderString = "(loaded automatically from ~/.flymyai_key or .keys)"
+        apiKeyField.target = self; apiKeyField.action = #selector(saveAndNotify)
+        v.addSubview(apiKeyField)
+
+        y -= 34
+        let testBtn = NSButton(title: "Save & Test GPU", target: self, action: #selector(runGpuTest))
+        testBtn.frame = NSRect(x: 195, y: y - 2, width: 135, height: 28)
+        testBtn.bezelStyle = .rounded
+        v.addSubview(testBtn)
+
+        testStatusLabel = NSTextField(labelWithString: "")
+        testStatusLabel.frame = NSRect(x: 338, y: y + 3, width: 162, height: 18)
+        testStatusLabel.font = .monospacedSystemFont(ofSize: 11, weight: .medium)
+        v.addSubview(testStatusLabel)
+
+        y -= 38
+        addLabel("macOS Permissions", x: 20, y: y, w: 220, bold: true)
+        y -= 24
+        permStatusLabel = NSTextField(labelWithString: "")
+        permStatusLabel.frame = NSRect(x: 20, y: y, width: 480, height: 18)
+        permStatusLabel.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
+        v.addSubview(permStatusLabel)
+
+        y -= 32
+        let b1 = NSButton(title: "Accessibility", target: self, action: #selector(openAcc))
+        b1.frame = NSRect(x: 20, y: y, width: 115, height: 26); b1.bezelStyle = .rounded; v.addSubview(b1)
+        let b2 = NSButton(title: "Screen Recording", target: self, action: #selector(openScreen))
+        b2.frame = NSRect(x: 142, y: y, width: 138, height: 26); b2.bezelStyle = .rounded; v.addSubview(b2)
+        let b3 = NSButton(title: "Microphone", target: self, action: #selector(openMic))
+        b3.frame = NSRect(x: 287, y: y, width: 105, height: 26); b3.bezelStyle = .rounded; v.addSubview(b3)
+        let b4 = NSButton(title: "Refresh", target: self, action: #selector(refreshPerms))
+        b4.frame = NSRect(x: 400, y: y, width: 100, height: 26); b4.bezelStyle = .rounded; v.addSubview(b4)
+    }
+
+    func syncFromSettings() {
+        let s = AppSettings.shared
+        let hk = s.hotkey
+        if let idx = HotkeyConfig.presets.firstIndex(of: hk) {
+            hkPresetPopup.selectItem(at: idx)
+        } else {
+            hkPresetPopup.selectItem(at: HotkeyConfig.presets.count)
+        }
+        currentHkLabel.stringValue = "Active: \(hk.label) (keyCode \(hk.keyCode))"
+        langPopup.selectItem(at: s.localeId == "en-US" ? 1 : 0)
+        resPopup.selectItem(at: s.maxDim <= 1024 ? 0 : (s.maxDim >= 1700 ? 2 : 1))
+        maxStepsField.stringValue = "\(s.maxSteps)"
+        settleMsField.stringValue = "\(s.settleMs)"
+        alwaysShowCheck.state = s.alwaysShowHud ? .on : .off
+        autoDiscoverCheck.state = s.autoDiscoverGpu ? .on : .off
+        serverIdField.stringValue = s.customServerId
+        apiKeyField.stringValue = s.customApiKey
+        refreshPerms()
+    }
+
+    @objc func refreshPerms() {
+        let acc = MacExecutor.isAccessibilityTrusted(prompt: false) ? "OK" : "MISSING"
+        let scr = MacExecutor.isScreenCaptureTrusted() ? "OK" : "MISSING"
+        let mic = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized ? "OK" : "ASK"
+        permStatusLabel.stringValue = "Accessibility: \(acc)  |  Screen Recording: \(scr)  |  Mic: \(mic)"
+    }
+
+    @objc private func presetChanged() {
+        let idx = hkPresetPopup.indexOfSelectedItem
+        if idx >= 0 && idx < HotkeyConfig.presets.count {
+            AppSettings.shared.hotkey = HotkeyConfig.presets[idx]
+            syncFromSettings()
+            onSettingsChanged()
         }
     }
 
-    var keyCode: UInt16 {
-        switch self {
-        case .rightOption: return 61
-        case .rightCommand: return 54
-        case .fnKey: return 63
+    @objc private func toggleRecordHotkey() {
+        if isRecordingHotkey {
+            stopRecordingHotkey()
+            return
+        }
+        isRecordingHotkey = true
+        recordHkBtn.title = "Press any key now..."
+        currentHkLabel.stringValue = "Press a modifier (Right ⌥/⌘/⇧/Fn) or combo (e.g. ⌥S, F5)..."
+        recordMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] ev in
+            guard let self, self.isRecordingHotkey else { return ev }
+            if ev.type == .flagsChanged {
+                let mods = ev.modifierFlags.intersection([.command, .option, .control, .shift, .function])
+                if !mods.isEmpty && [54, 55, 56, 58, 59, 60, 61, 62, 63].contains(ev.keyCode) {
+                    let cfg = HotkeyConfig(isModifierOnly: true, keyCode: ev.keyCode, modifiersRaw: mods.rawValue, label: keyNameForCode(ev.keyCode))
+                    AppSettings.shared.hotkey = cfg
+                    self.stopRecordingHotkey()
+                    self.syncFromSettings()
+                    self.onSettingsChanged()
+                    return nil
+                }
+                return ev
+            }
+            if ev.type == .keyDown {
+                if ev.keyCode == 53 { // Esc cancels recording
+                    self.stopRecordingHotkey()
+                    self.syncFromSettings()
+                    return nil
+                }
+                let mods = ev.modifierFlags.intersection([.command, .option, .control, .shift])
+                var lbl = ""
+                if mods.contains(.control) { lbl += "⌃" }
+                if mods.contains(.option) { lbl += "⌥" }
+                if mods.contains(.shift) { lbl += "⇧" }
+                if mods.contains(.command) { lbl += "⌘" }
+                lbl += keyNameForCode(ev.keyCode)
+                let cfg = HotkeyConfig(isModifierOnly: false, keyCode: ev.keyCode, modifiersRaw: mods.rawValue, label: lbl)
+                AppSettings.shared.hotkey = cfg
+                self.stopRecordingHotkey()
+                self.syncFromSettings()
+                self.onSettingsChanged()
+                return nil
+            }
+            return ev
         }
     }
 
-    func isFlagDown(_ flags: NSEvent.ModifierFlags) -> Bool {
-        switch self {
-        case .rightOption: return flags.contains(.option)
-        case .rightCommand: return flags.contains(.command)
-        case .fnKey: return flags.contains(.function)
+    private func stopRecordingHotkey() {
+        isRecordingHotkey = false
+        recordHkBtn.title = "Record Custom Key..."
+        if let m = recordMonitor { NSEvent.removeMonitor(m); recordMonitor = nil }
+    }
+
+    @objc private func saveAndNotify() {
+        let s = AppSettings.shared
+        s.localeId = langPopup.indexOfSelectedItem == 1 ? "en-US" : "ru-RU"
+        s.maxDim = resPopup.indexOfSelectedItem == 0 ? 1024 : (resPopup.indexOfSelectedItem == 2 ? 1710 : 1440)
+        if let v = Int(maxStepsField.stringValue) { s.maxSteps = v }
+        if let v = Int(settleMsField.stringValue) { s.settleMs = v }
+        s.alwaysShowHud = alwaysShowCheck.state == .on
+        s.autoDiscoverGpu = autoDiscoverCheck.state == .on
+        s.customServerId = serverIdField.stringValue
+        s.customApiKey = apiKeyField.stringValue
+        onSettingsChanged()
+    }
+
+    @objc private func runGpuTest() {
+        saveAndNotify()
+        testStatusLabel.stringValue = "Testing..."
+        onTestGpu { [weak self] msg in
+            self?.testStatusLabel.stringValue = msg
         }
+    }
+
+    @objc private func openAcc() {
+        _ = MacExecutor.isAccessibilityTrusted(prompt: true)
+        if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { NSWorkspace.shared.open(u) }
+    }
+    @objc private func openScreen() {
+        if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") { NSWorkspace.shared.open(u) }
+    }
+    @objc private func openMic() {
+        if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") { NSWorkspace.shared.open(u) }
     }
 }
 
-// MARK: - Floating Always-On-Top Native HUD Controller
+// MARK: - Main App Delegate (Top Menu Bar + Floating HUD + Global Hotkey)
 
 @MainActor
 final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
+    private var statusItem: NSStatusItem!
+    private var menuStatusLine: NSMenuItem!
+    private var menuToggleHud: NSMenuItem!
+
     private var panel: NSPanel!
     private var statusDot: NSView!
     private var pttBtn: HoldButton!
     private var stopBtn: NSButton!
     private var inputField: NSTextField!
     private var langBtn: NSButton!
-    private var hotkeyPopup: NSPopUpButton!
-    private var resPopup: NSPopUpButton!
     private var permBtn: NSButton!
     private var statusLabel: NSTextField!
+    private var settingsWC: SettingsWindowController?
 
     private var gpuClient: FlyMyGpuClient!
     private let speech = NativeSpeechController()
@@ -775,67 +1062,105 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
 
     private var busy = false
     private var cancelRequested = false
-    private var hotkey: PttHotkey = .rightOption
     private var hotkeyHeld = false
     private var hotkeyPressedAt: CFAbsoluteTime = 0
     private var hotkeyCancelledByCombo = false
-    private var maxDim = 1440
-
     private var monitors: [Any] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Show in top macOS menu bar + keep Dock icon too so user finds it in /Applications & Spotlight
         NSApp.setActivationPolicy(.regular)
 
-        guard let apiKey = loadApiKey() else {
-            let alert = NSAlert()
-            alert.messageText = "FLYMYAI_API_KEY not found"
-            alert.informativeText = "Set FLYMYAI_API_KEY in /Users/denti/Projects/.keys or ~/.flymyai_key"
-            alert.runModal()
-            NSApp.terminate(nil)
-            return
-        }
-        gpuClient = FlyMyGpuClient(apiKey: apiKey)
+        let key = loadApiKey() ?? ""
+        gpuClient = FlyMyGpuClient(apiKey: key)
 
+        buildMenuBarItem()
         buildFloatingPanel()
         setupSpeechCallbacks()
-        setupGlobalHoldHotkey()
-        refreshPermissionsUi()
+        applySettingsToUi()
+        setupGlobalHotkeyMonitors()
 
-        // Re-check Accessibility every 3s until granted
+        if !AppSettings.shared.alwaysShowHud {
+            panel.orderOut(nil)
+        }
+
         Timer.scheduledTimer(withTimeInterval: 3.0, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in self?.refreshPermissionsUi() }
         }
 
-        // Pre-warm GPU relay in background
-        Task {
-            do {
-                let sid = try await gpuClient.warmUp()
-                setDotColor(.systemGreen)
-                setStatus("GPU LIVE (\(sid.prefix(8))) · Hold \(hotkey.label) anywhere to dictate (multi-step chains ready!)")
-            } catch {
-                setDotColor(.systemOrange)
-                setStatus("GPU offline: \(error.localizedDescription)")
-            }
+        reconnectGpu()
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showFloatingHud()
+        return true
+    }
+
+    private func buildMenuBarItem() {
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        updateMenuBarIcon(state: "connecting")
+
+        let menu = NSMenu()
+        menuStatusLine = NSMenuItem(title: "GPU: Connecting...", action: nil, keyEquivalent: "")
+        menuStatusLine.isEnabled = false
+        menu.addItem(menuStatusLine)
+        menu.addItem(.separator())
+
+        menuToggleHud = NSMenuItem(title: "Hide Floating HUD", action: #selector(toggleHudVisibility), keyEquivalent: "h")
+        menuToggleHud.target = self
+        menu.addItem(menuToggleHud)
+
+        let settingsItem = NSMenuItem(title: "Settings...", action: #selector(openSettings), keyEquivalent: ",")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
+
+        let reconnItem = NSMenuItem(title: "Reconnect GPU", action: #selector(reconnectGpuAction), keyEquivalent: "r")
+        reconnItem.target = self
+        menu.addItem(reconnItem)
+
+        menu.addItem(.separator())
+        let quitItem = NSMenuItem(title: "Quit FlyMy Voice Cursor", action: #selector(quitApp), keyEquivalent: "q")
+        quitItem.target = self
+        menu.addItem(quitItem)
+
+        statusItem.menu = menu
+    }
+
+    private func updateMenuBarIcon(state: String) {
+        guard let btn = statusItem?.button else { return }
+        let symbolName: String
+        let tint: NSColor
+        switch state {
+        case "listening":
+            symbolName = "mic.circle.fill"
+            tint = .systemRed
+        case "running":
+            symbolName = "sparkles"
+            tint = .systemCyan
+        case "live":
+            symbolName = "waveform.circle.fill"
+            tint = .systemGreen
+        default:
+            symbolName = "waveform.circle"
+            tint = .systemOrange
         }
+        if let img = NSImage(systemSymbolName: symbolName, accessibilityDescription: "FlyMy Voice Cursor") {
+            let cfg = NSImage.SymbolConfiguration(pointSize: 14, weight: .semibold).applying(.init(paletteColors: [tint]))
+            btn.image = img.withSymbolConfiguration(cfg)
+            btn.image?.isTemplate = false
+        } else {
+            btn.title = state == "listening" ? "🔴 VC" : "🎙 VC"
+        }
+        btn.toolTip = "FlyMy Voice Cursor · Hold \(AppSettings.shared.hotkey.label) to speak"
     }
 
     private func buildFloatingPanel() {
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        let width: CGFloat = 860
-        let height: CGFloat = 82
-        let rect = NSRect(
-            x: screen.midX - width / 2,
-            y: screen.maxY - height - 12,
-            width: width,
-            height: height
-        )
+        let width: CGFloat = 760
+        let height: CGFloat = 78
+        let rect = NSRect(x: screen.midX - width/2, y: screen.maxY - height - 10, width: width, height: height)
 
-        panel = NSPanel(
-            contentRect: rect,
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: false
-        )
+        panel = NSPanel(contentRect: rect, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.level = .floating
         panel.isFloatingPanel = true
         panel.hidesOnDeactivate = false
@@ -856,14 +1181,13 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         root.layer?.borderColor = NSColor(calibratedRed: 0.16, green: 0.85, blue: 0.48, alpha: 0.48).cgColor
         panel.contentView = root
 
-        statusDot = NSView(frame: NSRect(x: 14, y: 50, width: 10, height: 10))
+        statusDot = NSView(frame: NSRect(x: 14, y: 47, width: 10, height: 10))
         statusDot.wantsLayer = true
         statusDot.layer?.cornerRadius = 5
         statusDot.layer?.backgroundColor = NSColor.systemYellow.cgColor
         root.addSubview(statusDot)
 
-        pttBtn = HoldButton(frame: NSRect(x: 32, y: 40, width: 158, height: 30))
-        pttBtn.title = "Hold \(hotkey.label) to Speak"
+        pttBtn = HoldButton(frame: NSRect(x: 32, y: 37, width: 162, height: 30))
         pttBtn.bezelStyle = .rounded
         pttBtn.isBordered = false
         pttBtn.wantsLayer = true
@@ -875,8 +1199,8 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         pttBtn.onPressUp = { [weak self] in self?.endVoiceAndFire() }
         root.addSubview(pttBtn)
 
-        stopBtn = NSButton(title: "■ Stop", target: self, action: #selector(cancelChain))
-        stopBtn.frame = NSRect(x: 32, y: 40, width: 158, height: 30)
+        stopBtn = NSButton(title: "■ Stop (Esc)", target: self, action: #selector(cancelChain))
+        stopBtn.frame = NSRect(x: 32, y: 37, width: 162, height: 30)
         stopBtn.bezelStyle = .rounded
         stopBtn.isBordered = false
         stopBtn.wantsLayer = true
@@ -887,8 +1211,7 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         stopBtn.isHidden = true
         root.addSubview(stopBtn)
 
-        inputField = NSTextField(frame: NSRect(x: 198, y: 42, width: 344, height: 26))
-        inputField.placeholderString = "Зажми Right ⌥ и диктуй цепочку, или введи + Enter..."
+        inputField = NSTextField(frame: NSRect(x: 202, y: 39, width: 396, height: 26))
         inputField.isBezeled = false
         inputField.drawsBackground = true
         inputField.backgroundColor = NSColor(white: 0.05, alpha: 0.65)
@@ -901,42 +1224,34 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         root.addSubview(inputField)
 
         langBtn = NSButton(title: "RU", target: self, action: #selector(toggleLang))
-        langBtn.frame = NSRect(x: 548, y: 41, width: 38, height: 28)
+        langBtn.frame = NSRect(x: 604, y: 38, width: 38, height: 28)
         langBtn.bezelStyle = .rounded
         langBtn.font = .boldSystemFont(ofSize: 11.5)
         root.addSubview(langBtn)
 
-        hotkeyPopup = NSPopUpButton(frame: NSRect(x: 590, y: 41, width: 92, height: 28), pullsDown: false)
-        hotkeyPopup.addItems(withTitles: ["Right ⌥", "Right ⌘", "Fn 🌐"])
-        hotkeyPopup.selectItem(at: 0)
-        hotkeyPopup.font = .systemFont(ofSize: 11)
-        hotkeyPopup.target = self
-        hotkeyPopup.action = #selector(changeHotkey)
-        root.addSubview(hotkeyPopup)
-
-        resPopup = NSPopUpButton(frame: NSRect(x: 686, y: 41, width: 100, height: 28), pullsDown: false)
-        resPopup.addItems(withTitles: ["1024px", "1440px HD", "1710px"])
-        resPopup.selectItem(at: 1)
-        resPopup.font = .systemFont(ofSize: 11)
-        resPopup.target = self
-        resPopup.action = #selector(changeResolution)
-        root.addSubview(resPopup)
-
-        permBtn = NSButton(title: "🔓", target: self, action: #selector(openPermissions))
-        permBtn.toolTip = "Grant Accessibility & Screen Recording permissions"
-        permBtn.frame = NSRect(x: 790, y: 41, width: 30, height: 28)
+        permBtn = NSButton(title: "🔓", target: self, action: #selector(openSettings))
+        permBtn.toolTip = "Grant Accessibility / Screen Recording in Settings"
+        permBtn.frame = NSRect(x: 646, y: 38, width: 32, height: 28)
         permBtn.bezelStyle = .rounded
         permBtn.isHidden = true
         root.addSubview(permBtn)
 
-        let quitBtn = NSButton(title: "✕", target: self, action: #selector(quitApp))
-        quitBtn.frame = NSRect(x: 822, y: 41, width: 28, height: 28)
-        quitBtn.bezelStyle = .rounded
-        quitBtn.font = .boldSystemFont(ofSize: 12)
-        root.addSubview(quitBtn)
+        let gearBtn = NSButton(title: "⚙", target: self, action: #selector(openSettings))
+        gearBtn.toolTip = "Settings (Hotkey, Resolution, Chains, GPU)"
+        gearBtn.frame = NSRect(x: 682, y: 38, width: 34, height: 28)
+        gearBtn.bezelStyle = .rounded
+        gearBtn.font = .systemFont(ofSize: 14)
+        root.addSubview(gearBtn)
 
-        statusLabel = NSTextField(labelWithString: "Connecting to FlyMy.AI RTX 6000 Ada GPU...")
-        statusLabel.frame = NSRect(x: 16, y: 12, width: width - 32, height: 18)
+        let hideBtn = NSButton(title: "–", target: self, action: #selector(hideHudToMenuBar))
+        hideBtn.toolTip = "Hide pill to Menu Bar"
+        hideBtn.frame = NSRect(x: 720, y: 38, width: 28, height: 28)
+        hideBtn.bezelStyle = .rounded
+        hideBtn.font = .boldSystemFont(ofSize: 13)
+        root.addSubview(hideBtn)
+
+        statusLabel = NSTextField(labelWithString: "Connecting to FlyMy.AI GPU...")
+        statusLabel.frame = NSRect(x: 16, y: 10, width: width - 32, height: 18)
         statusLabel.font = .monospacedSystemFont(ofSize: 11, weight: .medium)
         statusLabel.textColor = NSColor(white: 0.88, alpha: 0.94)
         statusLabel.lineBreakMode = .byTruncatingTail
@@ -945,18 +1260,104 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         panel.orderFrontRegardless()
     }
 
+    private func applySettingsToUi() {
+        let s = AppSettings.shared
+        speech.localeId = s.localeId
+        langBtn.title = s.localeId == "en-US" ? "EN" : "RU"
+        resetPttButton()
+        inputField.placeholderString = "Зажми \(s.hotkey.label) и диктуй цепочку (\(s.maxDim)px), или введи + Enter..."
+        statusItem?.button?.toolTip = "FlyMy Voice Cursor · Hold \(s.hotkey.label) to speak"
+        if s.alwaysShowHud {
+            showFloatingHud()
+        } else if !busy && !speech.isListening {
+            panel.orderOut(nil)
+            menuToggleHud.title = "Show Floating HUD"
+        }
+        refreshPermissionsUi()
+    }
+
+    private func showFloatingHud() {
+        panel.orderFrontRegardless()
+        menuToggleHud.title = "Hide Floating HUD"
+    }
+
+    @objc private func hideHudToMenuBar() {
+        panel.orderOut(nil)
+        menuToggleHud.title = "Show Floating HUD"
+    }
+
+    @objc private func toggleHudVisibility() {
+        if panel.isVisible { hideHudToMenuBar() } else { showFloatingHud() }
+    }
+
+    @objc private func openSettings() {
+        if settingsWC == nil {
+            settingsWC = SettingsWindowController(
+                onSettingsChanged: { [weak self] in
+                    self?.applySettingsToUi()
+                },
+                onTestGpu: { [weak self] done in
+                    guard let self else { return }
+                    Task {
+                        do {
+                            guard let key = loadApiKey() else {
+                                done("No API key")
+                                return
+                            }
+                            let s = AppSettings.shared
+                            let sid = try await self.gpuClient.reconfigure(apiKey: key, autoDiscover: s.autoDiscoverGpu, customServerId: s.customServerId)
+                            let ms = try await self.gpuClient.pingLatencyMs()
+                            self.setDotColor(.systemGreen)
+                            self.updateMenuBarIcon(state: "live")
+                            self.menuStatusLine.title = "GPU LIVE (\(sid.prefix(8))) · \(ms)ms"
+                            self.setStatus("GPU LIVE (\(sid.prefix(8))) · ping \(ms)ms · Hold \(s.hotkey.label)")
+                            done("OK \(ms)ms (\(sid.prefix(8)))")
+                        } catch {
+                            self.setDotColor(.systemOrange)
+                            self.updateMenuBarIcon(state: "offline")
+                            done("ERR: \(error.localizedDescription.prefix(24))")
+                        }
+                    }
+                }
+            )
+        }
+        settingsWC?.syncFromSettings()
+        settingsWC?.showWindow(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @objc private func reconnectGpuAction() { reconnectGpu() }
+
+    private func reconnectGpu() {
+        Task {
+            guard let key = loadApiKey() else {
+                setDotColor(.systemOrange)
+                updateMenuBarIcon(state: "offline")
+                menuStatusLine.title = "API key missing - open Settings"
+                setStatus("⚠️ API key not found - click ⚙ Settings")
+                return
+            }
+            let s = AppSettings.shared
+            do {
+                let sid = try await gpuClient.reconfigure(apiKey: key, autoDiscover: s.autoDiscoverGpu, customServerId: s.customServerId)
+                setDotColor(.systemGreen)
+                updateMenuBarIcon(state: "live")
+                menuStatusLine.title = "GPU LIVE (\(sid.prefix(8))) · \(s.hotkey.label)"
+                setStatus("GPU LIVE (\(sid.prefix(8))) · Hold \(s.hotkey.label) anywhere (\(s.maxDim)px · up to \(s.maxSteps) steps)")
+            } catch {
+                setDotColor(.systemOrange)
+                updateMenuBarIcon(state: "offline")
+                menuStatusLine.title = "GPU offline"
+                setStatus("GPU offline: \(error.localizedDescription)")
+            }
+        }
+    }
+
     private func refreshPermissionsUi() {
         let trusted = MacExecutor.isAccessibilityTrusted(prompt: false)
         permBtn.isHidden = trusted
         if !trusted && !busy && !speech.isListening {
-            setStatus("⚠️ Click 🔓 to allow Accessibility for FlyMy Voice Cursor (needed for global Right ⌥ + clicks)")
-        }
-    }
-
-    @objc private func openPermissions() {
-        _ = MacExecutor.isAccessibilityTrusted(prompt: true)
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-            NSWorkspace.shared.open(url)
+            setStatus("⚠️ Click 🔓 (or ⚙ Settings) -> allow Accessibility for global \(AppSettings.shared.hotkey.label) & clicks")
         }
     }
 
@@ -967,104 +1368,87 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
             self.setStatus("🎤 \(txt)")
         }
         speech.onError = { [weak self] msg in
-            guard let self else { return }
-            self.setStatus("Mic: \(msg)")
+            self?.setStatus("Mic: \(msg)")
         }
     }
 
-    private func setupGlobalHoldHotkey() {
-        // Conflict-free single-key Push-To-Talk (default: Right ⌥ keyCode 61).
-        // Pressing any other key while holding cancels PTT so normal shortcuts (⌥+Backspace, etc.) still work!
+    private func setupGlobalHotkeyMonitors() {
         let handleFlags: (NSEvent) -> Void = { [weak self] ev in
             guard let self else { return }
-            if ev.keyCode != self.hotkey.keyCode { return }
-            let down = self.hotkey.isFlagDown(ev.modifierFlags)
-            if down && !self.hotkeyHeld {
-                self.hotkeyHeld = true
-                self.hotkeyCancelledByCombo = false
-                self.hotkeyPressedAt = CFAbsoluteTimeGetCurrent()
-                self.beginVoice()
-            } else if !down && self.hotkeyHeld {
-                self.hotkeyHeld = false
-                let heldFor = CFAbsoluteTimeGetCurrent() - self.hotkeyPressedAt
-                if self.hotkeyCancelledByCombo || heldFor < 0.14 {
-                    self.abortVoiceUiOnly()
-                } else {
+            let hk = AppSettings.shared.hotkey
+            if hk.isModifierOnly {
+                if ev.keyCode != hk.keyCode { return }
+                let down = !ev.modifierFlags.intersection(hk.modifierFlags).isEmpty
+                if down && !self.hotkeyHeld {
+                    self.hotkeyHeld = true
+                    self.hotkeyCancelledByCombo = false
+                    self.hotkeyPressedAt = CFAbsoluteTimeGetCurrent()
+                    self.beginVoice()
+                } else if !down && self.hotkeyHeld {
+                    self.hotkeyHeld = false
+                    let heldFor = CFAbsoluteTimeGetCurrent() - self.hotkeyPressedAt
+                    if self.hotkeyCancelledByCombo || heldFor < 0.14 {
+                        self.abortVoiceUiOnly()
+                    } else {
+                        self.endVoiceAndFire()
+                    }
+                }
+            } else if self.hotkeyHeld && !hk.modifierFlags.isEmpty {
+                if !ev.modifierFlags.contains(hk.modifierFlags) {
+                    self.hotkeyHeld = false
                     self.endVoiceAndFire()
                 }
             }
         }
 
-        let handleKey: (NSEvent) -> Void = { [weak self] ev in
+        let handleKeyDown: (NSEvent) -> Void = { [weak self] ev in
             guard let self else { return }
-            // Esc cancels an active multi-step chain immediately
-            if ev.keyCode == 53 && self.busy {
-                self.cancelChain()
-                return
-            }
-            // Any normal key pressed while holding Right ⌥ means user is doing a shortcut combo, not PTT
-            if self.hotkeyHeld {
-                self.hotkeyCancelledByCombo = true
-                self.abortVoiceUiOnly()
+            if ev.keyCode == 53 && self.busy { self.cancelChain(); return }
+            let hk = AppSettings.shared.hotkey
+            if hk.isModifierOnly {
+                if self.hotkeyHeld {
+                    self.hotkeyCancelledByCombo = true
+                    self.abortVoiceUiOnly()
+                }
+            } else {
+                let mods = ev.modifierFlags.intersection([.command, .option, .control, .shift])
+                if ev.keyCode == hk.keyCode && mods == hk.modifierFlags && !ev.isARepeat && !self.hotkeyHeld {
+                    self.hotkeyHeld = true
+                    self.beginVoice()
+                }
             }
         }
 
-        if let m1 = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: { ev in
-            Task { @MainActor in handleFlags(ev) }
-        }) { monitors.append(m1) }
+        let handleKeyUp: (NSEvent) -> Void = { [weak self] ev in
+            guard let self else { return }
+            let hk = AppSettings.shared.hotkey
+            if !hk.isModifierOnly && self.hotkeyHeld && ev.keyCode == hk.keyCode {
+                self.hotkeyHeld = false
+                self.endVoiceAndFire()
+            }
+        }
 
-        if let m2 = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged, handler: { ev in
-            Task { @MainActor in handleFlags(ev) }
-            return ev
-        }) { monitors.append(m2) }
-
-        if let m3 = NSEvent.addGlobalMonitorForEvents(matching: .keyDown, handler: { ev in
-            Task { @MainActor in handleKey(ev) }
-        }) { monitors.append(m3) }
-
-        if let m4 = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { ev in
-            Task { @MainActor in handleKey(ev) }
-            return ev
-        }) { monitors.append(m4) }
+        if let m = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: { ev in Task { @MainActor in handleFlags(ev) } }) { monitors.append(m) }
+        if let m = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged, handler: { ev in Task { @MainActor in handleFlags(ev) }; return ev }) { monitors.append(m) }
+        if let m = NSEvent.addGlobalMonitorForEvents(matching: .keyDown, handler: { ev in Task { @MainActor in handleKeyDown(ev) } }) { monitors.append(m) }
+        if let m = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { ev in Task { @MainActor in handleKeyDown(ev) }; return ev }) { monitors.append(m) }
+        if let m = NSEvent.addGlobalMonitorForEvents(matching: .keyUp, handler: { ev in Task { @MainActor in handleKeyUp(ev) } }) { monitors.append(m) }
+        if let m = NSEvent.addLocalMonitorForEvents(matching: .keyUp, handler: { ev in Task { @MainActor in handleKeyUp(ev) }; return ev }) { monitors.append(m) }
     }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
         if commandSelector == #selector(NSResponder.insertNewline(_:)) {
             let cmd = inputField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !cmd.isEmpty {
-                panel.resignKey()
-                fireMultiStepGoal(cmd)
-            }
+            if !cmd.isEmpty { panel.resignKey(); fireMultiStepGoal(cmd) }
             return true
         }
         return false
     }
 
     @objc private func toggleLang() {
-        if speech.localeId == "ru-RU" {
-            speech.localeId = "en-US"
-            langBtn.title = "EN"
-        } else {
-            speech.localeId = "ru-RU"
-            langBtn.title = "RU"
-        }
-        setStatus("Voice language: \(speech.localeId)")
-    }
-
-    @objc private func changeHotkey() {
-        hotkey = PttHotkey(rawValue: hotkeyPopup.indexOfSelectedItem) ?? .rightOption
-        pttBtn.title = "Hold \(hotkey.label) to Speak"
-        inputField.placeholderString = "Зажми \(hotkey.label) и диктуй цепочку, или введи + Enter..."
-        setStatus("Global Push-To-Talk key set to \(hotkey.label)")
-    }
-
-    @objc private func changeResolution() {
-        switch resPopup.indexOfSelectedItem {
-        case 0: maxDim = 1024
-        case 2: maxDim = 1710
-        default: maxDim = 1440
-        }
-        setStatus("Capture resolution set to \(maxDim)px")
+        AppSettings.shared.localeId = AppSettings.shared.localeId == "ru-RU" ? "en-US" : "ru-RU"
+        applySettingsToUi()
+        setStatus("Voice language: \(AppSettings.shared.localeId)")
     }
 
     @objc private func cancelChain() {
@@ -1077,18 +1461,13 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
         NSApp.terminate(nil)
     }
 
-    private func setDotColor(_ color: NSColor) {
-        statusDot.layer?.backgroundColor = color.cgColor
-    }
-
-    private func setStatus(_ text: String) {
-        statusLabel.stringValue = text
-    }
+    private func setDotColor(_ color: NSColor) { statusDot.layer?.backgroundColor = color.cgColor }
+    private func setStatus(_ text: String) { statusLabel.stringValue = text }
 
     private func resetPttButton() {
         pttBtn.layer?.backgroundColor = NSColor(calibratedRed: 0.13, green: 0.77, blue: 0.37, alpha: 1.0).cgColor
         pttBtn.contentTintColor = .black
-        pttBtn.title = "Hold \(hotkey.label) to Speak"
+        pttBtn.title = "Hold \(AppSettings.shared.hotkey.label) to Speak"
     }
 
     private func abortVoiceUiOnly() {
@@ -1096,11 +1475,14 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
             speech.stopAudioOnly()
             resetPttButton()
             setDotColor(.systemGreen)
+            updateMenuBarIcon(state: "live")
+            if !AppSettings.shared.alwaysShowHud { panel.orderOut(nil) }
         }
     }
 
     private func beginVoice() {
         if busy || speech.isListening { return }
+        showFloatingHud()
         speech.requestPermissions { [weak self] ok, msg in
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -1110,10 +1492,11 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
                     return
                 }
                 self.setDotColor(.systemRed)
+                self.updateMenuBarIcon(state: "listening")
                 self.pttBtn.layer?.backgroundColor = NSColor.systemRed.cgColor
                 self.pttBtn.contentTintColor = .white
                 self.pttBtn.title = "Listening... Release!"
-                self.setStatus("🎤 Listening (\(self.speech.localeId)) - release \(self.hotkey.label) to fire!")
+                self.setStatus("🎤 Listening (\(self.speech.localeId)) - release \(AppSettings.shared.hotkey.label) to fire!")
                 self.speech.start()
             }
         }
@@ -1126,7 +1509,9 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
             guard let self else { return }
             if transcript.isEmpty {
                 self.setDotColor(.systemGreen)
-                self.setStatus("No speech heard - hold \(self.hotkey.label) while speaking")
+                self.updateMenuBarIcon(state: "live")
+                self.setStatus("No speech heard - hold \(AppSettings.shared.hotkey.label) while speaking")
+                if !AppSettings.shared.alwaysShowHud { self.panel.orderOut(nil) }
                 return
             }
             self.inputField.stringValue = transcript
@@ -1136,15 +1521,18 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
 
     private func fireMultiStepGoal(_ goal: String) {
         if busy { return }
+        showFloatingHud()
         busy = true
         cancelRequested = false
         pttBtn.isHidden = true
         stopBtn.isHidden = false
         setDotColor(.systemCyan)
+        updateMenuBarIcon(state: "running")
 
-        let targetDim = maxDim
+        let targetDim = AppSettings.shared.maxDim
+        let maxSteps = AppSettings.shared.maxSteps
+        let settleNs = UInt64(AppSettings.shared.settleMs) * 1_000_000
         let ownWindowId = CGWindowID(panel.windowNumber)
-        let maxSteps = 6
 
         Task {
             defer {
@@ -1153,6 +1541,13 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
                     self.cancelRequested = false
                     self.stopBtn.isHidden = true
                     self.pttBtn.isHidden = false
+                    self.updateMenuBarIcon(state: "live")
+                    if !AppSettings.shared.alwaysShowHud {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { [weak self] in
+                            guard let self, !self.busy, !self.speech.isListening, !AppSettings.shared.alwaysShowHud else { return }
+                            self.panel.orderOut(nil)
+                        }
+                    }
                 }
             }
 
@@ -1201,9 +1596,7 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
                                 let detail = MacExecutor.execute(action) { pt in
                                     Task { @MainActor in ring.flash(at: pt) }
                                 }
-                                lock.lock()
-                                stepDetails.append(detail)
-                                lock.unlock()
+                                lock.lock(); stepDetails.append(detail); lock.unlock()
                             }
                         }
                     )
@@ -1223,9 +1616,8 @@ final class VoiceCursorAppDelegate: NSObject, NSApplicationDelegate, NSTextField
                         return
                     }
 
-                    setStatus("⏭ Step \(step) done (\(stepDetails.joined(separator: " -> "))) · waiting for UI to settle...")
-                    // Brief settle window so newly opened app or web page renders before next HD capture
-                    try? await Task.sleep(nanoseconds: 650_000_000)
+                    setStatus("⏭ Step \(step) done (\(stepDetails.joined(separator: " -> "))) · waiting for UI...")
+                    try? await Task.sleep(nanoseconds: settleNs)
                 }
 
                 setDotColor(.systemGreen)

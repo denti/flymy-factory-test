@@ -15,3 +15,8 @@ swiftc -O -sdk "$SDK" -target arm64-apple-macosx14.0 \
   -o "$APP/Contents/MacOS/FlyMyVoiceCursor"
 codesign --force --deep --sign - "$APP"
 echo "BUILT: $APP"
+if [ "${INSTALL_APPS:-0}" = "1" ]; then
+  rm -rf "/Applications/FlyMy Voice Cursor.app"
+  cp -R "$APP" "/Applications/FlyMy Voice Cursor.app"
+  echo "INSTALLED: /Applications/FlyMy Voice Cursor.app"
+fi
