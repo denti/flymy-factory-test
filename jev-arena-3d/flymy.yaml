@@ -22,8 +22,7 @@ access:
 billing:
   payer: sponsor
   metering: call
-  sponsor: { per_day_usd: "2.00", per_visitor_day_usd: "0.50", then: viewer }
-  viewer: { per_day_usd: "0.50" }
+  sponsor: { per_day_usd: "2.00", per_visitor_day_usd: "0.50", then: stop }
   budgets:
     project: { per_day_usd: "5.00", per_week_usd: "20.00", per_month_usd: "50.00" }
 
